@@ -5,6 +5,7 @@ import EventDetailsModal from "../../components/EventDetailsModal";
 import ResultsModal from "../../components/ResultsModal";
 import NewsletterForm from "./NewsletterForm";
 import NastroHome from "./NastroHome";
+import AvvisoHome from "./AvvisoHome";
 import { getLatestPostsByCategory } from "../../api/API.mjs";
 import { fetchHomeEvents } from "../../api/calendarApi";
 import {
@@ -433,6 +434,9 @@ export default function HomePage() {
 
       {mostraRisultati && <ResultsModal onClose={() => setMostraRisultati(false)} />}
       {mostraNewsletter && <NewsletterForm onClose={() => setMostraNewsletter(false)} />}
+
+      {/* Il pop up deciso dal pannello (scheda Pop up), se oggi ce n'è uno */}
+      <AvvisoHome />
     </div>
   );
 }

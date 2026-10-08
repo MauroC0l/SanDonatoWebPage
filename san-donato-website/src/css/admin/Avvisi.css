@@ -1,0 +1,132 @@
+/* =====================================================
+   Pop up (prefisso avv-)
+
+   La scheda degli avvisi che si aprono in home e il loro modulo. Pannelli,
+   pulsanti e campi vengono da Admin.css; qui solo le schede degli avvisi,
+   l'immagine scelta e la disposizione del modulo.
+   ===================================================== */
+
+.avv-indietro { justify-self: start; margin-bottom: .5rem; }
+.avv-regole { margin-bottom: 1.25rem; align-items: flex-start; }
+.avv-regole svg { flex-shrink: 0; margin-top: .2rem; }
+.avv-vuoto { margin: 0; }
+
+/* ---------- Le schede ---------- */
+.avv-elenco {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: .75rem;
+}
+.avv-scheda {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 1.1rem;
+  align-items: start;
+}
+.avv-scheda.is-in_corso { border-left: 3px solid var(--adm-arancio); }
+.avv-scheda.is-cestino { background: var(--adm-surface-2); border-style: dashed; }
+.avv-scheda.is-cestino .avv-titolo { color: var(--adm-muted); }
+
+.avv-miniatura {
+  display: grid;
+  place-items: center;
+  width: 7rem;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: var(--adm-r-m);
+  background: var(--adm-line-soft);
+  color: var(--adm-muted);
+  font-size: 1.6rem;
+}
+.avv-miniatura img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.avv-corpo { display: grid; gap: .4rem; min-width: 0; }
+.avv-righe-alto { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.avv-stato {
+  display: inline-flex;
+  padding: .15rem .55rem;
+  border-radius: var(--adm-r-pill);
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  background: var(--adm-line-soft);
+  color: var(--adm-ink-2);
+}
+.avv-stato.is-in_corso { background: var(--adm-arancio-soft); color: var(--adm-arancio-testo); }
+.avv-stato.is-in_programma { background: var(--adm-blue-soft); color: var(--adm-blue-dark); }
+.avv-notizia {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  color: var(--adm-muted);
+  font-size: .8rem;
+  font-weight: 600;
+}
+.avv-titolo { margin: 0; color: var(--adm-ink); font-size: 1.1rem; font-weight: 800; overflow-wrap: anywhere; }
+.avv-testo {
+  margin: 0;
+  color: var(--adm-ink-2);
+  font-size: .9rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.avv-periodo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem;
+  margin: 0;
+  color: var(--adm-ink-2);
+  font-size: .88rem;
+  font-weight: 700;
+}
+.avv-periodo .adm-hint { margin: 0; font-weight: 500; }
+.avv-azioni { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .35rem; }
+
+/* ---------- Il modulo ---------- */
+.avv-modulo { display: grid; gap: 1rem; max-width: 52rem; }
+.avv-pannello { display: grid; gap: .9rem; margin: 0; }
+.avv-pannello .adm-panel-title { margin-bottom: 0; }
+.avv-tipo { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+
+.avv-immagine-scelta {
+  position: relative;
+  justify-self: start;
+  width: min(14rem, 100%);
+  overflow: hidden;
+  border-radius: var(--adm-r-m);
+  border: 1px solid var(--adm-line);
+  background: var(--adm-line-soft);
+}
+.avv-immagine-scelta img { display: block; width: 100%; height: auto; max-height: 20rem; object-fit: contain; }
+.avv-immagine-scelta .adm-icon-btn { position: absolute; top: .4rem; right: .4rem; background: #fff; }
+.avv-senza-immagine { margin: 0; }
+.avv-immagine-azioni { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .4rem; }
+
+.avv-anche-notizia { align-items: flex-start; }
+.avv-anche-notizia .adm-check-box { margin-top: .15rem; }
+.avv-check-nota { display: inline; margin: 0; }
+.avv-collegata {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem;
+  margin: 0;
+  color: var(--adm-ink-2);
+  font-weight: 600;
+}
+
+.avv-date { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
+.avv-pulsanti { flex-wrap: wrap; }
+
+@media (max-width: 640px) {
+  .avv-scheda { grid-template-columns: 4.5rem minmax(0, 1fr); gap: .8rem; }
+  .avv-miniatura { width: 4.5rem; font-size: 1.2rem; }
+  .avv-date { grid-template-columns: 1fr; }
+}

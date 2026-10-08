@@ -1154,3 +1154,37 @@ export async function riordinaDocumenti(sezione, ids) {
     body: JSON.stringify({ sezione, ids })
   });
 }
+
+/* =====================================================
+   Pop up della home
+   ===================================================== */
+
+/** { oggi, inCorso, inProgramma, cestino (solo admin), giorniCestino } */
+export async function listAvvisi() {
+  return chiedi("/admin/avvisi");
+}
+
+export async function getAvviso(id) {
+  const { avviso } = await chiedi(`/admin/avvisi/${id}`);
+  return avviso;
+}
+
+/** Restituisce { avviso, notiziaCreata }: la seconda c'è se è stata chiesta anche la notizia. */
+export async function creaAvviso(dati) {
+  return chiedi("/admin/avvisi", { method: "POST", body: JSON.stringify(dati) });
+}
+
+export async function modificaAvviso(id, dati) {
+  const { avviso } = await chiedi(`/admin/avvisi/${id}`, { method: "PATCH", body: JSON.stringify(dati) });
+  return avviso;
+}
+
+/** Lo toglie: finisce nel cestino degli avvisi. */
+export async function togliAvviso(id) {
+  return chiedi(`/admin/avvisi/${id}`, { method: "DELETE" });
+}
+
+/** Solo dal cestino, solo l'amministratore. */
+export async function eliminaAvvisoPerSempre(id) {
+  return chiedi(`/admin/avvisi/${id}?perSempre=1`, { method: "DELETE" });
+}

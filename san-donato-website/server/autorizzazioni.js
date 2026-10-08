@@ -17,6 +17,11 @@ const CAPACITA = {
     "notizie.pubblica",
     "notizie.cestina",
     "media.carica",
+    // I pop up della home (8 ottobre 2026): li fa chi scrive le notizie
+    "avvisi.gestisci",
+    /* Il cestino degli avvisi, dove un pop up finito resta 14 giorni:
+       lo vede, lo svuota e ne rimette uno solo l'amministratore. */
+    "avvisi.cestino",
     "eventi.gestisci_tutte",
     "squadre.gestisci",
     "utenti.gestisci",
@@ -93,6 +98,7 @@ const CAPACITA = {
     "notizie.pubblica",
     "notizie.cestina",
     "media.carica",
+    "avvisi.gestisci",
     // Solo per le squadre a cui è associato: la capacità apre la porta,
     // poi puoGestireSquadra() decide quale stanza.
     "eventi.gestisci_proprie"

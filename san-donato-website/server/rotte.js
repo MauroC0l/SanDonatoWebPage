@@ -14,6 +14,9 @@
 
 import rotta_accesso from "./rotte/accesso.js";
 import rotta_admin_allenatori from "./rotte/admin/allenatori.js";
+import rotta_admin_avvisi_index from "./rotte/admin/avvisi/index.js";
+import rotta_admin_avvisi_id from "./rotte/admin/avvisi/[id].js";
+import rotta_avviso from "./rotte/avviso.js";
 import rotta_admin_atleti_index from "./rotte/admin/atleti/index.js";
 import rotta_admin_calendari_index from "./rotte/admin/calendari/index.js";
 import rotta_admin_calendari_lettura from "./rotte/admin/calendari/lettura.js";
@@ -80,6 +83,7 @@ import rotta_notizie_identificativo from "./rotte/notizie/[identificativo].js";
 const TABELLA = [
   ["accesso",                        rotta_accesso],
   ["admin/allenatori",               rotta_admin_allenatori],
+  ["admin/avvisi",                   rotta_admin_avvisi_index],
   ["admin/atleti",                   rotta_admin_atleti_index],
   ["admin/calendari",                rotta_admin_calendari_index],
   ["admin/calendari/lettura",        rotta_admin_calendari_lettura],
@@ -99,6 +103,7 @@ const TABELLA = [
   ["admin/squadre",                  rotta_admin_squadre_index],
   ["admin/stagioni",                 rotta_admin_stagioni],
   ["admin/utenti",                   rotta_admin_utenti],
+  ["avviso",                         rotta_avviso],
   ["cambia-password",                rotta_cambia_password],
   ["cron/calendari",                 rotta_cron_calendari],
   ["cron/stagioni",                  rotta_cron_stagioni],
@@ -121,6 +126,7 @@ const TABELLA = [
   ["admin/atleti/[id]/certificato",  rotta_admin_atleti_id_certificato],
   ["admin/atleti/[id]/legami",       rotta_admin_atleti_id_legami],
   ["admin/atleti/[id]/ritiro",       rotta_admin_atleti_id_ritiro],
+  ["admin/avvisi/[id]",              rotta_admin_avvisi_id],
   ["admin/calendari/[id]",           rotta_admin_calendari_id],
   ["admin/calendari/gironi/[id]",    rotta_admin_calendari_gironi_id],
   ["admin/documenti/[id]",           rotta_admin_documenti_id],

@@ -6,13 +6,14 @@ import {
   FaCheckDouble, FaTag, FaRunning, FaPlus, FaSearch, FaPen, FaSitemap,
   FaUserClock, FaMapMarkerAlt,
   FaUsers, FaCalendarCheck, FaChalkboardTeacher, FaPiggyBank, FaWallet,
-  FaDatabase, FaCloud
+  FaDatabase, FaCloud, FaBullhorn, FaRegCalendarAlt
 } from "react-icons/fa";
 import { getCruscotto, AuthError } from "../../api/adminApi";
 import { useAuth } from "../../context/auth";
 import { useArea } from "../../context/area";
 import { euro } from "../../utils/soldi";
 import { byteLeggibili } from "../../utils/byte";
+import { periodoLeggibile, giornoLeggibile } from "../../utils/avvisi";
 import "../../css/Admin.css";
 import "../../css/admin/Cruscotto.css";
 
@@ -597,6 +598,63 @@ export default function HomePannello() {
       </section>
 
       {sezioneProssimi}
+
+      {/* ---------- Pop up della home ----------
+          Quello che si apre adesso a chi entra nel sito, e il prossimo. */}
+      {dati.avvisi && (
+        <section className="adm-sezione" aria-labelledby="cru-avvisi">
+          <div className="adm-sezione-testa">
+            <div>
+              <h2 className="adm-sezione-titolo" id="cru-avvisi">Pop up in home</h2>
+              <p className="adm-sezione-sotto">L&apos;avviso che si apre a chi entra nel sito.</p>
+            </div>
+            <div className="adm-sezione-azioni">
+              <Link to={`${area}/avvisi`} className="adm-btn adm-btn-ghost">Apri i pop up</Link>
+            </div>
+          </div>
+          <div className="cru-avvisi">
+            {dati.avvisi.inCorso ? (
+              <Link to={`${area}/avvisi/${dati.avvisi.inCorso.id}`} className="cru-avviso is-in-corso">
+                <span className="cru-avviso-miniatura" aria-hidden="true">
+                  {dati.avvisi.inCorso.immagine ? <img src={dati.avvisi.inCorso.immagine} alt="" /> : <FaBullhorn />}
+                </span>
+                <span className="cru-avviso-corpo">
+                  <span className="cru-avviso-stato">Adesso in home</span>
+                  <span className="cru-avviso-titolo">{dati.avvisi.inCorso.titolo}</span>
+                  <span className="cru-avviso-periodo">
+                    <FaRegCalendarAlt aria-hidden="true" /> fino al {giornoLeggibile(dati.avvisi.inCorso.fine, false)}
+                  </span>
+                </span>
+              </Link>
+            ) : (
+              <Link to={`${area}/avvisi/nuovo`} className="cru-avviso is-vuoto">
+                <span className="cru-avviso-miniatura" aria-hidden="true"><FaBullhorn /></span>
+                <span className="cru-avviso-corpo">
+                  <span className="cru-avviso-stato">Adesso in home</span>
+                  <span className="cru-avviso-titolo">Nessun pop up</span>
+                  <span className="cru-avviso-periodo"><FaPlus aria-hidden="true" /> Crea un avviso</span>
+                </span>
+              </Link>
+            )}
+            {dati.avvisi.prossimo && (
+              <Link to={`${area}/avvisi/${dati.avvisi.prossimo.id}`} className="cru-avviso">
+                <span className="cru-avviso-miniatura" aria-hidden="true">
+                  {dati.avvisi.prossimo.immagine ? <img src={dati.avvisi.prossimo.immagine} alt="" /> : <FaBullhorn />}
+                </span>
+                <span className="cru-avviso-corpo">
+                  <span className="cru-avviso-stato">
+                    In programma{dati.avvisi.inProgramma > 1 && ` · 1 di ${dati.avvisi.inProgramma}`}
+                  </span>
+                  <span className="cru-avviso-titolo">{dati.avvisi.prossimo.titolo}</span>
+                  <span className="cru-avviso-periodo">
+                    <FaRegCalendarAlt aria-hidden="true" /> {periodoLeggibile(dati.avvisi.prossimo.inizio, dati.avvisi.prossimo.fine)}
+                  </span>
+                </span>
+              </Link>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* ---------- Spese del sito ----------
           Solo per chi le gestisce: quanto si spende e quanto spazio resta

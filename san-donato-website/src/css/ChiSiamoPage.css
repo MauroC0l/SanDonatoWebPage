@@ -298,9 +298,10 @@
   background: linear-gradient(transparent 62%, rgba(255, 102, 0, .55) 62%, rgba(255, 102, 0, .55) 92%, transparent 92%);
 }
 
-/* L'oblò: un anello di testo che gira attorno alla foto delle mani, che
-   a sua volta gira piano al contrario. La foto è già "circolare" (mani
-   viste dal basso), nel tondo diventa una ruota. */
+/* L'oblò: un anello di testo attorno alla foto delle mani. La foto è già
+   "circolare" (mani viste dal basso), nel tondo diventa una ruota.
+   Fermi tutti e due dall'8 ottobre 2026, su richiesta della società:
+   prima l'anello girava e la foto girava piano al contrario. */
 .chs-oblo-cornice {
   justify-self: center;
   width: min(84vw, 360px);
@@ -323,7 +324,6 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  animation: chs-gira 40s linear infinite;
 }
 .chs-oblo-anello text {
   fill: rgba(255, 255, 255, .82);
@@ -350,7 +350,6 @@
   height: 100%;
   object-fit: cover;
   scale: 1.25;
-  animation: chs-gira 90s linear infinite reverse;
 }
 /* Il bollino arancio con l'anno: il numero che dice da quanto ci siamo */
 .chs-oblo-bollo {
@@ -378,7 +377,6 @@
   text-transform: uppercase;
   opacity: .9;
 }
-@keyframes chs-gira { to { transform: rotate(360deg); } }
 
 /* I numeri in vetro sotto all'apertura */
 .chs-eroe-numeri {
@@ -1306,8 +1304,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .chs-punto::after { animation: none; opacity: 0; }
-  .chs-oblo-anello,
-  .chs-oblo-foto img { animation: none; }
   .chs *,
   .chs *::before,
   .chs *::after { transition-duration: .01ms !important; }

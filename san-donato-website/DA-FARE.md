@@ -296,6 +296,24 @@ cartelle Drive della federazione e il calendario del sito le segue (vedi
 
 ## Da fare quando serve
 
+### Popup della home gestiti dalla redazione
+
+Chiesto l'8 ottobre 2026 per il Viking Row (sabato 17 ottobre). Sul sito in
+produzione (`main`) il popup è **scritto nel codice**:
+`src/components/Home/AvvisoHome.jsx`, con l'immagine in `public/avvisi/`.
+Compare a ogni ingresso nella home e smette da solo dopo la data scritta
+in `fino`. Per cambiarlo, oggi, serve un commit.
+
+**FATTO su `backend-proprio` (8 ottobre 2026)**: scheda **Pop up**
+(`/admin/avvisi`, capacità `avvisi.gestisci` per admin e redattori; il
+cestino degli avvisi, 14 giorni, con `avvisi.cestino` solo per l'admin).
+Avviso scritto a mano, anche pubblicato come notizia, oppure una notizia
+già uscita; periodi a giorni interi che non si accavallano, mai nel
+passato. La home lo chiede a `/api/avviso`. Serve la migrazione **0032**.
+Resta da decidere con la società: ricomparire a ogni visita (com'è ora) o
+una volta per persona. Al passaggio a questo backend, `AvvisoHome.jsx`
+scritto a mano su `main` va tolto.
+
 ### Consensi alla registrazione
 
 Oggi chi si registra non accetta niente: né l'informativa, né il consenso

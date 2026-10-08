@@ -398,6 +398,39 @@ export const serviziEsterni = pgTable("servizi_esterni", {
 });
 
 /**
+ * I pop up che si aprono entrando nella home (scheda "Pop up", 8 ottobre
+ * 2026).
+ *
+ * Un avviso o è scritto qui (titolo, testo, immagine) o mostra una
+ * notizia già uscita (notizia_id senza titolo). Uno scritto qui può avere
+ * anche una notizia gemella, creata insieme: allora notizia_id c'è E c'è
+ * il titolo, e il pop up porta a "Leggi la notizia".
+ *
+ * Il periodo è fatto di giorni interi, ora di Roma, estremi compresi. I
+ * periodi non si sovrappongono: in ogni giorno al massimo un avviso. Lo
+ * controlla server/avvisi.js.
+ *
+ * Il cestino non è uno stato scritto: un avviso ci finisce quando
+ * qualcuno lo toglie (cestinato_il) o quando il periodo finisce. Dopo 14
+ * giorni sparisce per sempre.
+ */
+export const avvisi = pgTable("avvisi", {
+  id: serial("id").primaryKey(),
+  titolo: text("titolo"),
+  testo: text("testo"),
+  immagineId: integer("immagine_id").references(() => media.id, { onDelete: "set null" }),
+  notiziaId: integer("notizia_id").references(() => notizie.id, { onDelete: "set null" }),
+  inizio: date("inizio").notNull(),
+  fine: date("fine").notNull(),
+  cestinatoIl: timestamp("cestinato_il", { withTimezone: true }),
+  creatoDa: integer("creato_da").references(() => utenti.id, { onDelete: "set null" }),
+  creatoIl: timestamp("creato_il", { withTimezone: true }).notNull().defaultNow(),
+  aggiornatoIl: timestamp("aggiornato_il", { withTimezone: true }).notNull().defaultNow()
+}, (t) => [
+  index("idx_avvisi_periodo").on(t.inizio, t.fine)
+]);
+
+/**
  * Le voci di "Di che cosa si tratta" nelle Spese sito.
  *
  * Erano fisse nel codice; dal 29 settembre 2026 le aggiunge, rinomina e

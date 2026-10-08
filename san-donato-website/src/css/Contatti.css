@@ -201,7 +201,7 @@
   outline-offset: 3px;
 }
 
-/* La scritta circolare che gira */
+/* La scritta circolare: ferma dall'8 ottobre 2026, su richiesta della società */
 .cnt-sigillo {
   position: absolute;
   z-index: 1;
@@ -216,7 +216,6 @@
   font-size: 15.2px;
   font-weight: 800;
   letter-spacing: 0.23em;
-  animation: cnt-ruota 28s linear infinite;
   pointer-events: none;
 }
 
@@ -922,7 +921,6 @@
   0% { transform: scale(0.6); opacity: 1; }
   100% { transform: scale(3.4); opacity: 0; }
 }
-@keyframes cnt-ruota { to { transform: rotate(360deg); } }
 @keyframes cnt-scatto {
   0% { transform: scale(0.8); }
   60% { transform: scale(1.12); }
@@ -940,7 +938,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cnt-sigillo,
   .cnt-stato-luce::after,
   .cnt-mappa-onda,
   .cnt-qr-scansione,

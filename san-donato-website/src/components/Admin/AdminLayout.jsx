@@ -10,7 +10,8 @@ import {
   FaChalkboardTeacher,
   FaLayerGroup,
   FaFileAlt,
-  FaWallet
+  FaWallet,
+  FaBullhorn
 } from "react-icons/fa";
 import { useAuth } from "../../context/auth";
 import { useArea } from "../../context/area";
@@ -40,6 +41,8 @@ const SEZIONI = [
   // accesa anche stando su Notizie o su Eventi.
   { a: "", etichetta: "Home", Icona: FaHome, capacita: null, esatta: true },
   { a: "notizie", etichetta: "Notizie", gruppo: "Comunicazione", Icona: FaNewspaper, capacita: ["notizie.leggi_bozze"] },
+  // L'avviso che si apre entrando nella home: lo fa chi scrive le notizie
+  { a: "avvisi", etichetta: "Pop up", gruppo: "Comunicazione", Icona: FaBullhorn, capacita: ["avvisi.gestisci"] },
   // Partite ed eventi sono due voci perché sono due moduli diversi: una
   // partita ha avversario, risultato e parziali; un'assemblea dei soci no.
   // Finiscono sullo stesso calendario del sito.
@@ -100,7 +103,7 @@ const SOGLIA_GRUPPI = 8;
  */
 const PRIORITA_MOBILE = [
   "", "partite", "richieste", "atleti", "notizie", "quote", "libreria",
-  "eventi", "iscrizione", "allenatori", "stagioni", "squadre", "calendari", "documenti", "spese", "utenti", "registro"
+  "avvisi", "eventi", "iscrizione", "allenatori", "stagioni", "squadre", "calendari", "documenti", "spese", "utenti", "registro"
 ];
 
 /**

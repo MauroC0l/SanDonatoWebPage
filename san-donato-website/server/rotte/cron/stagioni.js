@@ -15,6 +15,7 @@ import { json, errore, conGestioneErrori, soloMetodi } from "../../risposte.js";
 import { cronAutorizzato } from "../../cron-segreto.js";
 import { manutenzioneStagioni } from "../../manutenzione-stagioni.js";
 import { pulisciCestinoNotizie } from "../../notizie.js";
+import { pulisciCestinoAvvisi } from "../../avvisi.js";
 
 export default conGestioneErrori(async (req, res) => {
   if (!soloMetodi(req, res, ["GET"])) return;
@@ -28,6 +29,13 @@ export default conGestioneErrori(async (req, res) => {
   /* Nello stesso giro notturno anche il cestino delle notizie: un cron in
      più su Vercel per una sola interrogazione non vale la pena. */
   const cestino = await pulisciCestinoNotizie();
+  // E quello dei pop up, che tiene un avviso finito per 14 giorni
+  let avvisiCancellati = 0;
+  try {
+    avvisiCancellati = (await pulisciCestinoAvvisi()).length;
+  } catch (e) {
+    if ((e.code ?? e.cause?.code) !== "42P01") throw e;
+  }
   res.setHeader("Cache-Control", "no-store");
-  return json(res, { ...esito, notizieCancellate: cestino.length });
+  return json(res, { ...esito, notizieCancellate: cestino.length, avvisiCancellati });
 });

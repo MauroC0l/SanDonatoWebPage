@@ -49,6 +49,10 @@ const CalendariUfficialiPage = lazy(importaCalendariUfficialiPage);
 const importaDocumentiPage = () => import("./DocumentiPage");
 const DocumentiPage = lazy(importaDocumentiPage);
 const importaSpesePage = () => import("./SpesePage");
+const importaAvvisiPage = () => import("./AvvisiPage");
+const AvvisiPage = lazy(importaAvvisiPage);
+const importaAvvisoPage = () => import("./AvvisoPage");
+const AvvisoPage = lazy(importaAvvisoPage);
 const SpesePage = lazy(importaSpesePage);
 const importaServizioPage = () => import("./ServizioPage");
 const ServizioPage = lazy(importaServizioPage);
@@ -183,6 +187,8 @@ const SCHERMATE = [
   importaCalendariUfficialiPage,
   importaDocumentiPage,
   importaSpesePage,
+  importaAvvisiPage,
+  importaAvvisoPage,
   importaServizioPage,
   importaRecuperoPasswordPage,
   importaSceltaPasswordPage,
@@ -292,6 +298,32 @@ export default function AdminRoot({ section }) {
               element={
                 <Riservato una={["notizie.scrivi"]}>
                   <Pigra cosa="dell'editor"><PostEditorPage /></Pigra>
+                </Riservato>
+              }
+            />
+
+            {/* ---------- Pop up della home ---------- */}
+            <Route
+              path="avvisi"
+              element={
+                <Riservato una={["avvisi.gestisci"]}>
+                  <Pigra cosa="dei pop up"><AvvisiPage /></Pigra>
+                </Riservato>
+              }
+            />
+            <Route
+              path="avvisi/nuovo"
+              element={
+                <Riservato una={["avvisi.gestisci"]}>
+                  <Pigra cosa="dell'avviso"><AvvisoPage /></Pigra>
+                </Riservato>
+              }
+            />
+            <Route
+              path="avvisi/:id"
+              element={
+                <Riservato una={["avvisi.gestisci"]}>
+                  <Pigra cosa="dell'avviso"><AvvisoPage /></Pigra>
                 </Riservato>
               }
             />

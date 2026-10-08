@@ -26,6 +26,7 @@ import {
 import { quotePerUtenti } from "./stagioni.js";
 import { conParentelaDaControllare } from "./legami.js";
 import { riepilogoSpese } from "./spese.js";
+import { riepilogoAvvisi } from "./avvisi.js";
 
 /** Fra quanti giorni un certificato è "in scadenza". Stessa soglia del pannello. */
 const GIORNI_PREAVVISO = 30;
@@ -468,6 +469,16 @@ export async function componiCruscotto(utente) {
 
   if (puo(utente, "notizie.leggi_bozze")) {
     dati.notizie = await statoNotizie();
+  }
+
+  /* Il pop up della home: quello aperto adesso e il prossimo. Come le
+     spese, se non si legge la home resta in piedi senza. */
+  if (puo(utente, "avvisi.gestisci")) {
+    try {
+      dati.avvisi = await riepilogoAvvisi();
+    } catch (e) {
+      console.error("Pop up non letti:", e.message);
+    }
   }
 
   if (puo(utente, "squadre.gestisci")) {

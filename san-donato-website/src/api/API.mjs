@@ -180,3 +180,13 @@ export function cleanExcerpt(html = "", limite = 200) {
   const tagliato = testo.slice(0, limite);
   return tagliato.slice(0, tagliato.lastIndexOf(" ")).trimEnd() + "…";
 }
+
+/* =====================================================
+   Pop up della home
+   ===================================================== */
+
+/** Il pop up da aprire entrando nella home, o null. */
+export async function getAvvisoHome() {
+  const { avviso } = await chiedi("/avviso");
+  return avviso ?? null;
+}
