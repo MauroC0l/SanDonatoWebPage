@@ -1,0 +1,137 @@
+/* ==========================================
+   AVVISO ALL'INGRESSO DELLA HOME (AvvisoHome.jsx)
+   Sul computer volantino a sinistra e testo a destra; sul telefono uno
+   sotto l'altro, e la scheda scorre.
+   ========================================== */
+.avh-velo {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(6px);
+  animation: avh-entra 0.2s ease-out;
+}
+
+.avh-scheda {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  width: min(900px, 100%);
+  max-height: min(88vh, 88svh);
+  overflow: hidden;
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+  animation: avh-sale 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.avh-immagine {
+  background: #0f172a;
+  display: flex;
+}
+.avh-immagine img {
+  display: block;
+  height: min(88vh, 88svh, 760px);
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.avh-testo {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 2.5rem 2rem;
+  overflow-y: auto;
+  color: #0f172a;
+}
+
+.avh-occhiello {
+  margin: 0;
+  color: #ff6600;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.avh-titolo {
+  margin: 0;
+  color: #1e3a8a;
+  font-size: 1.6rem;
+  font-weight: 900;
+  line-height: 1.15;
+}
+.avh-quando {
+  margin: 0.2rem 0 0.4rem;
+  padding: 0.55rem 0.8rem;
+  border-left: 4px solid #ff6600;
+  background: #fff4ec;
+  border-radius: 6px;
+  font-weight: 700;
+}
+.avh-paragrafo { margin: 0; color: #334155; line-height: 1.5; }
+.avh-saluto { margin: 0.3rem 0 0; color: #1e3a8a; font-weight: 800; }
+
+.avh-ok {
+  align-self: flex-start;
+  margin-top: 1rem;
+  padding: 0.7rem 1.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: #1e3a8a;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.avh-ok:hover { background: #ff6600; }
+
+.avh-chiudi {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 1;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.65);
+  color: #ffffff;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.avh-chiudi:hover { background: rgba(15, 23, 42, 0.9); }
+.avh-ok:focus-visible,
+.avh-chiudi:focus-visible { outline: 3px solid #ff6600; outline-offset: 2px; }
+
+@keyframes avh-entra { from { opacity: 0; } to { opacity: 1; } }
+@keyframes avh-sale { from { opacity: 0; transform: scale(0.96) translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* Telefono e finestre strette: tutto in colonna, la scheda scorre */
+@media (max-width: 760px) {
+  .avh-velo { padding: 0.75rem; }
+  .avh-scheda {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-y: auto;
+    border-radius: 16px;
+  }
+  .avh-immagine img { height: auto; width: 100%; }
+  .avh-testo { padding: 1.5rem 1.25rem 1.75rem; overflow: visible; }
+  .avh-titolo { font-size: 1.35rem; }
+  .avh-ok { align-self: stretch; text-align: center; }
+  /* Resta in vista mentre si scorre */
+  .avh-chiudi { position: sticky; top: 0.6rem; justify-self: end; margin: 0.6rem 0.6rem -38px 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avh-velo, .avh-scheda { animation: none; }
+}

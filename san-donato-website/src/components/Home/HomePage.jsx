@@ -4,6 +4,7 @@ import AboutSection from "./AboutSection";
 import EventDetailsModal from "../../components/EventDetailsModal";
 import ResultsModal from "../../components/ResultsModal";
 import NewsletterForm from "./NewsletterForm"; 
+import AvvisoHome from "./AvvisoHome";
 import { getLatestPostsByCategory } from "../../api/API.mjs";
 import { fetchHomeEvents } from '../../api/calendarApi';
 import {
@@ -384,6 +385,9 @@ export default function HomePage() {
         <ResultsModal onClose={() => setShowResults(false)} />
       )}
       
+      {/* Avviso all'ingresso: per ora scritto nel codice, vedi AvvisoHome */}
+      <AvvisoHome />
+
       {showNewsletter && (
         <NewsletterForm onClose={() => setShowNewsletter(false)} />
       )}
