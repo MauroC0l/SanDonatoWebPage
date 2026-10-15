@@ -1,10 +1,11 @@
 /**
- * La lettura dei calendari ufficiali: dalla cartella della federazione al
- * calendario del sito.
+ * La lettura dei calendari ufficiali: dalla cartella (o dalla pagina) della
+ * federazione al calendario del sito.
  *
  * Il giro, per ogni fonte attiva:
  *
- *   1. si elencano i fogli della cartella e si scaricano;
+ *   1. si elencano i gironi dell'origine — i fogli di una cartella Drive,
+ *      i gironi di una pagina USACLI — e si scaricano;
  *   2. il lettore del formato ne estrae tutte le partite;
  *   3. si tengono le nostre, raggruppate per nome della nostra squadra: ogni
  *      gruppo è un GIRONE, e le sue partite restano scritte sul girone;
@@ -27,7 +28,6 @@ import { getDb } from "../../db/client.js";
 import { eventi, fontiCalendario, gironiUfficiali, squadre } from "../../db/schema.js";
 import { annota } from "../registro.js";
 import { FORMATI } from "./formati/index.js";
-import { fogliDellaCartella, scaricaFoglio } from "./drive.js";
 import { nostrePartite, campiEvento, differenze, chiaveUfficiale } from "./partite.js";
 
 /* Chi firma nel registro le modifiche che arrivano dalla federazione.
@@ -219,7 +219,7 @@ async function lasciaFonte(fonteId, { esito, riepilogo }) {
 /** Scarica e legge un file, senza mai lanciare: l'errore è un risultato. */
 async function leggiFile(voce, formato) {
   try {
-    const contenuto = await scaricaFoglio(voce);
+    const contenuto = await formato.origine.scarica(voce);
     const { titolo, partite } = formato.leggi(contenuto);
     return { voce, titolo, partite, errore: null };
   } catch (e) {
@@ -249,16 +249,11 @@ export async function sincronizzaFonte(fonteId) {
     const formato = FORMATI[fonte.formato];
     if (!formato) throw new Error(`Formato "${fonte.formato}" sconosciuto: questa versione del sito non sa leggerlo.`);
 
-    const fogli = await fogliDellaCartella(fonte.cartella);
+    const fogli = await formato.origine.elenca(fonte.cartella);
     riepilogo.fogli = fogli.length;
 
     // Vedi la regola di prudenza in cima al file
-    if (!fogli.length) {
-      throw new Error(
-        "La cartella risulta vuota o non leggibile. Non ho tolto niente dal calendario: "
-        + "controlla che il collegamento sia giusto e che la cartella sia ancora pubblica."
-      );
-    }
+    if (!fogli.length) throw new Error(formato.origine.vuota);
 
     const letture = await aGruppi(fogli, IN_PARALLELO, (voce) => leggiFile(voce, formato));
     const db = getDb();

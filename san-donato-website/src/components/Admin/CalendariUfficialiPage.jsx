@@ -21,9 +21,13 @@ import "../../css/CalendariUfficiali.css";
  *
  * Qui si gestiscono le fonti — da quale cartella leggere, come ci chiama la
  * federazione — e si vede, torneo per torneo, in quali gironi gioca una
- * nostra squadra e quale. L'iscrizione di una squadra a un girone NON si fa
- * qui: si fa dalla pagina Squadre, nella riga "Calendario ufficiale" di
- * ciascuna squadra, perché è una proprietà della squadra. Qui la si legge.
+ * nostra squadra e quale.
+ *
+ * Un girone si assegna alla sua squadra sia da qui sia dalla pagina
+ * Squadre (riga "Calendario ufficiale"): dal 15 ottobre 2026 anche qui,
+ * perché è qui che si vede che un torneo nuovo ha gironi senza squadra, e
+ * mandare l'amministratore altrove per finire il lavoro era un giro in più.
+ * Le due pagine chiamano la stessa operazione, con le stesse conferme.
  */
 
 const formatoData = new Intl.DateTimeFormat("it-IT", {
@@ -54,12 +58,12 @@ const FONTE_NUOVA = {
   attiva: true
 };
 
-/** Il racconto di una lettura in una riga: quanti file, quante partite, cosa è cambiato. */
-function raccontoLettura(r) {
+/** Il racconto di una lettura in una riga: quanti file (o gironi), quante partite, cosa è cambiato. */
+function raccontoLettura(r, unita = "file") {
   if (!r) return null;
   if (r.messaggio) return r.messaggio;
 
-  const pezzi = [`${r.letti}/${r.fogli} file letti`, `${r.gironi} gironi nostri`, `${r.partite} partite`];
+  const pezzi = [`${r.letti}/${r.fogli} ${unita} letti`, `${r.gironi} gironi nostri`, `${r.partite} partite`];
   const cambi = [
     r.nuove && `${r.nuove} nuove`,
     r.spostate && `${r.spostate} spostate`,
@@ -94,6 +98,19 @@ function ModuloFonte({ iniziale, formati, onSalva, onAnnulla, salvataggio, titol
 
   const formato = formati.find((x) => x.codice === f.formato);
 
+  /* Cambiando formato cambiano anche il collegamento e, spesso, il nome con
+     cui la federazione ci scrive: se i nomi sono ancora quelli proposti dal
+     formato di prima, si propongono quelli del nuovo. */
+  const cambiaFormato = (codice) => {
+    const nuovo = formati.find((x) => x.codice === codice);
+    const proposti = (formato?.nomiPredefiniti ?? []).join("\n");
+    const nomiNonToccati = !f.nomiNostri.trim() || f.nomiNostri.trim() === proposti;
+    aggiorna({
+      formato: codice,
+      ...(nomiNonToccati && nuovo?.nomiPredefiniti ? { nomiNostri: nuovo.nomiPredefiniti.join("\n") } : {})
+    });
+  };
+
   return (
     <form className="adm-panel adm-cal-modulo" onSubmit={invia}>
       <h2 className="adm-panel-title">{titolo}</h2>
@@ -103,7 +120,7 @@ function ModuloFonte({ iniziale, formati, onSalva, onAnnulla, salvataggio, titol
           <span className="adm-label">Nome del torneo</span>
           <input
             type="text" className="adm-input" value={f.nome} maxLength={120} required autoFocus
-            placeholder="Il nome della cartella, es. UISP Giovanili Torneo Autunno 2026"
+            placeholder="Es. UISP Giovanili Torneo Autunno 2026, US ACLI Misto 2026/27"
             onChange={(e) => aggiorna({ nome: e.target.value })} disabled={salvataggio}
           />
         </label>
@@ -112,7 +129,7 @@ function ModuloFonte({ iniziale, formati, onSalva, onAnnulla, salvataggio, titol
           <span className="adm-label">Formato</span>
           <Tendina
             valore={f.formato}
-            onChange={(v) => aggiorna({ formato: v })}
+            onChange={cambiaFormato}
             opzioni={formati.map((x) => ({ valore: x.codice, etichetta: x.nome, nota: x.sport }))}
             disabilitato={salvataggio}
             etichettaAria="Formato dei file"
@@ -122,15 +139,14 @@ function ModuloFonte({ iniziale, formati, onSalva, onAnnulla, salvataggio, titol
       </div>
 
       <label className="adm-field">
-        <span className="adm-label">Cartella Google Drive</span>
+        <span className="adm-label">{formato?.origine?.etichetta ?? "Collegamento"}</span>
         <input
           type="text" className="adm-input" value={f.cartella} required
-          placeholder="https://drive.google.com/drive/folders/…"
+          placeholder={formato?.origine?.segnaposto ?? "https://…"}
           onChange={(e) => aggiorna({ cartella: e.target.value })} disabled={salvataggio}
         />
         <span className="adm-hint">
-          Il collegamento che pubblica la federazione. La cartella deve essere aperta a
-          chiunque abbia il link: il sito la legge senza account.
+          {formato?.origine?.aiuto ?? "Il collegamento che pubblica la federazione."} Il sito lo legge senza account.
         </span>
       </label>
 
@@ -185,8 +201,36 @@ function ModuloFonte({ iniziale, formati, onSalva, onAnnulla, salvataggio, titol
    Un girone del torneo
    ===================================================== */
 
-function Girone({ g, area, occupato, onRinomina, onIgnora }) {
+function Girone({ g, squadre, gironi, occupato, onRinomina, onIgnora, onCollega, onScollega }) {
   const [nome, setNome] = useState(null); // null = non si sta rinominando
+
+  /* Solo le squadre dello sport del girone: il server rifiuta comunque un
+     girone di pallavolo su una squadra di calcio. Accanto, quante altre
+     iscrizioni ha già ciascuna, per non collegare due volte per distrazione. */
+  const opzioni = squadre
+    .filter((s) => !g.sport || s.sport === g.sport)
+    .map((s) => {
+      const altri = gironi.filter((x) => x.squadraId === s.id && x.id !== g.id).length;
+      return {
+        valore: String(s.id),
+        etichetta: s.nome,
+        nota: altri ? `già in ${altri === 1 ? "un altro girone" : `${altri} altri gironi`}` : undefined
+      };
+    });
+
+  const sceltaSquadra = (
+    <Tendina
+      className="tnd-mini"
+      sovrapposta
+      valore={g.squadraId ? String(g.squadraId) : ""}
+      onChange={(v) => { if (v && Number(v) !== g.squadraId) onCollega(g, Number(v)); }}
+      opzioni={opzioni}
+      segnaposto="Assegna a una squadra…"
+      vuoto="Nessuna squadra attiva di questo sport."
+      etichettaAria={g.squadraId ? `Sposta ${g.nome} su un'altra squadra` : `Assegna ${g.nome} a una squadra`}
+      disabilitato={occupato}
+    />
+  );
 
   const salva = async (e) => {
     e.preventDefault();
@@ -237,9 +281,13 @@ function Girone({ g, area, occupato, onRinomina, onIgnora }) {
         {g.sparitoIl && <span className="adm-status adm-status-draft">Non più nella cartella</span>}
 
         {g.squadraId ? (
-          <Link to={`${area}/squadre`} className="adm-chip adm-chip-squadra" title="L'iscrizione si cambia da Squadre">
-            {g.squadraNome}
-          </Link>
+          <>
+            {/* La tendina mostra la squadra: sceglierne un'altra sposta il girone */}
+            {sceltaSquadra}
+            <button type="button" className="adm-btn adm-btn-ghost" onClick={() => onScollega(g)} disabled={occupato}>
+              Scollega
+            </button>
+          </>
         ) : g.ignorato ? (
           <>
             <span className="adm-hint">Messo da parte</span>
@@ -250,7 +298,7 @@ function Girone({ g, area, occupato, onRinomina, onIgnora }) {
         ) : (
           <>
             <span className="adm-status adm-status-draft">Nessuna squadra</span>
-            <Link to={`${area}/squadre`} className="adm-btn adm-btn-ghost">Iscrivi da Squadre</Link>
+            {sceltaSquadra}
             <button type="button" className="adm-btn adm-btn-ghost" onClick={() => onIgnora(g, true)} disabled={occupato}>
               Non ci riguarda
             </button>
@@ -322,7 +370,7 @@ export default function CalendariUfficialiPage() {
         avvisa(
           male.length
             ? `Lettura finita, ma ${male.length === 1 ? "un torneo non si è letto" : `${male.length} tornei non si sono letti`}: guarda il dettaglio qui sotto.`
-            : `Lettura finita. ${raccontoLettura(esiti[0].riepilogo)}`,
+            : `Lettura finita. ${raccontoLettura(esiti[0].riepilogo, fonte ? formatoDi(fonte.formato)?.origine?.unita : undefined)}`,
           male.length ? "errore" : undefined
         );
       }
@@ -433,6 +481,64 @@ export default function CalendariUfficialiPage() {
     }
   };
 
+  /* Assegnare e scollegare: le stesse domande e gli stessi avvisi della
+     pagina Squadre, perché è la stessa operazione. */
+  const collega = async (girone, squadraId) => {
+    const squadra = dati.squadre.find((s) => s.id === squadraId);
+
+    if (girone.squadraId) {
+      const ok = await conferma({
+        titolo: `Spostare il girone su ${squadra?.nome}?`,
+        testo: `Le sue ${girone.nelCalendario} partite passano dal calendario di `
+          + `${girone.squadraNome} a quello di ${squadra?.nome}, con marcatori e foto già inseriti.`,
+        conferma: "Sposta"
+      });
+      if (!ok) return;
+    }
+
+    segnaOccupato(girone.id, true);
+    try {
+      const { conto } = await aggiornaGironeCalendario(girone.id, { squadraId });
+      avvisa(
+        conto?.nuove
+          ? `Girone assegnato a ${squadra?.nome}: ${conto.nuove} partite sono entrate nel suo calendario.`
+          : `Girone assegnato a ${squadra?.nome}.`
+      );
+      await ricarica();
+    } catch (err) {
+      gestisciErrore(err);
+    } finally {
+      segnaOccupato(girone.id, false);
+    }
+  };
+
+  const scollega = async (girone) => {
+    const aggiunte = girone.conAggiunte > 0
+      ? ` Di queste, ${girone.conAggiunte === 1 ? "una ha" : `${girone.conAggiunte} hanno`} marcatori, diretta, `
+        + "note o foto aggiunti a mano, che andranno persi."
+      : "";
+
+    const ok = await conferma({
+      titolo: `Scollegare il girone da ${girone.squadraNome}?`,
+      testo: `Le sue ${girone.nelCalendario} partite escono dal calendario di ${girone.squadraNome}.${aggiunte} `
+        + "Il girone torna fra quelli da assegnare: assegnandolo di nuovo le partite ufficiali tornano subito.",
+      conferma: "Scollega",
+      pericolo: true
+    });
+    if (!ok) return;
+
+    segnaOccupato(girone.id, true);
+    try {
+      const { conto } = await aggiornaGironeCalendario(girone.id, { squadraId: null });
+      avvisa(`Girone scollegato: ${conto?.tolte ?? 0} partite tolte dal calendario.`, "info");
+      await ricarica();
+    } catch (err) {
+      gestisciErrore(err);
+    } finally {
+      segnaOccupato(girone.id, false);
+    }
+  };
+
   if (!dati) {
     return errore ? (
       <div className="adm-page">
@@ -485,8 +591,8 @@ export default function CalendariUfficialiPage() {
           <h1 className="adm-page-title">Calendari ufficiali</h1>
           <p className="ev-testa-sotto">
             I tornei delle federazioni, con i gironi in cui gioca una nostra squadra. Orari e
-            risultati si aggiornano da soli ogni notte. Le squadre si collegano ai gironi dalla
-            pagina <Link to={`${area}/squadre`}>Squadre</Link>.
+            risultati si aggiornano da soli ogni notte. Ogni girone si assegna alla sua squadra
+            aprendo il torneo qui sotto, oppure dalla pagina <Link to={`${area}/squadre`}>Squadre</Link>.
           </p>
         </div>
 
@@ -549,9 +655,8 @@ export default function CalendariUfficialiPage() {
               ))}
           </ul>
           <p className="adm-cal-da-assegnare-come">
-            Si assegnano da <Link to={`${area}/squadre`}>Squadre</Link>, nella riga
-            &quot;Calendario ufficiale&quot; della squadra: da lì in poi le partite si aggiornano
-            da sole. Se un girone non ci riguarda, apri il torneo e premi &quot;Non ci riguarda&quot;.
+            Premi il nome del torneo, poi scegli la squadra accanto al girone: da lì in poi le
+            partite si aggiornano da sole. Se un girone non ci riguarda, premi &quot;Non ci riguarda&quot;.
           </p>
         </div>
       )}
@@ -572,7 +677,7 @@ export default function CalendariUfficialiPage() {
           <span className="adm-vuoto-icona"><FaFolderOpen aria-hidden="true" /></span>
           <h2>Nessun torneo, per ora</h2>
           <p>
-            Aggiungi la cartella in cui la federazione pubblica i calendari dei gironi: da lì
+            Aggiungi la cartella o la pagina in cui la federazione pubblica i calendari dei gironi: da lì
             partite, orari e risultati arrivano da soli, ogni notte.
           </p>
           <button type="button" className="adm-btn adm-btn-primary" onClick={() => setNuova(true)}>
@@ -618,6 +723,7 @@ export default function CalendariUfficialiPage() {
         const errori = fonte.riepilogo?.errori ?? [];
         const suoi = dati.gironi.filter((g) => g.fonteId === fonte.id);
         const iscritte = suoi.filter((g) => g.squadraId).length;
+        const mancano = suoi.filter(daAssegnare).length;
         const aperto = aperture[fonte.id] ?? apertoDiSolito(suoi);
         const idGironi = `cal-gironi-${fonte.id}`;
 
@@ -657,11 +763,31 @@ export default function CalendariUfficialiPage() {
                   <esito.Icona aria-hidden="true" /> {esito.etichetta}
                 </span>
               )}
+              {/* Visibile anche a cassetto chiuso: un torneo "Letto" con
+                  gironi senza squadra sembrava a posto, e non lo è. Premuto,
+                  apre il cassetto. */}
+              {mancano > 0 ? (
+                <button
+                  type="button" className="adm-cal-conta is-mancano"
+                  onClick={() => setAperture((prima) => ({ ...prima, [fonte.id]: true }))}
+                  title="Apri il torneo per assegnarli"
+                >
+                  <FaExclamationTriangle aria-hidden="true" />
+                  {mancano === 1 ? "1 girone da assegnare" : `${mancano} gironi da assegnare`}
+                </button>
+              ) : suoi.length > 0 && (
+                <span className="adm-cal-conta is-ok">
+                  <FaCheckCircle aria-hidden="true" />
+                  {iscritte === suoi.length
+                    ? (suoi.length === 1 ? "Girone assegnato" : `${suoi.length} gironi assegnati`)
+                    : `${iscritte} di ${suoi.length} gironi assegnati`}
+                </span>
+              )}
             </header>
 
             <p className="adm-hint adm-cal-fonte-riga">
               {fonte.ultimaLettura ? `Letto ${quando(fonte.ultimaLettura)}` : "Mai letto"}
-              {fonte.riepilogo && ` · ${raccontoLettura(fonte.riepilogo)}`}
+              {fonte.riepilogo && ` · ${raccontoLettura(fonte.riepilogo, formatoDi(fonte.formato)?.origine?.unita)}`}
             </p>
             </>)}
             </div>
@@ -721,8 +847,8 @@ export default function CalendariUfficialiPage() {
               <ul className="adm-cal-gironi">
                 {suoi.map((g) => (
                   <Girone
-                    key={g.id} g={g} area={area} occupato={occupati.has(g.id)}
-                    onRinomina={rinomina} onIgnora={ignora}
+                    key={g.id} g={g} squadre={dati.squadre} gironi={dati.gironi} occupato={occupati.has(g.id)}
+                    onRinomina={rinomina} onIgnora={ignora} onCollega={collega} onScollega={scollega}
                   />
                 ))}
               </ul>
@@ -737,7 +863,7 @@ export default function CalendariUfficialiPage() {
                 {inLettura === fonte.id ? " Lettura…" : " Leggi adesso"}
               </button>
               <a href={fonte.indirizzo} target="_blank" rel="noreferrer" className="adm-btn adm-btn-ghost">
-                <FaExternalLinkAlt /> Cartella
+                <FaExternalLinkAlt /> {formatoDi(fonte.formato)?.origine?.unita === "file" ? "Cartella" : "Pagina"}
               </a>
               <button type="button" className="adm-btn adm-btn-ghost" onClick={() => setModifica(fonte)}>
                 <FaPencilAlt /> Modifica

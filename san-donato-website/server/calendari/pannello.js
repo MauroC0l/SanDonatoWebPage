@@ -3,7 +3,7 @@
  *
  * Tre cose sole si decidono a mano, e stanno tutte qui:
  *
- *   - le FONTI: quale cartella leggere, in che formato, con quale nome la
+ *   - le FONTI: quale cartella o pagina leggere, in che formato, con quale nome la
  *     federazione scrive il nostro e quale palestra è la nostra;
  *   - i GIRONI: a quale squadra del sito corrisponde ciascuno, una volta
  *     per stagione;
@@ -18,8 +18,7 @@ import { z } from "zod";
 import { getDb } from "../../db/client.js";
 import { eventi, fontiCalendario, gironiUfficiali, registroAttivita, squadre } from "../../db/schema.js";
 import { ErroreHttp } from "../risposte.js";
-import { CODICI_FORMATO, FORMATI, formatiPerPannello } from "./formati/index.js";
-import { idCartella, indirizzoCartella } from "./drive.js";
+import { CODICI_FORMATO, FORMATI, formatiPerPannello, indirizzoFonte } from "./formati/index.js";
 import { applicaGirone } from "./sincronizza.js";
 
 /* =====================================================
@@ -36,14 +35,9 @@ const elencoNomi = (massimo, messaggio) => z.array(z.string().trim().min(2).max(
 const CAMPI_FONTE = {
   nome: z.string().trim().min(2, "Il nome è troppo corto.").max(120),
   formato: z.enum(CODICI_FORMATO, { message: "Formato sconosciuto." }),
-  cartella: z.string().trim().transform((t, ctx) => {
-    const id = idCartella(t);
-    if (!id) {
-      ctx.addIssue({ code: "custom", message: "Incolla il collegamento della cartella Google Drive." });
-      return z.NEVER;
-    }
-    return id;
-  }),
+  /* Il collegamento così come l'ha incollato: cosa tenerne lo decide il
+     formato (una cartella Drive, una pagina USACLI), vedi normalizzaCartella. */
+  cartella: z.string().trim().min(1, "Incolla il collegamento della fonte.").max(1000),
   nomiNostri: elencoNomi(10, "Scrivi almeno un nome con cui la federazione indica la nostra società."),
   palestreCasa: elencoNomi(10),
   attiva: z.boolean()
@@ -53,6 +47,14 @@ export const schemaFonteNuova = z.object({
   ...CAMPI_FONTE,
   palestreCasa: CAMPI_FONTE.palestreCasa.optional().default([]),
   attiva: CAMPI_FONTE.attiva.optional().default(true)
+}).transform((dati, ctx) => {
+  // Qui il formato c'è sempre: il collegamento si controlla subito
+  const id = FORMATI[dati.formato].origine.id(dati.cartella);
+  if (!id) {
+    ctx.addIssue({ code: "custom", path: ["cartella"], message: FORMATI[dati.formato].origine.errore });
+    return z.NEVER;
+  }
+  return { ...dati, cartella: id };
 });
 
 export const schemaFonteModifica = z.object(
@@ -90,7 +92,7 @@ async function fonti(db) {
     nome: f.nome,
     formato: f.formato,
     cartella: f.cartella,
-    indirizzo: indirizzoCartella(f.cartella),
+    indirizzo: indirizzoFonte(f.formato, f.cartella),
     nomiNostri: f.nomiNostri,
     palestreCasa: f.palestreCasa,
     attiva: f.attiva,
@@ -242,15 +244,36 @@ export async function trovaFonte(id) {
   return fonte;
 }
 
+/**
+ * Dal collegamento incollato a quello che si conserva: l'identificativo
+ * della cartella Drive, o i filtri della pagina USACLI. Ogni formato sa
+ * riconoscere il suo, e dice con parole sue cosa manca.
+ */
+function normalizzaCartella(formato, testo) {
+  const origine = FORMATI[formato]?.origine;
+  const id = origine?.id(testo);
+  if (!id) throw new ErroreHttp(400, origine?.errore ?? "Collegamento non valido.");
+  return id;
+}
+
 export async function creaFonte(dati, autore) {
   const [creata] = await getDb().insert(fontiCalendario).values({
     ...dati,
+    cartella: normalizzaCartella(dati.formato, dati.cartella),
     creataDa: autore?.id ?? null
   }).returning();
   return creata;
 }
 
 export async function modificaFonte(id, dati) {
+  /* Cambiando formato o collegamento, il collegamento va riletto con le
+     regole del formato che resta: una cartella Drive non è una pagina
+     USACLI, e viceversa. */
+  if (dati.cartella !== undefined || dati.formato !== undefined) {
+    const prima = await trovaFonte(id);
+    dati = { ...dati, cartella: normalizzaCartella(dati.formato ?? prima.formato, dati.cartella ?? prima.cartella) };
+  }
+
   const [modificata] = await getDb()
     .update(fontiCalendario)
     .set(dati)

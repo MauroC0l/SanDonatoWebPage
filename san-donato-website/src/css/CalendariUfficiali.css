@@ -199,3 +199,28 @@
 .adm-cal-fonte-nome { font-size: 1.15rem; font-weight: 900; letter-spacing: -.02em; }
 .adm-cal-apri { width: var(--adm-tocco); height: var(--adm-tocco); }
 .adm-cal-girone { border-radius: var(--adm-r-m); background: var(--adm-surface-2); border-color: var(--adm-line-soft); }
+
+/* Quanti gironi del torneo hanno la squadra, accanto all'esito della
+   lettura: visibile a cassetto chiuso. Da assegnare è un pulsante che apre
+   il cassetto; tutti assegnati è solo una conferma. */
+.adm-cal-conta {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .2rem .6rem;
+  border: 1px solid transparent;
+  border-radius: var(--adm-r-pill);
+  font: inherit;
+  font-size: .8rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.adm-cal-conta.is-mancano {
+  border-color: var(--adm-warn-line);
+  background: var(--adm-warn-soft);
+  color: #8a4a00;
+  cursor: pointer;
+}
+.adm-cal-conta.is-mancano:hover { border-color: #b86200; }
+.adm-cal-conta.is-mancano:focus-visible { outline: 3px solid var(--adm-anello); outline-offset: 2px; }
+.adm-cal-conta.is-ok { color: var(--adm-ok); background: var(--adm-ok-soft); border-color: var(--adm-ok-line); }
