@@ -373,11 +373,11 @@ Cosa va controllato, oggi:
 
 | Cosa | Dove | Stato all'8 dicembre 2026 |
 |---|---|---|
-| Vademecum | scheda Documenti | è quello 2025-2026; il nuovo è `2026/09/PSD_GENERALE_2026-2027_V2.pdf` |
+| Vademecum | scheda Documenti | 2026-2027, messo l'8 dicembre 2026 (migrazione 0035). Da cambiare a luglio 2027 |
 | Informativa privacy (GDPR) | scheda Documenti | porta gli anni 2023/2024 |
-| Modello organizzativo safeguarding | scheda Documenti | **manca il file** `modello-organizzativo-safeguarding.pdf`; c'è `2024/09/PSD_Modello_organizzativo_controllo.pdf` |
-| Codice di condotta safeguarding | scheda Documenti | **manca il file** `codice-condotta-safeguarding.pdf`; c'è `2024/09/PSD_Codice_condotta.pdf` |
-| Verbale di nomina safeguarding | scheda Documenti | **manca il file** `verbale-nomina-safeguarding.pdf`; c'è `2026/04/PSD_VERBALE_ASSEMBLEA_2025_SAFEGUARDING.pdf` |
+| Modello organizzativo safeguarding | scheda Documenti | versione 1.0 del 1° agosto 2024, messo l'8 dicembre 2026. Chiedere se vale ancora |
+| Codice di condotta safeguarding | scheda Documenti | versione 1.0 del 1° agosto 2024, messo l'8 dicembre 2026. Chiedere se vale ancora |
+| Verbale di nomina safeguarding | scheda Documenti | assemblea del 9 maggio 2025, messo l'8 dicembre 2026. Da rivedere se dopo l'assemblea del 27 novembre è cambiata la responsabile |
 | Rendiconto 5x1000 | scheda Documenti | uno nuovo ogni anno |
 | Tariffe | scheda Quote | nella demo non coincidono con il vademecum 2026-2027: vedi "Le quote del vademecum" |
 | Calendari delle federazioni | scheda Calendari ufficiali | cartelle nuove a ogni stagione |
@@ -385,8 +385,8 @@ Cosa va controllato, oggi:
 | Orari, gruppi e contatti degli sport | `src/data/SportPage.json` | 2026/27 |
 | Progetto educativo | `src/data/ChiSiamo.json` | 2023 - 2026, in scadenza |
 
-I file indicati con anno e mese stanno nell'archivio del vecchio WordPress,
-sotto `https://wp.polisportivasandonato.org/wp-content/uploads/`.
+I tre documenti safeguarding vengono dall'archivio del vecchio WordPress, il
+vademecum dal portale delle iscrizioni.
 
 ### Le quote del vademecum
 
@@ -481,7 +481,7 @@ le stesse cose:
 
 - `public/documenti/PSD_GDPR_2023_2024.pdf` — l'informativa della società.
   Porta gli anni 2023/2024 nel nome: va verificato se è ancora quella buona;
-- `public/documenti/PSD_STATUTO.pdf` e `PSD_VADEMECUM_2025-2026.pdf`;
+- `public/documenti/PSD_STATUTO.pdf` e `PSD_VADEMECUM_2026-2027.pdf`;
 - `public/documenti/FIGC_Policy-per-la-tutela-dei-minori.pdf`,
   `Fascicolo-Policy-CSI_w.pdf`, `policy-uisp.pdf` — le policy federali sui
   minori, che riguardano proprio i dati che raccogliamo;
