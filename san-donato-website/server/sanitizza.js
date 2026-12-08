@@ -22,19 +22,26 @@ const CONFIGURAZIONE = {
     "blockquote", "code", "pre",
     "a", "img", "figure", "figcaption",
     "table", "thead", "tbody", "tr", "th", "td",
+    "video", "source",
     "span", "div"
   ],
 
   allowedAttributes: {
     a: ["href", "title", "target", "rel"],
     img: ["src", "srcset", "sizes", "alt", "title", "width", "height", "loading"],
+    // Niente "autoplay": un video che parte da solo non lo vuole nessuno
+    video: ["src", "poster", "controls", "preload", "width", "height"],
+    source: ["src", "type"],
+    // Senza, una cella larga due colonne torna di una e la tabella si sfalsa
+    th: ["colspan", "rowspan"],
+    td: ["colspan", "rowspan"],
     // L'allineamento del testo è l'unico stile che l'editor produce
     "*": ["class"]
   },
 
   // Niente javascript: né data: negli href e nei src
   allowedSchemes: ["http", "https", "mailto", "tel"],
-  allowedSchemesAppliedToAttributes: ["href", "src", "cite"],
+  allowedSchemesAppliedToAttributes: ["href", "src", "cite", "poster"],
 
   transformTags: {
     // Un link che apre una scheda nuova senza noopener lascia alla pagina

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { urlFile, urlPubblico, archivioLocale } from "../server/file.js";
+import { urlFile, urlPubblico, archivioLocale, tracceNelTesto } from "../server/file.js";
 import { chiaveValida, componiChiave, TIPI_AMMESSI } from "../server/archivio.js";
 
 /**
@@ -117,5 +117,25 @@ describe("urlFile durante il passaggio da WordPress", () => {
   it("senza né chiave né indirizzo vecchio non c'è immagine", () => {
     expect(urlFile(null, null)).toBeNull();
     expect(urlFile(undefined, undefined)).toBeNull();
+  });
+});
+
+describe("riconoscere un file dentro al testo di una notizia", () => {
+  const compare = (file, html) => tracceNelTesto(file).some((t) => html.includes(t));
+  const foto = { urlWp: "https://wp.esempio.it/wp-content/uploads/2025/10/foto1.jpg" };
+
+  it("anche nella copia ridotta e su un altro dominio", () => {
+    expect(compare(foto, '<img src="https://esempio.it/wp/wp-content/uploads/2025/10/foto1-300x200.jpg">')).toBe(true);
+    expect(compare(foto, '<img src="https://wp.esempio.it/wp-content/uploads/2025/10/foto1.jpg">')).toBe(true);
+  });
+
+  it("senza confonderlo con uno dal nome simile", () => {
+    expect(compare(foto, '<img src="https://wp.esempio.it/wp-content/uploads/2025/10/foto10.jpg">')).toBe(false);
+  });
+
+  it("nel nuovo archivio si cerca la chiave, e senza indirizzi non si trova niente", () => {
+    expect(compare({ chiave: "notizie/2026/12/ab.jpg" }, '<img src="/caricamenti/notizie/2026/12/ab.jpg">')).toBe(true);
+    expect(tracceNelTesto(null)).toEqual([]);
+    expect(tracceNelTesto({ chiave: null, urlWp: null })).toEqual([]);
   });
 });

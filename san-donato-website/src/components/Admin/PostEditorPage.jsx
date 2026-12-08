@@ -7,6 +7,7 @@ import {
 import { getPost, createPost, updatePost, uploadMedia, listEtichette, AuthError } from "../../api/adminApi";
 import { SPORT } from "../../api/API.mjs";
 import { prepareImage, formatSize } from "../../utils/prepareImage";
+import { testoDaMandare } from "../../utils/testoNotizia";
 import { useAuth } from "../../context/auth";
 import { useArea } from "../../context/area";
 import { useDialoghi } from "../../context/dialoghi";
@@ -242,7 +243,8 @@ export default function PostEditorPage() {
 
     const payload = {
       title: form.title.trim(),
-      content: form.content,
+      // Solo se è stato modificato: vedi utils/testoNotizia.js
+      ...testoDaMandare({ nuova: isNew, testo: form.content, partenza: base.content }),
       excerpt: form.excerpt.trim(),
       sport: form.sport,
       etichette: form.etichette,

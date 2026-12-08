@@ -26,7 +26,7 @@ import { getDb } from "../db/client.js";
 import {
   media, cartelleMedia, notizie, mediaEvento, utenti, schedeAtleta
 } from "../db/schema.js";
-import { urlFile } from "./file.js";
+import { urlFile, tracceNelTesto } from "./file.js";
 import { ErroreHttp } from "./risposte.js";
 
 /**
@@ -380,10 +380,21 @@ export async function usoDiMedia(id) {
   const db = getDb();
   const numero = Number(id);
 
+  const [file] = await db
+    .select({ chiave: media.chiave, urlWp: media.urlOriginaleWp })
+    .from(media)
+    .where(eq(media.id, numero))
+    .limit(1);
+
+  /* Copertina, oppure foto dentro al testo: lì il file è solo un indirizzo
+     scritto nell'HTML, e cancellarlo lascerebbe un buco nell'articolo. */
   const [{ quante }] = await db
     .select({ quante: sql`count(*)::int` })
     .from(notizie)
-    .where(eq(notizie.copertinaId, numero));
+    .where(or(
+      eq(notizie.copertinaId, numero),
+      ...tracceNelTesto(file).map((t) => sql`strpos(${notizie.contenuto}, ${t}) > 0`)
+    ));
 
   const [{ quanti }] = await db
     .select({ quanti: sql`count(*)::int` })

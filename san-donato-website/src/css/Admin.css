@@ -1943,6 +1943,24 @@ svg.adm-empty-icon {
 }
 .adm-editor-surface a { color: var(--adm-blue); text-decoration: underline; }
 .adm-editor-surface img { max-width: 100%; border-radius: 6px; }
+.adm-editor-surface video { max-width: 100%; border-radius: 6px; }
+/* Cliccata, una foto si vede scelta: da lì si toglie con Canc */
+.adm-editor-surface img.ProseMirror-selectednode,
+.adm-editor-surface video.ProseMirror-selectednode { outline: 3px solid var(--adm-blue); outline-offset: 2px; }
+
+/* Le tabelle larghe scorrono dentro al foglio invece di uscirne */
+.adm-editor-surface .tableWrapper { overflow-x: auto; }
+.adm-editor-surface table { width: 100%; border-collapse: collapse; }
+.adm-editor-surface th,
+.adm-editor-surface td {
+  position: relative;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--adm-line);
+  text-align: left;
+  vertical-align: top;
+}
+.adm-editor-surface th { background: var(--adm-line-soft); font-weight: 700; }
+.adm-editor-surface .selectedCell { background: var(--adm-blue-soft); }
 
 .adm-editor-surface p.is-editor-empty:first-child::before {
   content: "Scrivi qui la notizia…";

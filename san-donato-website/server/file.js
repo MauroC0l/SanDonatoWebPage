@@ -66,3 +66,25 @@ export function urlLettura({ id, chiave, urlWp = null }) {
   if (chiavePrivata(chiave)) return `/api/file/${id}`;
   return urlFile(chiave, urlWp);
 }
+
+/**
+ * I pezzi di indirizzo da cercare nell'HTML di un articolo per sapere se un
+ * file ci compare.
+ *
+ * Non l'indirizzo intero: il dominio dei file può cambiare, e WordPress nel
+ * testo mette quasi sempre una copia ridotta ("foto-300x200.jpg" invece di
+ * "foto.jpg"). Il nome va però chiuso da un punto o da un trattino, o
+ * "foto1" risulterebbe usata ogni volta che compare "foto10".
+ */
+export function tracceNelTesto(file) {
+  const tracce = [];
+  if (file?.chiave) tracce.push(file.chiave);
+
+  const inizio = file?.urlWp?.indexOf("/wp-content/") ?? -1;
+  if (inizio !== -1) {
+    const nome = file.urlWp.slice(inizio).replace(/\.[^./]+$/, "").replace(/-scaled$/, "");
+    tracce.push(`${nome}.`, `${nome}-`);
+  }
+
+  return tracce;
+}

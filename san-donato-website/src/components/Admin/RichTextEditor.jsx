@@ -1,12 +1,12 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
-import Link from "@tiptap/extension-link";
 import {
   FaBold, FaItalic, FaListUl, FaListOl, FaQuoteRight,
-  FaLink, FaUnlink, FaUndo, FaRedo, FaHeading, FaParagraph
+  FaLink, FaUnlink, FaUndo, FaRedo, FaHeading, FaParagraph, FaImage
 } from "react-icons/fa";
 import { useDialoghi } from "../../context/dialoghi";
+import { ESTENSIONI } from "./estensioniEditor";
+import SceltaDallaLibreria from "./SceltaDallaLibreria";
 
 /**
  * Un pulsante della barra strumenti.
@@ -33,10 +33,23 @@ function ToolButton({ onClick, active, label, children, disabled, enabled = true
  * Editor del corpo della notizia.
  *
  * Produce HTML, lo stesso formato che WordPress già salva nei post esistenti:
- * così le 96 notizie di archivio restano modificabili senza conversioni.
+ * così le notizie di archivio restano modificabili senza conversioni. Cosa
+ * riconosce, e quindi cosa conserva, sta in estensioniEditor.js.
  */
 export default function RichTextEditor({ value, onChange, onNormalizzato, disabled }) {
   const { chiediTesto } = useDialoghi();
+  const [libreriaAperta, setLibreriaAperta] = useState(false);
+
+  /**
+   * Se una persona ha messo mano al testo: ci ha cliccato dentro, o ha usato
+   * un pulsante della barra.
+   *
+   * Non basta guardare se l'editor ha il fuoco nel momento della modifica:
+   * una foto scelta dalla libreria o un collegamento scritto nella finestra
+   * arrivano mentre il fuoco è ancora là, e verrebbero scambiati per una
+   * sistemazione automatica. Una modifica scambiata così non si salva.
+   */
+  const toccato = useRef(false);
 
   // La richiamata in un ref: serve dentro a un effetto che deve scattare una
   // volta sola per istanza dell'editor, e metterla fra le dipendenze lo
@@ -48,22 +61,10 @@ export default function RichTextEditor({ value, onChange, onNormalizzato, disabl
   useEffect(() => { normalizzato.current = onNormalizzato; }, [onNormalizzato]);
 
   const editor = useEditor({
-    extensions: [
-      StarterKit.configure({
-        heading: { levels: [2, 3] },
-        // Il titolo della notizia è un campo a parte: dentro al corpo
-        // servono solo i sottotitoli.
-        link: false
-      }),
-      Link.configure({
-        openOnClick: false,
-        autolink: true,
-        protocols: ["http", "https", "mailto"],
-        HTMLAttributes: { rel: "noopener noreferrer", target: "_blank" }
-      })
-    ],
+    extensions: ESTENSIONI,
     content: value || "",
     editable: !disabled,
+    onFocus: () => { toccato.current = true; },
     onUpdate: ({ editor: instance }) => {
       const html = instance.getHTML();
       // TipTap rappresenta il documento vuoto come un paragrafo vuoto:
@@ -71,18 +72,17 @@ export default function RichTextEditor({ value, onChange, onNormalizzato, disabl
       const pulito = html === "<p></p>" ? "" : html;
 
       /**
-       * Se il testo cambia mentre l'editor non ha il fuoco, non è stata una
-       * persona: è l'editor che sistema il documento per conto suo — chiude i
-       * tag lasciati aperti, butta quelli che non conosce, trasforma in
-       * collegamenti gli indirizzi scritti a mano. Succede appena il
-       * contenuto entra, e a volte un istante dopo.
+       * Se il testo cambia prima che qualcuno ci abbia messo mano, non è
+       * stata una persona: è l'editor che sistema il documento per conto suo
+       * — chiude i tag lasciati aperti, butta quelli che non conosce,
+       * trasforma in collegamenti gli indirizzi scritti a mano. Succede
+       * appena il contenuto entra, e a volte un istante dopo.
        *
        * Va detto a chi ci sta sopra, altrimenti quella riscrittura viene
        * contata come una modifica e uscire dalla pagina chiede conferma a chi
-       * non ha toccato niente. Per scrivere qualcosa bisogna prima cliccarci
-       * dentro, quindi il fuoco è il modo più affidabile di distinguere le due.
+       * non ha toccato niente.
        */
-      if (!instance.isFocused) {
+      if (!toccato.current) {
         normalizzato.current?.(pulito);
         return;
       }
@@ -167,10 +167,41 @@ export default function RichTextEditor({ value, onChange, onNormalizzato, disabl
     editor.chain().focus().extendMarkRange("link").setLink({ href: normalizzato }).run();
   };
 
+  /**
+   * Una foto della libreria, in un paragrafo tutto suo nel punto in cui era
+   * il cursore. DOPO quello che è selezionato e non al suo posto: chi ha
+   * appena cliccato una foto ne vuole aggiungere un'altra, non perderla.
+   *
+   * Larghezza e altezza viaggiano con lei: il browser le tiene il posto mentre
+   * si scarica, e il testo sotto non salta.
+   */
+  const inserisciImmagine = (file) => {
+    if (!file?.url) return;
+    setLibreriaAperta(false);
+    editor.chain().focus().insertContentAt(editor.state.selection.to, {
+      type: "paragraph",
+      content: [{
+        type: "image",
+        attrs: {
+          src: file.url,
+          alt: file.alt || "",
+          width: file.larghezza ?? null,
+          height: file.altezza ?? null,
+          loading: "lazy"
+        }
+      }]
+    }).run();
+  };
 
   return (
     <div className={`adm-editor ${disabled ? "is-disabled" : ""}`}>
-      <div className="adm-toolbar-editor" role="toolbar" aria-label="Formattazione">
+      <div
+        className="adm-toolbar-editor"
+        role="toolbar"
+        aria-label="Formattazione"
+        // In cattura: deve valere prima che il pulsante faccia il suo lavoro
+        onClickCapture={() => { toccato.current = true; }}
+      >
         <ToolButton disabled={disabled}
           onClick={() => editor.chain().focus().toggleBold().run()}
           active={editor.isActive("bold")}
@@ -229,6 +260,10 @@ export default function RichTextEditor({ value, onChange, onNormalizzato, disabl
           enabled={editor.isActive("link")}
         ><FaUnlink /></ToolButton>
 
+        <ToolButton disabled={disabled} onClick={() => setLibreriaAperta(true)} label="Inserisci immagine">
+          <FaImage />
+        </ToolButton>
+
         <span className="adm-tool-sep adm-tool-sep-grow" />
 
         <ToolButton disabled={disabled}
@@ -245,6 +280,13 @@ export default function RichTextEditor({ value, onChange, onNormalizzato, disabl
       </div>
 
       <EditorContent editor={editor} />
+
+      {libreriaAperta && (
+        <SceltaDallaLibreria
+          onScegli={inserisciImmagine}
+          onChiudi={() => setLibreriaAperta(false)}
+        />
+      )}
     </div>
   );
 }

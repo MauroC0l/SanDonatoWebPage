@@ -54,6 +54,19 @@ describe("ripulitura dell'HTML", () => {
     expect(pulito).toContain("<strong>");
     expect(pulito).toContain("<li>");
   });
+
+  it("un video passa, ma non parte da solo e non porta codice", () => {
+    const pulito = ripulisciHtml(
+      '<video src="https://esempio.it/v.mp4" controls autoplay onerror="rubaTutto()"></video>'
+      + '<video src="javascript:alert(1)" poster="javascript:alert(2)"></video>'
+    );
+
+    expect(pulito).toContain("https://esempio.it/v.mp4");
+    expect(pulito).toContain("controls");
+    expect(pulito).not.toContain("autoplay");
+    expect(pulito).not.toContain("onerror");
+    expect(pulito).not.toContain("javascript:");
+  });
 });
 
 describe("testo e indirizzi leggibili", () => {
