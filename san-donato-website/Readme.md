@@ -42,8 +42,8 @@ node --env-file=.env scripts/semina-dati-prova.mjs
 ```
 
 Crea squadre, una sessantina di atleti con schede, certificati in vari
-stati e versamenti. L'amministratore di prova è `admin@admin.it` con
-password `admin`; gli altri account finti condividono `provapsd2026`.
+stati e versamenti. Le password le decidi tu nel file `.env`: `ADMIN_EMAIL` e
+`ADMIN_PASSWORD` per l'amministratore, `PASSWORD_PROVA` per tutti gli altri.
 
 > Sono credenziali da tavolo di lavoro. Un database con dentro questi
 > account non va esposto su internet.
@@ -261,10 +261,25 @@ Vedi `.env.esempio` per l'elenco completo e commentato.
 | `VITE_GOOGLE_API_KEY` | calendari Google, in via di dismissione (i `VITE_*_CALENDAR_ID` non si usano più: si possono togliere da .env) |
 | `CRON_SECRET` | la lettura notturna dei calendari ufficiali: senza, è spenta |
 | `GOOGLE_DRIVE_API_KEY` | facoltativa: legge le cartelle Drive con l'API ufficiale invece che dalla pagina pubblica |
+| `RESEND_API_KEY`, `EMAIL_MITTENTE`, `URL_SITO` | email di servizio: il recupero della password |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | solo per gli script, mai su Vercel: l'amministratore da creare |
 | `MAILERLITE_API_KEY` | newsletter — **solo lato server**, mai con prefisso `VITE_` |
 
 > Tutto ciò che inizia con `VITE_` finisce **in chiaro** nel codice scaricato
 > dai visitatori.
+
+### Dove stanno i dati e dove i file
+
+Due servizi, perché fanno due lavori diversi:
+
+- **Neon** è il database: tutto ciò che è scritto in tabelle (account, atleti,
+  quote, testi delle notizie). Si cerca e si filtra, e pesa pochissimo: circa
+  11 MB con cento notizie;
+- **Cloudflare R2** è il deposito dei file: foto, PDF, video. Nel database
+  resta solo una riga che dice di chi è il file e dove si trova.
+
+Perché non usare Neon anche per i file, e quali sono i limiti dei piani
+gratuiti: [MESSA-ONLINE.md](MESSA-ONLINE.md), sezioni 1 e 3-ter.
 
 ### Caricamento dei file
 

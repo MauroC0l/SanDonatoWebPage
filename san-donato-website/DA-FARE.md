@@ -150,12 +150,16 @@ Resta da fare:
 - FATTO: il cestino si svuota da solo dopo 30 giorni (cron notturno
   /api/cron/stagioni, e ogni volta che si apre il cestino).
 
-### Recupero della password via email
+### Recupero della password via email: FATTO (8 dicembre 2026)
 
-Non esiste: la pagina "Password dimenticata" dice che non è ancora attivo.
-Servono un servizio da cui spedire le email (oggi le email partono solo da
-MailerLite, per la newsletter), una tabella di gettoni a scadenza breve e
-una risposta identica sia che l'indirizzo esista sia che no.
+Il codice è pronto (migrazione **0033**): link per email che vale un'ora e una
+volta sola, risposta identica per un indirizzo registrato e per uno inventato.
+Le email partono da Resend, il sito le conta e si ferma da solo a 100 al
+giorno e 3.000 al mese; i numeri sono nella scheda Spese sito.
+
+Resta da collegare Resend: MESSA-ONLINE.md, sezione 3-quater. Serve chi
+gestisce i DNS di polisportivasandonato.org. Fino ad allora la pagina rimanda
+alla segreteria.
 
 ### Caricamento dei file (es. certificato medico)
 
@@ -168,6 +172,43 @@ controllo della segreteria.
 
 Solo cifre, al massimo 10, controllato anche dal server: spazi, trattini e
 il prefisso +39 si tolgono prima di salvare.
+
+---
+
+## Bug da risolvere
+
+### La barra in alto si stacca dal bordo (Mac): corretto, da provare
+
+Segnalato l'8 dicembre 2026. Da computer, arrivati in cima e continuando a
+scorrere verso l'alto, la barra scende di qualche pixel e lascia una striscia
+bianca sopra; nel pannello finisce anche dietro al menu laterale.
+
+Con ogni probabilità è il rimbalzo di macOS a fine pagina, non una nostra
+animazione: con la rotella simulata la barra resta a zero. La barra era
+`sticky` e rimbalzava con la pagina, il menu laterale era `fixed` e restava
+fermo: per questo si sovrapponevano.
+
+Scelto di tenere il rimbalzo, ma di tutta la pagina: il menu laterale è
+appeso alla barra e scende con lei (`src/css/Admin.css`), e lo spazio che si
+scopre è blu invece che bianco (`src/index.css`). Resta da provare su un Mac
+vero, con Safari e con Chrome: un browser automatico non riproduce il
+rimbalzo. Se non convince, si spegne con `overscroll-behavior-y: none` su
+`html`.
+
+### L'editor cancellava foto, tabelle e video: FATTO (8 dicembre 2026)
+
+Bastava aprire una notizia con una foto nel testo e premere "Aggiorna" per
+perderla. L'editor butta i tag che non conosce; ora conosce tutto quello che
+le notizie contengono (`src/components/Admin/estensioniEditor.js`), e se
+nessuno modifica il testo il testo non si risalva. Provato su tutte le 103
+notizie del vecchio sito: nessuna perde foto, tabelle, video o titoli.
+
+C'è anche il pulsante "Inserisci immagine", che prende le foto dalla
+libreria, e una foto usata dentro a un articolo non si può più cancellare
+dalla libreria per sbaglio.
+
+Resta aperto: **su `main` il difetto c'è ancora.** Lì non vanno modificate dal
+pannello le notizie con foto o tabelle nel testo.
 
 ---
 
@@ -205,6 +246,23 @@ riga "Account" nella scheda Spese sito.
 Cosa deve fare la società, passo per passo: MESSA-ONLINE.md, sezione 3-ter.
 In locale si lavora con `ARCHIVIO_LOCALE=1` (pubblici in
 `public/caricamenti/`, riservati in `archivio-privato/`).
+
+**E il deposito file di Neon?** Verificato l'8 dicembre 2026 sulla loro
+documentazione. Ha 5 GB gratuiti, senza carta, anche a Francoforte, con bucket
+privati, link firmati e caricamento dal browser: tecnicamente basta cambiare
+indirizzo, regione e `forcePathStyle` in `server/archivio.js`.
+
+Ma il traffico dei file conta negli stessi 5 GB al mese del database, e
+superarli **ferma il database**, quindi il sito. Con le foto pubbliche è
+questione di qualche migliaio di visite. Su R2 il traffico non si paga e non
+ha un tetto. Quindi:
+
+- per il **sito ufficiale** resta R2;
+- per la **demo** si può usare Neon, in un **progetto separato** da quello del
+  database: i limiti sono per progetto, e finirli fermerebbe solo i file.
+
+Da sapere: lì non ci sono versioni dei file, e tornare indietro con il database
+non riporta indietro i file.
 
 ### Hosting del database e del sito
 
@@ -296,6 +354,94 @@ cartelle Drive della federazione e il calendario del sito le segue (vedi
 
 ## Da fare quando serve
 
+### Avviso nel pannello per quello che scade ogni stagione
+
+Chiesto l'8 dicembre 2026. Nella home dell'amministratore serve un avviso
+per i file e i testi da cambiare a mano a ogni stagione, o quando serve: oggi
+se ne accorge solo chi ci capita sopra.
+
+Cosa deve fare:
+
+- per ogni documento, dire a quale stagione si riferisce o fino a quando
+  vale. Una scadenza facoltativa: lo statuto non scade;
+- segnalare nella home e nella scheda Documenti quelli scaduti, quelli in
+  scadenza e quelli il cui file non si apre;
+- tenere nello stesso elenco anche i testi scritti nel codice, finché non si
+  potranno cambiare dal pannello.
+
+Cosa va controllato, oggi:
+
+| Cosa | Dove | Stato all'8 dicembre 2026 |
+|---|---|---|
+| Vademecum | scheda Documenti | è quello 2025-2026; il nuovo è `2026/09/PSD_GENERALE_2026-2027_V2.pdf` |
+| Informativa privacy (GDPR) | scheda Documenti | porta gli anni 2023/2024 |
+| Modello organizzativo safeguarding | scheda Documenti | **manca il file** `modello-organizzativo-safeguarding.pdf`; c'è `2024/09/PSD_Modello_organizzativo_controllo.pdf` |
+| Codice di condotta safeguarding | scheda Documenti | **manca il file** `codice-condotta-safeguarding.pdf`; c'è `2024/09/PSD_Codice_condotta.pdf` |
+| Verbale di nomina safeguarding | scheda Documenti | **manca il file** `verbale-nomina-safeguarding.pdf`; c'è `2026/04/PSD_VERBALE_ASSEMBLEA_2025_SAFEGUARDING.pdf` |
+| Rendiconto 5x1000 | scheda Documenti | uno nuovo ogni anno |
+| Tariffe | scheda Quote | nella demo non coincidono con il vademecum 2026-2027: vedi "Le quote del vademecum" |
+| Calendari delle federazioni | scheda Calendari ufficiali | cartelle nuove a ogni stagione |
+| Anno della stagione | `src/data/Data.json` | 2026/2027 |
+| Orari, gruppi e contatti degli sport | `src/data/SportPage.json` | 2026/27 |
+| Progetto educativo | `src/data/ChiSiamo.json` | 2023 - 2026, in scadenza |
+
+I file indicati con anno e mese stanno nell'archivio del vecchio WordPress,
+sotto `https://wp.polisportivasandonato.org/wp-content/uploads/`.
+
+### Le quote del vademecum
+
+Il vademecum 2026-2027 ha più casi di quelli che il sito sa assegnare da solo:
+
+| | Nuovi | Rinnovi | Nuovi, fratelli | Rinnovi, fratelli |
+|---|---|---|---|---|
+| Scuola calcio e minivolley | 220 € | 160 € | 170 € | 140 € |
+| Tutte le altre attività | 300 € | 250 € | 210 € | 160 € |
+
+In più: 190 € da metà anno, 150 € gli ultimi tre mesi, 10 € allenatori e soci
+non atleti. Nella demo "Prima iscrizione" è a 290 € e "Famiglia" a 0 €.
+
+- Il sito riconosce i rinnovi da chi c'era la stagione prima, ma la stagione
+  prima non ce l'ha: finché non si importano i dati, tutti risultano nuovi;
+- il vademecum chiede 50 € di acconto e il saldo entro novembre, il sito due
+  metà con la seconda da gennaio. Decide la società;
+- i bonifici oggi non si possono registrare (vedi "Pagamento online").
+
+### Cosa fa il portale attuale che qui manca
+
+Confronto fatto l'8 dicembre 2026 con uffwebsm.it/PSD, entrando come socio e
+solo guardando. La parte di chi amministra non si è vista: va chiesta a chi lo
+gestisce.
+
+Manca del tutto:
+
+- **Numero di tessera.** Il portale ne mostra due: uno lungo, "socio con numero
+  tessera", e uno corto, "stagione in corso: tessera n.". Da capire con la
+  società: cosa sono i due numeri, chi li assegna e con quale regola, se sono
+  della PSD o dell'ente (UISP, CSI, US ACLI, FIGC), se serve una tessera da
+  mostrare sul telefono o da stampare. Da lì dipende dove salvarli: sulla
+  persona o su `iscrizioni_stagione`;
+- **Assicurazione integrativa.** Si sceglie fra Base e Integrativa, e la
+  seconda aggiunge 30 € alla quota. Dipende dall'ente: non c'è per la FIGC;
+- **Modulo di ammissione firmato**, caricato dal socio, con la sua scadenza;
+- **Documento d'identità**, con numero, comune e scadenza. Da chiedere se serve
+  davvero: è un dato in più da proteggere;
+- **Ricevuta del bonifico** caricata dal socio e confermata dalla segreteria:
+  "totale validato" e "totale da confermare" sono due cifre diverse;
+- **Ricevute dei pagamenti** da scaricare, divise per anno;
+- **I tre consensi** (riprese, pubblicazione delle immagini, comunicazioni e
+  marketing), ciascuno sì o no. I testi ci sono già: vedi "Consensi";
+- **Le email ricevute dalla società**, rileggibili: conferma della richiesta,
+  conferma dell'iscrizione;
+- **Socio non atleta** (dirigente, staff) che si iscrive e versa 10 €: qui ci
+  si registra solo come atleti;
+- **Secondo numero di telefono** del socio maggiorenne;
+- le **date entro cui si rinnova**, e la **dichiarazione per la visita medica
+  convenzionata**, già firmata, in fondo al vademecum del portale.
+
+C'è già, uguale o meglio: anagrafica, residenza, taglia, certificato con
+scadenza e controllo, fratelli con il codice fiscale, quota calcolata, stagioni,
+cambio della password.
+
 ### Popup della home gestiti dalla redazione
 
 Chiesto l'8 ottobre 2026 per il Viking Row (sabato 17 ottobre). Sul sito in
@@ -315,6 +461,14 @@ una volta per persona. Al passaggio a questo backend, `AvvisoHome.jsx`
 scritto a mano su `main` va tolto.
 
 ### Consensi alla registrazione
+
+**I testi in uso** (letti l'8 dicembre 2026) sono nel portale attuale, alla voce
+Dati personali: riprese durante le attività, pubblicazione delle immagini su
+sito, periodico e bacheche, comunicazioni e marketing anche di partner. Sono il
+punto di partenza per la bozza. Due cose da far correggere: l'informativa del
+portale è del 2021/22 e quella del sito del 2023/24, e tutte e due dicono che
+non c'è profilazione, mentre il terzo consenso la chiede.
+
 
 Oggi chi si registra non accetta niente: né l'informativa, né il consenso
 per il certificato medico, né quello per le foto. Registriamo minorenni e
@@ -362,26 +516,24 @@ Il testo dei documenti non lo scrive chi programma: lo dà chi segue la
 privacy della società. Qui serve solo il posto dove firmarli e la memoria
 di chi ha firmato cosa.
 
-### Backup del database
+### Backup del database, una volta alla settimana
 
-Oggi non ce n'è nessuno. Il Postgres gira in Docker sul portatile di chi
-sviluppa, e quando passerà su un servizio gestito il backup non arriverà da
-solo: quasi tutti i piani economici tengono una copia di pochi giorni, e una
-cancellazione fatta per sbaglio la si scopre dopo.
+Chiesto l'8 dicembre 2026. Finché i dati sono inventati non serve; **prima di
+far entrare dati veri sì**: iscrizioni, quote e certificati non stanno da
+nessun'altra parte.
 
-Cosa serve, in ordine di quanto protegge:
+Neon fa copie programmate solo nei piani a pagamento; in quello gratuito si
+torna indietro di 6 ore. La strada che resta gratuita: una copia settimanale
+fatta da noi, cifrata, nel bucket riservato di Cloudflare R2, tenendo le ultime
+otto. Quindi viene dopo il collegamento di R2.
 
-- **un dump periodico** (`pg_dump`) che finisca fuori dal server del
-  database — su R2, quando ci saranno le credenziali, o dove gira il sito;
-- **una copia che qualcuno tenga** anche a distanza di mesi: anagrafiche e
-  pagamenti di una stagione servono l'anno dopo, e per gli obblighi fiscali
-  servono per anni;
-- **una prova di ripristino**, una volta sola, su un database vuoto. Un
-  backup mai riletto non è un backup: è un file che si spera sia buono.
-
-Non è un lavoro di programmazione — è una riga di cron e un posto dove
-scrivere — ma è la cosa che, se manca, rende irrecuperabile qualunque altro
-errore. È stata rimandata di proposito, non dimenticata.
+- la copia va **cifrata** e mai negli allegati di GitHub Actions: il
+  repository è pubblico;
+- nel piano gratuito di Vercel i lavori programmati sono due e già usati: si
+  aggancia a uno dei due, il lunedì;
+- una copia va **riletta** una volta, su un database vuoto. Un backup mai
+  ripristinato è un file che si spera sia buono;
+- la scheda Spese sito deve dire quando è stata fatta l'ultima.
 
 ### Spazio di archiviazione per persona
 

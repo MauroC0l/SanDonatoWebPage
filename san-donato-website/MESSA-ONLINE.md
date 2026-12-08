@@ -27,6 +27,21 @@ postgresql://utente:password@ep-qualcosa.eu-central-1.aws.neon.tech/psd?sslmode=
 Il driver stampa un avviso su `sslmode=require`: è solo un avviso, la
 connessione funziona ed è cifrata.
 
+**I limiti del piano gratuito**, controllati l'8 dicembre 2026 su
+[neon.com](https://neon.com/docs/introduction/plans). Valgono per ogni progetto:
+
+| Limite | Quanto | Se lo si supera |
+|---|---|---|
+| Spazio | 1 GB | non si può più scrivere |
+| Calcolo | 100 ore al mese, circa 400 di database acceso | il database si ferma fino al mese dopo |
+| Dati in uscita | 5 GB al mese | il database si ferma fino al mese dopo |
+| Ritorno indietro | 6 ore | |
+
+Non si paga mai in automatico e i dati non si perdono, ma a database fermo il
+sito non funziona. Lo spazio lo misura la scheda Spese sito; le altre due cifre
+si guardano nel pannello di Neon. Copie programmate ci sono solo a pagamento:
+il backup settimanale è in [DA-FARE.md](DA-FARE.md).
+
 ## 2. Tabelle e dati finti
 
 **Fatto il 15 settembre 2026.** Questa sezione resta per rifarlo — su un
@@ -75,7 +90,7 @@ node --env-file=.env.demo scripts/classifica-notizie.mjs --applica
 ```
 
 `--anche-remoto` serve perché l'ultimo script per difetto rifiuta qualunque
-database che non sia locale: crea un account `admin`/`admin`, e non deve
+database che non sia locale: crea account con la stessa password, e non deve
 poterlo fare su un database vero per una variabile sbagliata. Prima di
 scrivere stampa il nome dell'ospite, così un errore si vede.
 
@@ -181,7 +196,7 @@ Quando servirà, stessa procedura con tre differenze:
 - **niente** `VITE_SITO_DIMOSTRATIVO` — quella accende la targhetta "versione
   di prova" e il `noindex`, che sul sito vero sarebbero un disastro — e una
   `DATABASE_URL` sua, che punta a un altro database. **Mai lo stesso di
-  quello della dimostrazione**: là dentro c'è un account `admin`/`admin`.
+  quello della dimostrazione**: là dentro ci sono account e dati di prova.
 
 E l'Ignored Build Step speculare:
 
@@ -219,6 +234,26 @@ che il sito mostra a tutti. Nel bucket riservato vanno i certificati medici,
 che sono dati sulla salute: quel bucket non ha nessun indirizzo pubblico, e
 il sito lo legge solo con link firmati che durano due minuti, dopo aver
 controllato chi li chiede (`/api/file/:id`).
+
+### Cloudflare o il deposito di Neon?
+
+Anche Neon offre un deposito di file compatibile. Il confronto, fatto l'8
+dicembre 2026 sulla documentazione e non con una prova:
+
+| | Neon gratuito | Cloudflare R2 gratuito |
+|---|---|---|
+| Spazio | 5 GB | 10 GB, poi 0,015 $ per GB al mese |
+| File scaricati dai visitatori | 5 GB al mese, **gli stessi del database** | senza limite |
+| Finito il traffico | si ferma il database, quindi il sito | non succede |
+| Carta | no | sì |
+
+Con 2 MB di foto a visita, 5 GB sono circa 2.500 visite al mese. Quindi:
+
+- **sito ufficiale: Cloudflare R2.** La carta serve solo da qui in poi;
+- **demo: può bastare Neon**, in un progetto SEPARATO da quello del database,
+  così finire il traffico fermerebbe solo i file. Il codice oggi parla solo
+  con R2: va prima adattato `server/archivio.js` (indirizzo, regione,
+  `forcePathStyle`).
 
 ### Cosa fare su Cloudflare
 
@@ -299,12 +334,45 @@ node --env-file=.env.demo scripts/trasferisci-file-wordpress.mjs           # cop
 Copia i file (circa 400), aggiorna i media e gli indirizzi scritti dentro al
 testo delle notizie. Si può rilanciare: salta quello che ha già copiato.
 
+## 3-quater. Le email di servizio (Resend)
+
+Servono per "Password dimenticata". Senza, la pagina lo dice e rimanda alla
+segreteria; tutto il resto funziona.
+
+1. Crea l'account su [resend.com](https://resend.com) con l'email della
+   società. Il piano gratuito basta: 100 email al giorno e 3.000 al mese. Il
+   sito le conta e si ferma da solo prima di superarle (scheda Spese sito).
+2. **Domains → Add domain**: `polisportivasandonato.org`, regione Irlanda (UE).
+   Resend mostra alcuni record DNS: vanno aggiunti, senza toccare quelli che
+   ci sono, dove è gestito il dominio. Da lì passa anche la posta della società.
+3. **API Keys → Create**: permesso *Sending access*, solo per quel dominio.
+4. Su Vercel, e poi **Redeploy**:
+
+| Variabile | Valore |
+|---|---|
+| `RESEND_API_KEY` | la chiave del punto 3 |
+| `EMAIL_MITTENTE` | `Polisportiva San Donato <noreply@polisportivasandonato.org>` |
+| `URL_SITO` | l'indirizzo del sito, per esempio `https://psd-demo.vercel.app` |
+
+## 3-quinquies. L'amministratore
+
+Nel file `.env.demo` scrivi `DATABASE_URL`, `ADMIN_EMAIL` e `ADMIN_PASSWORD`
+(almeno 12 caratteri), poi:
+
+```bash
+node --env-file=.env.demo scripts/nuovo-admin.mjs --prova   # guarda soltanto
+node --env-file=.env.demo scripts/nuovo-admin.mjs           # scrive
+```
+
+Crea quell'account e toglie quello di prova. Lo stesso comando serve a
+rientrare se l'amministratore dimentica la password.
+
 ## 4. Controlli dopo il primo deploy
 
 Nell'ordine, perché ognuno dipende dal precedente:
 
 1. la home pubblica si apre e mostra le notizie, con le immagini;
-2. `/login` con `admin@admin.it` / `admin` entra davvero — se entra e poi
+2. `/login` con l'amministratore entra davvero — se entra e poi
    rimbalza fuori, il problema è il cookie di sessione, che in produzione è
    `Secure` e vuole `https`;
 3. una pagina che legge il database, per esempio `/admin/atleti`;
@@ -321,12 +389,14 @@ Vanno sapute prima di mostrarle, per non scoprirle davanti al cliente.
   dettagli.
 - **Pagare la quota.** La schermata c'è ed è completa, ma non muove un euro:
   manca la scelta del fornitore.
-- **Le email.** Non ne esce nessuna: né avvisi né recupero della password.
+- **Il recupero della password**, finché Resend non è collegato (sezione
+  3-quater): la pagina rimanda alla segreteria. Altri avvisi per email non ce
+  ne sono ancora.
 
 ## 6. Un percorso da seguire mostrandolo
 
-Gli account sono tutti con password `provapsd2026`, tranne l'amministratore
-(`admin@admin.it` / `admin`).
+Le password sono quelle scritte nel file `.env.demo` di chi ha riempito il
+database: `PASSWORD_PROVA` per tutti, `ADMIN_PASSWORD` per l'amministratore.
 
 1. **Il sito pubblico** — home, notizie, calendario. È quello che vede una
    famiglia, ed è la parte che somiglia di più a quella di oggi.
