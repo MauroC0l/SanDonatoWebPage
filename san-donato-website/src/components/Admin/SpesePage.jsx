@@ -213,6 +213,7 @@ export default function SpesePage() {
       stato: collegamenti.archivioLocale ? "locale" : collegamenti.archivioRiservato ? "ok" : "manca",
       spiega: "Senza, i certificati medici non si possono caricare."
     },
+    { nome: "Email di servizio (Resend)", stato: collegamenti.email ? "ok" : "manca", spiega: "Senza, \"Password dimenticata\" rimanda alla segreteria." },
     { nome: "Lettura notturna dei calendari", stato: collegamenti.letturaNotturna ? "ok" : "manca", spiega: "Variabile CRON_SECRET su Vercel." },
     { nome: "Chiave di Google Drive", stato: collegamenti.googleDrive ? "ok" : "facoltativa", spiega: "Facoltativa: senza, i calendari si leggono lo stesso." },
     { nome: "Newsletter (MailerLite)", stato: collegamenti.newsletter ? "ok" : "manca", spiega: "Il modulo \"Resta aggiornato\"." }
@@ -312,6 +313,42 @@ export default function SpesePage() {
           })}
         </div>
       </section>
+
+      {/* ---------- Email ---------- */}
+      {consumi.email && (
+        <section className="adm-sezione" aria-labelledby="spe-email">
+          <div className="adm-sezione-testa">
+            <div>
+              <h2 className="adm-sezione-titolo" id="spe-email"><FaEnvelope aria-hidden="true" /> Email inviate dal sito</h2>
+              <p className="adm-sezione-sotto">
+                Il sito le conta e si ferma da solo al limite del piano gratuito.
+                {consumi.email.bloccate && <strong> Adesso è fermo: riparte quando si libera posto.</strong>}
+              </p>
+            </div>
+          </div>
+          <div className="spe-consumi">
+            {[
+              { nome: "Ultime 24 ore", quante: consumi.email.giorno, limite: consumi.email.limiteGiorno },
+              { nome: "Ultimi 31 giorni", quante: consumi.email.mese, limite: consumi.email.limiteMese }
+            ].map((c) => {
+              const percento = Math.min(100, (c.quante / c.limite) * 100);
+              return (
+                <div key={c.nome} className="adm-panel spe-consumo">
+                  <p className="spe-consumo-nome"><FaEnvelope aria-hidden="true" /> {c.nome}</p>
+                  <p className="spe-consumo-cifra">
+                    <strong>{c.quante}</strong> di {c.limite.toLocaleString("it-IT")}
+                  </p>
+                  <div className={`spe-barra ${percento >= 80 ? "is-alta" : ""}`} role="progressbar"
+                    aria-valuemin={0} aria-valuemax={c.limite} aria-valuenow={c.quante}
+                    aria-label={`Email, ${c.nome.toLowerCase()}`}>
+                    <span style={{ width: `${Math.max(percento, 0.5)}%` }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* ---------- Collegamenti ---------- */}
       <section className="adm-sezione" aria-labelledby="spe-collegamenti">

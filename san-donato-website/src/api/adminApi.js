@@ -181,6 +181,16 @@ export async function login(email, password, remember = false) {
   return daUtenteApi(utente);
 }
 
+/** Chiede il link per una nuova password. La risposta non dice se l'indirizzo esiste. */
+export async function chiediRecupero(email) {
+  return chiedi("/recupero-password", { method: "POST", body: JSON.stringify({ email }) }, { eSessione: false });
+}
+
+/** Sceglie la nuova password con il gettone arrivato per email. */
+export async function scegliNuovaPassword(gettone, nuova) {
+  return chiedi("/recupero-password", { method: "PUT", body: JSON.stringify({ gettone, nuova }) }, { eSessione: false });
+}
+
 export async function logout() {
   try {
     await chiedi("/uscita", { method: "POST" });

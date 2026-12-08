@@ -232,6 +232,20 @@
       "when": 1791472024020,
       "tag": "0032_avvisi",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796747217045,
+      "tag": "0033_email_e_recupero",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796748723494,
+      "tag": "0034_limiti_neon",
+      "breakpoints": true
     }
   ]
 }

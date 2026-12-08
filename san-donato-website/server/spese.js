@@ -17,6 +17,7 @@ import { z } from "zod";
 import { getDb } from "../db/client.js";
 import { serviziEsterni, categorieServizi, media } from "../db/schema.js";
 import { ErroreHttp } from "./risposte.js";
+import { consumoEmail } from "./email.js";
 
 // La categoria di chi non ne ha un'altra: non si può togliere
 export const CATEGORIA_DI_RISERVA = "altro";
@@ -107,7 +108,9 @@ export async function misuraConsumi() {
       byteRiservati: Number(archivio.byteRiservati),
       fileRiservati: archivio.fileRiservati,
       ancoraSuWordpress
-    }
+    },
+    // null finché la migrazione 0033 non è applicata
+    email: await consumoEmail()
   };
 }
 
@@ -168,6 +171,20 @@ export function riassumi(servizi, consumi) {
         testo: `${u.nome}: occupato il ${Math.round(u.quota * 100)}% dello spazio del piano gratuito.`
       });
     }
+  }
+
+  const email = consumi.email;
+  if (email?.bloccate) {
+    avvisi.push({ tipo: "email", servizioId: "bloccate", testo: "Email: raggiunto il limite del piano gratuito. Il sito ricomincia a spedire da solo quando si libera posto." });
+  } else if (email && Math.max(email.giorno / email.limiteGiorno, email.mese / email.limiteMese) >= SOGLIA_AVVISO) {
+    avvisi.push({ tipo: "email", servizioId: "quasi", testo: `Email: ${email.giorno} su ${email.limiteGiorno} nelle ultime 24 ore, ${email.mese} su ${email.limiteMese} nel mese.` });
+  }
+  if (email?.errori > 0) {
+    avvisi.push({
+      tipo: "email",
+      servizioId: "errori",
+      testo: `Email: ${email.errori === 1 ? "una non è partita" : `${email.errori} non sono partite`} negli ultimi 7 giorni (${email.ultimoErrore}).`
+    });
   }
 
   const daCompilare = attivi.filter((s) => /da compilare/i.test(`${s.account ?? ""} ${s.piano ?? ""}`)).length;

@@ -12,6 +12,7 @@ import {
   elencaCategorie, PERIODICITA, MISURE
 } from "../../../spese.js";
 import { archivioConfigurato, archivioPrivatoConfigurato } from "../../../archivio.js";
+import { emailConfigurate } from "../../../email.js";
 import { richiedeCapacita } from "../../../autenticazione.js";
 import { annota } from "../../../registro.js";
 import { json, errore, conGestioneErrori, ErroreHttp } from "../../../risposte.js";
@@ -44,6 +45,7 @@ export default conGestioneErrori(
           archivio: archivioConfigurato() && !process.env.ARCHIVIO_LOCALE,
           archivioRiservato: archivioPrivatoConfigurato() && !process.env.ARCHIVIO_LOCALE,
           archivioLocale: process.env.ARCHIVIO_LOCALE === "1",
+          email: emailConfigurate(),
           letturaNotturna: Boolean(process.env.CRON_SECRET),
           googleDrive: Boolean(process.env.GOOGLE_DRIVE_API_KEY),
           newsletter: Boolean(process.env.MAILERLITE_API_KEY || process.env.VITE_MAILERLITE_API_KEY)

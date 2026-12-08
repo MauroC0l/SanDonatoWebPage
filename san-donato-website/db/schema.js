@@ -498,6 +498,49 @@ export const tentativiAccesso = pgTable("tentativi_accesso", {
 ]);
 
 /* =====================================================
+   Email di servizio e recupero della password (8 dicembre 2026)
+   ===================================================== */
+
+/**
+ * I link "scegli una nuova password" mandati per email.
+ *
+ * Come per le sessioni, qui sta l'HASH del gettone e mai il gettone: chi
+ * leggesse questa tabella non potrebbe entrare al posto di nessuno. Vale
+ * un'ora e una volta sola.
+ */
+export const gettoniPassword = pgTable("gettoni_password", {
+  id: text("id").primaryKey(),
+  utenteId: integer("utente_id").notNull()
+    .references(() => utenti.id, { onDelete: "cascade" }),
+  creatoIl: timestamp("creato_il", { withTimezone: true }).notNull().defaultNow(),
+  scadeIl: timestamp("scade_il", { withTimezone: true }).notNull(),
+  usatoIl: timestamp("usato_il", { withTimezone: true })
+}, (t) => [
+  index("idx_gettoni_utente").on(t.utenteId)
+]);
+
+/**
+ * Una riga per ogni email che il sito manda.
+ *
+ * Serve a contare: il piano gratuito del servizio ne ammette un certo numero
+ * al giorno, e il sito si ferma da solo prima di superarlo. Non c'è
+ * l'indirizzo né il testo, solo di chi è l'account: per contare basta, e un
+ * archivio di indirizzi in più è un archivio in più da proteggere.
+ */
+export const emailInviate = pgTable("email_inviate", {
+  id: serial("id").primaryKey(),
+  // "recupero_password"; domani gli altri avvisi
+  tipo: text("tipo").notNull(),
+  utenteId: integer("utente_id").references(() => utenti.id, { onDelete: "set null" }),
+  // "in_invio", "inviata", "errore"
+  esito: text("esito").notNull().default("in_invio"),
+  errore: text("errore"),
+  quando: timestamp("quando", { withTimezone: true }).notNull().defaultNow()
+}, (t) => [
+  index("idx_email_quando").on(t.quando)
+]);
+
+/* =====================================================
    FASE 3 — Squadre ed eventi
    ===================================================== */
 

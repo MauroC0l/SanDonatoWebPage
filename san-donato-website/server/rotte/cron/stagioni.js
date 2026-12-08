@@ -16,6 +16,8 @@ import { cronAutorizzato } from "../../cron-segreto.js";
 import { manutenzioneStagioni } from "../../manutenzione-stagioni.js";
 import { pulisciCestinoNotizie } from "../../notizie.js";
 import { pulisciCestinoAvvisi } from "../../avvisi.js";
+import { pulisciEmailVecchie } from "../../email.js";
+import { pulisciGettoni } from "../../recupero-password.js";
 
 export default conGestioneErrori(async (req, res) => {
   if (!soloMetodi(req, res, ["GET"])) return;
@@ -33,6 +35,13 @@ export default conGestioneErrori(async (req, res) => {
   let avvisiCancellati = 0;
   try {
     avvisiCancellati = (await pulisciCestinoAvvisi()).length;
+  } catch (e) {
+    if ((e.code ?? e.cause?.code) !== "42P01") throw e;
+  }
+  // I link scaduti del recupero password, e il conteggio delle email vecchie
+  try {
+    await pulisciGettoni();
+    await pulisciEmailVecchie();
   } catch (e) {
     if ((e.code ?? e.cause?.code) !== "42P01") throw e;
   }

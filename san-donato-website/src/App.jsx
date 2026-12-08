@@ -181,6 +181,8 @@ export default function App() {
             )}
           />
           <Route path="/recupera-password" element={<AdminRoot section="recupero" />} />
+          {/* Ci si arriva dal link nell'email: il gettone sta dopo il "#" */}
+          <Route path="/nuova-password" element={<AdminRoot section="nuova-password" />} />
           {/* La scelta della password a chi ne ha una provvisoria. Ha un
               indirizzo suo e non resta nascosta dentro al pannello: è una
               tappa obbligata, e deve poterla ricaricare, condividere con chi

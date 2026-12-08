@@ -7,14 +7,20 @@
  *
  * Uso:
  *   node --env-file=.env scripts/crea-utente.mjs --email x@y.it --ruolo admin
+ *   node --env-file=.env scripts/crea-utente.mjs --email x@y.it --ruolo coach \
+ *        --nome Anna --cognome Rossi --squadra "Volley Mista"
+ *
+ * --squadra collega un allenatore o un redattore alla sua squadra. Chi non è
+ * amministratore sceglie una password sua al primo accesso.
  *
  * La password si può passare con --password, ma è meglio non farlo: resta
  * nella cronologia del terminale. Senza, viene generata e mostrata una volta.
  */
 
 import { randomBytes } from "node:crypto";
+import { eq } from "drizzle-orm";
 import { getDb, chiudiDb } from "../db/client.js";
-import { utenti } from "../db/schema.js";
+import { associazioniSquadra, squadre, utenti } from "../db/schema.js";
 import { creaHashPassword } from "../server/password.js";
 
 const RUOLI = ["admin", "segreteria", "editor", "coach", "atleta"];
@@ -51,18 +57,32 @@ async function main() {
 
   const db = getDb();
 
+  // Prima di creare l'account: un nome di squadra sbagliato non lo lascia a metà
+  const nomeSquadra = argomento("squadra");
+  const [squadra] = nomeSquadra
+    ? await db.select({ id: squadre.id, nome: squadre.nome }).from(squadre).where(eq(squadre.nome, nomeSquadra)).limit(1)
+    : [];
+  if (nomeSquadra && !squadra) throw new Error(`Non c'è nessuna squadra che si chiama "${nomeSquadra}".`);
+  if (squadra && !["coach", "editor"].includes(ruolo)) throw new Error("--squadra vale solo per coach ed editor.");
+
+  const deveCambiarePassword = ruolo !== "admin";
+
   const [utente] = await db
     .insert(utenti)
     // Creato da riga di comando: attivo subito. È la via con cui nasce il
     // primo amministratore, che non ha nessuno che possa approvarlo.
-    .values({ email, passwordHash, ruolo, nome, cognome, stato: "attivo" })
+    .values({ email, passwordHash, ruolo, nome, cognome, stato: "attivo", deveCambiarePassword })
     .onConflictDoUpdate({
       target: utenti.email,
-      set: { passwordHash, ruolo, stato: "attivo", aggiornatoIl: new Date() }
+      set: { passwordHash, ruolo, stato: "attivo", deveCambiarePassword, aggiornatoIl: new Date() }
     })
     .returning({ id: utenti.id, email: utenti.email, ruolo: utenti.ruolo });
 
-  console.log(`\n✅ Utente #${utente.id} — ${utente.email} — ruolo ${utente.ruolo}`);
+  if (squadra) {
+    await db.insert(associazioniSquadra).values({ utenteId: utente.id, squadraId: squadra.id }).onConflictDoNothing();
+  }
+
+  console.log(`\n✅ Utente #${utente.id} — ${utente.email} — ruolo ${utente.ruolo}${squadra ? ` — ${squadra.nome}` : ""}`);
 
   if (!passwordIndicata) {
     console.log(`\n   Password: ${password}`);

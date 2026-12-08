@@ -248,6 +248,15 @@ export const schemaCambioPassword = z.object({
   path: ["nuova"]
 });
 
+export const schemaRecupero = z.object({
+  email: z.string().trim().toLowerCase().email("Indirizzo email non valido.").max(255)
+});
+
+export const schemaNuovaPassword = z.object({
+  gettone: z.string().min(1, "Il collegamento è incompleto: aprilo di nuovo dall'email.").max(200),
+  nuova: schemaPassword
+});
+
 export const schemaDecisione = z.object({
   id: z.coerce.number().int().positive(),
   approvata: z.boolean(),

@@ -58,6 +58,7 @@ const importaServizioPage = () => import("./ServizioPage");
 const ServizioPage = lazy(importaServizioPage);
 const importaRecuperoPasswordPage = () => import("./RecuperoPasswordPage");
 const RecuperoPasswordPage = lazy(importaRecuperoPasswordPage);
+const NuovaPasswordPage = lazy(() => import("./NuovaPasswordPage"));
 const importaSceltaPasswordPage = () => import("./SceltaPasswordPage");
 const SceltaPasswordPage = lazy(importaSceltaPasswordPage);
 const importaHomePannello = () => import("./HomePannello");
@@ -232,6 +233,14 @@ export default function AdminRoot({ section }) {
     return (
       <Suspense fallback={<Attesa cosa="della schermata" />}>
         <RecuperoPasswordPage />
+      </Suspense>
+    );
+  }
+
+  if (section === "nuova-password") {
+    return (
+      <Suspense fallback={<Attesa cosa="della schermata" />}>
+        <NuovaPasswordPage />
       </Suspense>
     );
   }

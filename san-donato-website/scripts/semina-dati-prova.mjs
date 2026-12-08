@@ -7,9 +7,12 @@
  * Un pannello che funziona con tre righe può cadere a pezzi con duecento.
  *
  * RIFIUTA DI GIRARE SE IL DATABASE NON È IN LOCALE. Non è una cortesia: qui
- * dentro si crea un account "admin" con password "admin", e deve essere
- * impossibile che finisca su un database vero per una variabile d'ambiente
+ * si creano centocinquanta account con la stessa password, e deve essere
+ * impossibile che finiscano su un database vero per una variabile d'ambiente
  * sbagliata.
+ *
+ * Le password stanno nel file .env: ADMIN_EMAIL e ADMIN_PASSWORD per
+ * l'amministratore, PASSWORD_PROVA per tutti gli altri.
  *
  * L'eccezione è il database della DIMOSTRAZIONE, che sta su un servizio
  * remoto ed è fatto apposta di dati inventati. Per quello serve scriverlo:
@@ -22,7 +25,7 @@
  *   node --env-file=.env.demo scripts/semina-dati-prova.mjs --anche-remoto
  */
 
-import { eq, like, inArray, sql } from "drizzle-orm";
+import { like, inArray, sql } from "drizzle-orm";
 import { getDb, chiudiDb } from "../db/client.js";
 import {
   utenti, squadre, eventi, richiesteIscrizione, associazioniSquadra,
@@ -30,12 +33,12 @@ import {
 } from "../db/schema.js";
 import { stagioneCorrente, stagionePer, oggiRoma } from "../server/stagioni.js";
 import { creaHashPassword } from "../server/password.js";
+import { salvaAdmin, variabile } from "./comuni.mjs";
 import { carattereDiControllo } from "../server/codice-fiscale.js";
 
 /* Tutti gli account finti finiscono su questo dominio: è così che si
    riconoscono e si cancellano senza toccare quelli veri. */
 const DOMINIO = "prova.psd";
-const PASSWORD_COMUNE = "provapsd2026";
 
 const soloPulisci = process.argv.includes("--pulisci");
 const ancheRemoto = process.argv.includes("--anche-remoto");
@@ -53,7 +56,7 @@ function verificaCheSiaLocale() {
   if (!ancheRemoto) {
     throw new Error(
       "DATABASE_URL non punta a un database locale.\n" +
-      "   Questo script crea un account admin/admin e centinaia di righe finte:\n" +
+      "   Questo script crea account con la stessa password e centinaia di righe finte:\n" +
       "   non deve poter toccare un database vero.\n" +
       "   Se è il database della dimostrazione, aggiungi --anche-remoto."
     );
@@ -63,7 +66,7 @@ function verificaCheSiaLocale() {
      qualcuno lancia il comando con il file .env sbagliato, lo legge lì. */
   const ospite = url.replace(/^.*@/, "").replace(/[/?].*$/, "");
   console.log(`⚠  Database remoto: ${ospite}`);
-  console.log("   Ci finiscono dati inventati e un account admin/admin.");
+  console.log("   Ci finiscono dati inventati e account con la stessa password.");
 }
 
 /* =====================================================
@@ -157,22 +160,9 @@ async function pulisci(db) {
    ===================================================== */
 
 async function creaUtenti(db) {
-  const hashComune = await creaHashPassword(PASSWORD_COMUNE);
-  const hashAdmin = await creaHashPassword("admin", { minimoCaratteri: 5 });
-
+  const hashComune = await creaHashPassword(variabile("PASSWORD_PROVA"));
+  const admin = await salvaAdmin(db);
   const righe = [];
-
-  // L'amministratore comodo, quello con cui si entra per provare
-  righe.push({
-    email: "admin@admin.it",
-    passwordHash: hashAdmin,
-    ruolo: "admin",
-    nome: "Admin",
-    cognome: "Di Prova",
-    stato: "attivo",
-    deveCambiarePassword: false,
-    ultimoAccesso: new Date()
-  });
 
   let n = 0;
   const prossima = () => `p${String(++n).padStart(3, "0")}@${DOMINIO}`;
@@ -257,8 +247,8 @@ async function creaUtenti(db) {
     id: utenti.id, ruolo: utenti.ruolo, stato: utenti.stato, email: utenti.email
   });
 
-  console.log(`Creati ${creati.length} account.`);
-  return creati;
+  console.log(`Creati ${creati.length} account, più l'amministratore.`);
+  return [admin, ...creati];
 }
 
 /* =====================================================
@@ -771,7 +761,7 @@ async function creaTariffe(db) {
     { nome: "Allenatori", descrizione: "Chi allena: quota fissa, uguale per tutti", importoCentesimi: 1000, ordine: 6, perAllenatori: true }
   ];
 
-  /* Si rifanno a ogni giro come l'admin di prova: il seminatore deve
+  /* Si rifanno a ogni giro: il seminatore deve
      poter girare due volte senza lasciare doppioni. */
   await db.delete(tipiQuota);
   await db.insert(tipiQuota).values(listino);
@@ -791,9 +781,6 @@ async function main() {
   await pulisci(db);
   if (soloPulisci) return;
 
-  // L'admin di prova si rifà a ogni giro
-  await db.delete(utenti).where(eq(utenti.email, "admin@admin.it"));
-
   const listaSquadre = await db
     .select({ id: squadre.id, nome: squadre.nome, sport: squadre.sport })
     .from(squadre);
@@ -811,8 +798,8 @@ async function main() {
   await creaEventi(db, creati, listaSquadre);
 
   console.log("\n✅ Fatto.");
-  console.log("   Accesso comodo:  admin@admin.it  /  admin");
-  console.log(`   Tutti gli altri: qualsiasi indirizzo @${DOMINIO}  /  ${PASSWORD_COMUNE}`);
+  console.log("   Amministratore:  ADMIN_EMAIL e ADMIN_PASSWORD del file .env");
+  console.log(`   Tutti gli altri: qualsiasi indirizzo @${DOMINIO}, con PASSWORD_PROVA`);
   console.log("\n   Per ripulire:    node --env-file=.env scripts/semina-dati-prova.mjs --pulisci");
 }
 

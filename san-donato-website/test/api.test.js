@@ -22,13 +22,19 @@ import { describe, it, expect, beforeAll } from "vitest";
 
 const BASE = process.env.API_PROVA || "http://localhost:3001/api";
 
+/* Le stesse password con cui scripts/semina-dati-prova.mjs ha riempito il
+   database: stanno nel file .env, perché questo file è pubblico. Senza, le
+   prove qui sotto si saltano come quando l'API è spenta. */
+try { process.loadEnvFile(".env"); } catch { /* nessun .env: si saltano */ }
+const { ADMIN_EMAIL, ADMIN_PASSWORD, PASSWORD_PROVA } = process.env;
+
 const CONTI = {
-  admin: { email: "admin@admin.it", password: "admin" },
+  admin: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
   // Uno dei coach creati da scripts/semina-dati-prova.mjs, con squadre
   // assegnate: "coach@prova.local" è più vecchio e ha una password sua.
-  coach: { email: "p012@prova.psd", password: "provapsd2026" },
-  atleta: { email: "p051@prova.psd", password: "provapsd2026" },
-  segreteria: { email: "p001@prova.psd", password: "provapsd2026" }
+  coach: { email: "p012@prova.psd", password: PASSWORD_PROVA },
+  atleta: { email: "p051@prova.psd", password: PASSWORD_PROVA },
+  segreteria: { email: "p001@prova.psd", password: PASSWORD_PROVA }
 };
 
 let apiAccesa = false;
@@ -75,14 +81,14 @@ async function entra(chi) {
 beforeAll(async () => {
   try {
     const risposta = await fetch(`${BASE}/io`, { signal: AbortSignal.timeout(2000) });
-    apiAccesa = risposta.ok;
+    apiAccesa = risposta.ok && Boolean(ADMIN_EMAIL && ADMIN_PASSWORD && PASSWORD_PROVA);
   } catch {
     apiAccesa = false;
   }
 
   if (!apiAccesa) {
     console.warn(
-      `\n  API non raggiungibile su ${BASE}: le prove di integrazione vengono saltate.`
+      `\n  API non raggiungibile su ${BASE}, o password mancanti in .env: le prove di integrazione vengono saltate.`
       + "\n  Per eseguirle:  docker compose up -d  &&  npm run dev:api\n"
     );
   }
@@ -115,6 +121,33 @@ describe("accesso", () => {
 
     expect(esito.stato).toBe(200);
     expect(esito.corpo.utente).toBeNull();
+  });
+});
+
+describe("password dimenticata", () => {
+  /* Un indirizzo diverso a ogni richiesta: il freno è per chi chiama, e
+     rilanciando la suite qualche volta di fila scatterebbe su queste prove. */
+  const daAltrove = () => ({ "x-forwarded-for": `prova-${Date.now()}-${Math.random()}` });
+  const chiediLink = (email) => sessione()("/recupero-password", {
+    method: "POST", headers: daAltrove(), body: JSON.stringify({ email })
+  });
+
+  seAccesa("la risposta non dice se l'indirizzo è registrato", async () => {
+    // Con Resend collegato 200 per tutti e due, senza 503 per tutti e due
+    const vero = await chiediLink(CONTI.atleta.email);
+    const inventato = await chiediLink(`nessuno-${Date.now()}@esempio.it`);
+
+    expect([200, 503]).toContain(vero.stato);
+    expect(inventato).toEqual(vero);
+  });
+
+  seAccesa("con un link inventato la password non cambia", async () => {
+    const esito = await sessione()("/recupero-password", {
+      method: "PUT",
+      headers: daAltrove(),
+      body: JSON.stringify({ gettone: "inventato", nuova: "una-password-qualunque" })
+    });
+    expect(esito.stato).toBe(400);
   });
 });
 
@@ -782,6 +815,29 @@ describe("etichette e cestino delle notizie", () => {
     expect((await chiedi(`/admin/notizie/${id}?definitiva=1`, { method: "DELETE" })).stato).toBe(200);
     expect((await chiedi(`/admin/notizie/${id}`)).stato).toBe(404);
   });
+
+  seAccesa("cambiare solo il titolo non tocca il testo", async () => {
+    const { chiedi } = await entra("admin");
+    const creata = await chiedi("/admin/notizie", {
+      method: "POST",
+      body: JSON.stringify({
+        titolo: "Notizia di prova con foto",
+        contenuto: '<p>Le foto:</p><p><img src="https://esempio.it/a.jpg" alt="a" /></p>'
+      })
+    });
+    const id = creata.corpo.notizia.id;
+    const prima = (await chiedi(`/admin/notizie/${id}`)).corpo.notizia.contenuto;
+
+    await chiedi(`/admin/notizie/${id}`, { method: "PATCH", body: JSON.stringify({ titolo: "Titolo corretto" }) });
+    const dopo = (await chiedi(`/admin/notizie/${id}`)).corpo.notizia;
+
+    expect(dopo.titolo).toBe("Titolo corretto");
+    expect(dopo.contenuto).toBe(prima);
+    expect(dopo.contenuto).toContain("https://esempio.it/a.jpg");
+
+    await chiedi(`/admin/notizie/${id}`, { method: "DELETE" });
+    await chiedi(`/admin/notizie/${id}?definitiva=1`, { method: "DELETE" });
+  });
 });
 
 describe("i dati dell'atleta si controllano sul server", () => {
@@ -890,7 +946,7 @@ describe("regole del 28 settembre", () => {
     await admin.chiedi(`/admin/notizie/${id}`, { method: "DELETE" });
 
     const editor = sessione();
-    await editor("/accesso", { method: "POST", body: JSON.stringify({ email: "p004@prova.psd", password: "provapsd2026" }) });
+    await editor("/accesso", { method: "POST", body: JSON.stringify({ email: "p004@prova.psd", password: PASSWORD_PROVA }) });
     expect((await editor(`/admin/notizie/${id}?definitiva=1`, { method: "DELETE" })).stato).toBe(403);
     expect((await editor("/admin/notizie", { method: "DELETE" })).stato).toBe(403);
 
@@ -914,11 +970,11 @@ describe("quota famiglia fra fratelli", () => {
     async function iscrivi(nome, codice) {
       const s = sessione();
       const email = `${nome}.${segna}@prova.psd`;
-      await s("/registrazione", { method: "POST", body: JSON.stringify({ email, password: "provapsd2026!", nome, cognome: "Prova", sport: "Calcio" }) });
+      await s("/registrazione", { method: "POST", body: JSON.stringify({ email, password: "una-password-qualunque", nome, cognome: "Prova", sport: "Calcio" }) });
       const r = (await admin.chiedi("/admin/iscrizioni")).corpo.richieste.find((x) => x.email === email);
       await admin.chiedi("/admin/iscrizioni", { method: "POST", body: JSON.stringify({ id: r.id, approvata: true, squadraId: calcio.id }) });
       const io = sessione();
-      await io("/accesso", { method: "POST", body: JSON.stringify({ email, password: "provapsd2026!" }) });
+      await io("/accesso", { method: "POST", body: JSON.stringify({ email, password: "una-password-qualunque" }) });
       await io("/iscrizione", { method: "PATCH", body: JSON.stringify({ codiceFiscale: codice }) });
       return { io, id: (await io("/io")).corpo.utente.id };
     }
