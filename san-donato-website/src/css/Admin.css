@@ -412,11 +412,14 @@
   .adm-shell.is-laterale .adm-topbar-alta { max-width: none; }
 
   /* La colonna: fuori dall'intestazione nel disegno, dentro nel codice.
-     "fixed" sotto alla riga del marchio, che qui resta ferma. */
+     Appesa sotto alla riga del marchio, che qui resta ferma, e alta quanto
+     il resto dello schermo. "absolute" e non "fixed": nel rimbalzo di fine
+     pagina del Mac ciò che è fixed sta fermo mentre il resto scende, e la
+     riga del marchio finiva dietro alla colonna. Così scendono insieme. */
   .adm-shell.is-laterale .adm-topbar-nav {
-    position: fixed;
-    top: var(--adm-riga-alta-h, 64px);
-    bottom: 0;
+    position: absolute;
+    top: 100%;
+    height: calc(100vh - var(--adm-riga-alta-h, 64px));
     left: 0;
     width: 250px;
     overflow-y: auto;

@@ -4,6 +4,11 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import "./index.css";
 
+// Dove la pagina rimbalza a fine corsa: vedi "con-rimbalzo" in index.css
+if (/Mac|iPhone|iPad/.test(navigator.platform)) {
+  document.documentElement.classList.add("con-rimbalzo");
+}
+
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     {/*

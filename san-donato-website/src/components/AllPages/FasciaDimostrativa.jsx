@@ -37,12 +37,12 @@ export default function FasciaDimostrativa() {
 
   return (
     <p className="fdim" role="status">
-      <strong>Versione di prova</strong>
+      <strong>Sito in prova</strong>
       <span>
-        I dati sono inventati. Il sito della società è
+        Usa dati inventati. Il sito ufficiale è
         {" "}
-        <a href="https://www.polisportivasandonato.it" rel="noreferrer">
-          polisportivasandonato.it
+        <a href="https://www.polisportivasandonato.org" rel="noreferrer">
+          polisportivasandonato.org
         </a>
       </span>
     </p>

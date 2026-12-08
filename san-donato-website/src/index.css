@@ -41,6 +41,18 @@ html {
   scrollbar-gutter: stable;
 }
 
+/*
+ * Il rimbalzo di fine pagina sui dispositivi Apple: la pagina scende e
+ * sopra si scopre lo sfondo del documento, che era bianco e sembrava uno
+ * stacco. Dello stesso blu dell'intestazione, sembra che si allunghi lei.
+ *
+ * La classe la mette main.jsx solo su Mac, iPhone e iPad: altrove lo stesso
+ * colore riempirebbe lo spazio riservato alla barra di scorrimento qui
+ * sopra, e sulle pagine corte comparirebbe una striscia blu a destra.
+ */
+html.con-rimbalzo:has(.page-wrapper) { background-color: #00132b; }
+html.con-rimbalzo:has(.adm-shell) { background-color: #002b5c; }
+
 body {
   /* 100vh su mobile comprende la barra degli indirizzi: il body resterebbe
      piu alto dell'area visibile e la pagina si scrollerebbe a vuoto, anche
