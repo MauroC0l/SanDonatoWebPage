@@ -6,6 +6,51 @@ che è stato lasciato lì per una ragione scritta qui sotto.
 
 ---
 
+## Da dove si riparte
+
+Fermi all'8 dicembre 2026. **La prima cosa è compilare `.env.demo`**: finché è
+vuoto non si può toccare il database della demo, e i tester non partono.
+
+Il file c'è già, nella cartella `san-donato-website`, con i tre nomi. Non va
+creato nessun account né un database nuovo:
+
+| Campo | Cosa scrivere |
+|---|---|
+| `ADMIN_EMAIL` | un'email vera: serve anche a recuperare la password |
+| `ADMIN_PASSWORD` | una password nuova: almeno 12 caratteri, solo lettere, numeri e trattini |
+| `DATABASE_URL` | l'indirizzo del database che la demo usa già |
+
+L'indirizzo si copia da [console.neon.tech](https://console.neon.tech):
+progetto della demo → **Connect** → la stringa che comincia con
+`postgresql://` (se la password è coperta, prima "Show password"). Con più
+progetti, quello giusto è quello scritto su Vercel, progetto `psd-demo` →
+Settings → Environment Variables → `DATABASE_URL`: si confronta la parte dopo
+la `@`.
+
+Senza spazi intorno all'uguale. Il file non finisce su GitHub, e il suo
+contenuto non va incollato in nessuna chat.
+
+Poi, nell'ordine:
+
+```bash
+# 1. le migrazioni 0033, 0034 e 0035
+node --env-file=.env.demo node_modules/drizzle-kit/bin.cjs migrate
+
+# 2. l'amministratore vero al posto di quello di prova
+node --env-file=.env.demo scripts/nuovo-admin.mjs --prova
+node --env-file=.env.demo scripts/nuovo-admin.mjs
+
+# 3. l'allenatore dei tester ("Hakalunu" qui si chiama Volley Mista)
+node --env-file=.env.demo scripts/crea-utente.mjs --email ... --ruolo coach \
+     --nome ... --cognome ... --squadra "Volley Mista"
+```
+
+Da sapere prima del punto 3: se l'allenatore segue anche la Volley Mista Light
+("Hakalunu L"). I tester usano **dati inventati** finché non ci sono consensi e
+backup.
+
+---
+
 ## Chiesto dalla società il 16 settembre 2026, e già fatto a metà
 
 Le due richieste sono scritte, provate e pronte; quello che resta qui sotto
