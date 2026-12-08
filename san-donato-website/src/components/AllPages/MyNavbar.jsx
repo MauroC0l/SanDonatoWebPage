@@ -32,7 +32,7 @@ export default function MyNavbar() {
   // 2. Definiamo i link Documenti con supporto per il DOWNLOAD
   const docLinks = [
     { 
-      to: "/documenti/PSD_VADEMECUM_2025-2026.pdf", 
+      to: "/documenti/PSD_VADEMECUM_2026-2027.pdf", 
       label: "Vademecum", 
       icon: <FaFileAlt />, 
       download: true 
