@@ -6,6 +6,7 @@ import {
 import { areaDi, percorsoProfilo, AREA_ATLETA } from "../src/utils/percorsi.js";
 import { anni, minorenne } from "../src/utils/eta.js";
 import { raggruppaPerAnno } from "../src/utils/versamenti.js";
+import { quandoSiPaga } from "../src/utils/scadenzeQuota.js";
 
 /**
  * I conti e le date.
@@ -275,5 +276,33 @@ describe("versamenti per anno", () => {
   it("senza versamenti non ci sono anni", () => {
     expect(raggruppaPerAnno([])).toEqual([]);
     expect(raggruppaPerAnno(undefined)).toEqual([]);
+  });
+});
+
+describe("quando si paga la quota", () => {
+  const stagione = { scadenzaSaldo: "2026-11-30" };
+  const conto = { dovuto: 30000, acconto: 5000, secondaDovuta: true };
+  const fase = (altro = {}, giorno = "2026-10-01") =>
+    quandoSiPaga({ conto, versato: 0, stagione, ...altro }, new Date(`${giorno}T12:00:00`))?.fase ?? null;
+
+  it("segue il vademecum: acconto, saldo, e poi è tardi", () => {
+    expect(fase()).toBe("acconto");
+    expect(fase({ versato: 2000 })).toBe("acconto");
+    expect(fase({ versato: 5000 })).toBe("saldo");
+    expect(fase({ versato: 5000 }, "2026-11-30")).toBe("saldo");
+    expect(fase({ versato: 5000 }, "2026-12-01")).toBe("scaduta");
+  });
+
+  it("i 10 € di chi allena si versano in una volta, senza scadenze", () => {
+    expect(fase({ conto: { dovuto: 1000, acconto: 1000, secondaDovuta: true } }, "2027-02-01")).toBe("unica");
+  });
+
+  it("chi ha smesso prima di gennaio sa che deve metà", () => {
+    expect(fase({ conto: { dovuto: 15000, acconto: 5000, secondaDovuta: false } }, "2027-02-01")).toBe("smesso");
+  });
+
+  it("senza quota, o a quota pagata, non c'è niente da dire", () => {
+    expect(fase({ versato: 30000 })).toBe(null);
+    expect(fase({ conto: { dovuto: null } })).toBe(null);
   });
 });

@@ -23,75 +23,87 @@ chiunque, e tutto il resto si gestisce dal sito:
 
 I tester usano **dati inventati** finché non ci sono consensi e backup. Non
 funzionano ancora, e va detto prima: caricare file (certificati compresi),
-pagare, recuperare la password, ricevere email, iscriversi alla newsletter.
+caricare la ricevuta di un pagamento, recuperare la password, ricevere email,
+iscriversi alla newsletter.
+
+**Il prossimo lavoro** sono le ricevute dei pagamenti: il coach ha deciso come
+devono funzionare (vedi "Ricevute dei pagamenti"). Per provarle online serve
+l'archivio dei file, cioè l'account Cloudflare.
 
 ---
 
 ## Domande per il coach
 
-Raccolte il 14 dicembre 2026. Finché non risponde, qui non si decide niente da
-soli. Quelle che non sa lui le gira a chi le sa: la segreteria, il direttivo,
-chi segue la privacy, chi gestisce il portale attuale.
+Prima tornata di risposte il 14 dicembre 2026:
 
-### Servono già durante la prova
+- quote, acconto, scadenza e assicurazione: **si fa come dice il vademecum
+  2026-2027** (vedi "Le quote del vademecum");
+- **si paga per conto proprio** e si carica la ricevuta sul sito; segreteria e
+  amministrazione la controllano (vedi "Ricevute dei pagamenti");
+- **Cloudflare e Resend** li apre chi sviluppa;
+- **gli altri account** si possono già spostare sulla società.
 
-1. **Quota Famiglia.** Nella demo è accesa a 0 €. Il vademecum ne ha due, 210 €
-   per i nuovi e 160 € per i rinnovi, e il sito ne gestisce una sola. Quale
-   importo? O servono tutte e due?
-2. **Prima iscrizione**: 290 € come nella demo o 300 € come nel vademecum?
-3. **Scuola calcio e minivolley** costano meno (220 / 160 / 170 / 140 €).
-   Servono tariffe loro?
-4. **Iscritti a stagione iniziata**: 190 € da metà anno e 150 € negli ultimi tre
-   mesi. Le deve applicare il sito da solo? Da che giorno?
-5. **Quando si paga.** Il vademecum dice 50 € di acconto e il saldo entro
-   novembre; il sito divide in due metà, la seconda da gennaio. Quale vale?
-6. **Gironi senza squadra**: Under 14 femminile e torneo adulti femminile
+Quelle che restano. Finché non risponde, qui non si decide niente da soli.
+Quelle che non sa lui le gira a chi le sa: la segreteria, il direttivo, chi
+segue la privacy, chi gestisce il portale attuale.
+
+### Quote e squadre
+
+1. **Stagione iniziata.** Il vademecum dice 190 € "da metà anno" e 150 € "gli
+   ultimi 3 mesi". Da che giorno valgono? Valgono uguali anche per scuola
+   calcio, minivolley, rinnovi e fratelli?
+2. **Chi si iscrive dopo novembre** entro quando deve saldare?
+3. **Chi smette prima di gennaio** deve solo metà quota, come deciso a
+   settembre? Con il saldo entro novembre qualcuno avrà già pagato tutto: gli si
+   rimborsa l'altra metà?
+4. **Squadre che mancano sul sito.** Nella pagina Sport ci sono Scuola Calcio,
+   Pulcini e Primi Calci, Esordienti e Pulcini; nel vademecum c'è il Minivolley.
+   Fra le squadre, sotto l'Under 13, c'è solo Calcio U12. Quali vanno create?
+5. **Gironi senza squadra**: Under 14 femminile e torneo adulti femminile
    (girone B). A quale nostra squadra corrispondono?
 
 ### Iscrizioni e soldi
 
-7. **Bonifici e contanti**: oggi nessuno li può registrare. Li segna la
-   segreteria finché non c'è il pagamento online, o si aspetta?
-8. **Pagamento online**: con chi (Stripe, Nexi, SumUp)? Su quale conto?
-9. **Chi altro paga** oltre ad atleti e allenatori? Il vademecum dice 10 € per i
-   soci non atleti: dirigenti e segreteria si iscrivono dal sito?
-10. **Numero di tessera**: il portale ne mostra due, uno lungo e uno della
-    stagione. Cosa sono, chi li assegna, serve una tessera da mostrare?
-11. **Assicurazione integrativa** da 30 €: va chiesta anche qui? Per quali enti?
-12. **Modulo di ammissione firmato** e **documento d'identità**: servono ancora?
-13. **Certificato consegnato su carta**: lo può registrare la segreteria, o lo
+6. **Contanti, POS e Satispay**: si può pagare anche così? Se sì, li segna la
+   segreteria, visto che una ricevuta da caricare può non esserci?
+7. **Dirigenti e soci che non giocano** versano 10 €: si iscrivono dal sito da
+   soli, come gli atleti? Li versa anche chi sta in segreteria?
+8. **Assicurazione integrativa** da 30 €: con la FIGC non c'è. Quali squadre
+   giocano in FIGC?
+9. **Numero di tessera**: il portale ne mostra due, uno lungo e uno della
+   stagione. Cosa sono, chi li assegna, serve una tessera da mostrare?
+10. **Modulo di ammissione firmato** e **documento d'identità**: servono ancora?
+11. **Certificato consegnato su carta**: lo può registrare la segreteria, o lo
     carica sempre l'atleta?
-14. **Ricevute numerate, richieste ASL per i minori, elenco per il
+12. **Ricevute numerate, richieste ASL per i minori, elenco per il
     commercialista**: chi li usa e che forma hanno?
 
 ### Dati e privacy
 
-15. **Dati del portale attuale**: chi li può esportare, e quando? Servono la
+13. **Dati del portale attuale**: chi li può esportare, e quando? Servono la
     struttura, una copia del database e i file dei documenti.
-16. **Testi dei consensi e informativa aggiornata**: chi li scrive? Le due
+14. **Testi dei consensi e informativa aggiornata**: chi li scrive? Le due
     informative in uso sono del 2021/22 e del 2023/24.
-17. **Dopo quanti anni** si cancellano i dati di chi non torna?
-18. **Tutela minori**: dopo l'assemblea del 27 novembre è cambiata la
+15. **Dopo quanti anni** si cancellano i dati di chi non torna?
+16. **Tutela minori**: dopo l'assemblea del 27 novembre è cambiata la
     responsabile? Modello organizzativo e codice di condotta, del 2024, valgono
     ancora?
 
 ### Contenuti e calendari
 
-19. **Cartelle UISP nuove**: i tornei d'autunno delle giovanili sono finiti il 7
+17. **Cartelle UISP nuove**: i tornei d'autunno delle giovanili sono finiti il 7
     novembre. Dove sono i campionati che seguono?
-20. **Calcio e basket**: da quali pagine o file si leggono le partite?
-21. **Il calendario Google "collettore"**: chi lo riempie? Va avvisato prima di
+18. **Calcio e basket**: da quali pagine o file si leggono le partite?
+19. **Il calendario Google "collettore"**: chi lo riempie? Va avvisato prima di
     spegnerlo.
-22. **Progetto educativo** 2023-2026: c'è quello nuovo?
-23. **Pop up in home**: a ogni visita, com'è adesso, o una volta per persona?
+20. **Progetto educativo** 2023-2026: c'è quello nuovo?
+21. **Pop up in home**: a ogni visita, com'è adesso, o una volta per persona?
 
-### Account e pubblicazione
+### Pubblicazione
 
-24. **Cloudflare** (file e certificati) e **Resend** (email): chi apre gli
-    account con l'email della società? Per Resend serve anche chi gestisce i
-    DNS di polisportivasandonato.org.
-25. **Vercel, Neon, GitHub, MailerLite**: quando si spostano su PSD San Donato?
-26. **Sito ufficiale**: quando deve uscire la grafica nuova?
+22. **Il dominio polisportivasandonato.org**: chi ha gli accessi? Per le email
+    del sito vanno aggiunte alcune righe ai suoi DNS.
+23. **Sito ufficiale**: quando deve uscire la grafica nuova?
 
 ---
 
@@ -203,8 +215,8 @@ Resta aperto:
 - **ritirati e abbandonati seguono la stessa regola** (la società,
   28/09/2026): prima di gennaio non devono la seconda metà, la prima sì;
   conta la data in cui si esce. L'account resta aperto;
-- **il pagamento online in due rate**: quando arriverà, deve scrivere
-  `pagamenti.stagione_id` e sapere quale metà sta pagando;
+- **quando si paga** non segue più le due metà ma il vademecum (14 dicembre
+  2026): acconto e saldo entro novembre. Le metà restano per chi smette;
 - **certificato e taglia sono della persona**, non della stagione: una
   scheda sola, come prima. Se servono per stagione, va spostato;
 - **le colonne della quota su `schede_atleta` — TOLTE** (migrazione 0028,
@@ -315,11 +327,28 @@ aperti. Oggi sono: Vercel, Neon, GitHub (il repository), Cloudflare R2 (da
 creare direttamente lì), MailerLite, Google Cloud (chiave di Drive, se
 usata), il dominio e l'hosting del vecchio WordPress.
 
-Per ciascuno, in ordine: invitare psdsandonato@gmail.com come proprietario
-(o trasferire il progetto), controllare che entri, poi togliere l'account
-personale. Nessuna chiave cambia se si trasferisce il progetto; se invece
-si ricrea, vanno aggiornate le variabili su Vercel. Man mano, aggiornare la
-riga "Account" nella scheda Spese sito.
+Via libera dal coach il 14 dicembre 2026. Uno alla volta, controllando che la
+demo si apra prima di passare al successivo, e senza togliere l'account vecchio
+finché quello nuovo non funziona. Come si fa, dalle guide ufficiali lette il 14
+dicembre 2026:
+
+1. **GitHub**: Settings del repository → Danger Zone → Transfer ownership. Il
+   nuovo proprietario conferma dall'email entro un giorno; chi l'ha ceduto resta
+   collaboratore e i vecchi indirizzi portano al nuovo. Dopo, controllare che
+   Vercel pubblichi ancora al push.
+2. **Neon**: impostazioni del progetto → Transfer, con un link da aprire
+   dall'altro account entro 24 ore. La stringa di connessione non cambia, quindi
+   le variabili su Vercel restano. Prima vanno tolte eventuali integrazioni.
+3. **Vercel**: impostazioni del progetto → Transfer. Serve far parte del gruppo
+   di destinazione; fra due account separati si fa con una richiesta di
+   trasferimento che dura 24 ore. Passano dominio, variabili e lavori
+   programmati. I progetti sono due: la demo e il sito ufficiale.
+4. **MailerLite**: non c'è un vero passaggio di proprietà. Account settings →
+   Users: si aggiunge psdsandonato@gmail.com come amministratore, si entra con
+   quello e si toglie il vecchio.
+5. **Google Cloud** (chiave di Drive) e **dominio**: da vedere con chi li ha.
+
+Man mano, aggiornare la riga "Account" nella scheda Spese sito.
 
 ### Archivio dei file su Cloudflare R2
 
@@ -358,31 +387,30 @@ non riporta indietro i file.
 Oggi il Postgres gira in Docker sul portatile di chi sviluppa. Serve un
 servizio gestito e la relativa stringa di connessione; il codice non cambia.
 
-### Pagamento online delle quote
+### Ricevute dei pagamenti
 
-La schermata c'è ed è completa — quanto si versa, in quante volte, con che
-mezzo — ma non muove un euro: manca la scelta del fornitore (Stripe, Nexi,
-SumUp).
+Deciso dal coach il 14 dicembre 2026: niente fornitore di pagamenti. Ognuno paga
+per conto suo e carica la ricevuta; segreteria e amministrazione la controllano.
 
-Da quando la registrazione a mano è stata tolta, **nessuno può più scrivere
-un versamento**: la tabella `pagamenti` si legge e basta. Chi paga in
-contanti o con un bonifico oggi non risulta da nessuna parte, e questo
-resta così finché il fornitore non c'è.
+**Fatto:** la finestra "Paga quota" non finge più un pagamento con carta. Mostra
+quanto resta, entro quando, IBAN e causale da copiare, Satispay, la segreteria.
 
-Quando arriverà, in ordine:
+**Da fare**, e fino ad allora **nessuno può scrivere un versamento**:
 
-1. un endpoint apre una sessione di pagamento e restituisce l'indirizzo a cui
-   mandare il browser, al posto di `procedi()` in
-   `src/components/Atleta/SchermataPagamento.jsx`;
-2. il versamento lo scrive **la notifica che il fornitore manda al server**,
-   sulla tabella `pagamenti`. L'endpoint che scriveva a mano è stato tolto
-   (`api/admin/atleti/[id]/pagamenti.js`, nella storia di git): quello che
-   faceva — controllo dei permessi, importo in centesimi, riga nel registro
-   — serve ancora, ma attivato da chi ha incassato e non da chi digita.
+1. una tabella per le ricevute (chi, stagione, importo, data, file, stato: da
+   controllare / confermata / respinta con il motivo, chi ha deciso e quando). Il
+   file va nell'archivio riservato, come i certificati: stesso giro, stesse
+   regole di chi può aprirlo;
+2. nella pagina Quota il pulsante "Carica la ricevuta", con importo e data, e lo
+   stato di quelle già mandate. Si può rimandare quella respinta;
+3. per chi tiene i conti, l'elenco di quelle da controllare, con l'avviso nella
+   home come per i certificati. **Confermare scrive la riga in `pagamenti`**,
+   respingere chiede il motivo;
+4. "versato" e "da confermare" sono due cifre diverse, e si vedono tutte e due;
+5. solo dopo si può accendere `ABBANDONI_AUTOMATICI`.
 
-Il punto 2 non è un dettaglio: l'esito non si può registrare al ritorno
-dell'utente sul sito. Chi chiude la pagina a metà avrebbe pagato senza che
-risulti, e chi ricarica la pagina di ritorno risulterebbe due volte.
+Serve una migrazione, e online serve l'archivio dei file (Cloudflare R2). Prima
+di cominciare conviene avere la risposta su contanti, POS e Satispay.
 
 ### Dati da uffwebsm: estrarli, poi CONVERTIRLI
 
@@ -468,7 +496,7 @@ Cosa va controllato, oggi:
 | Codice di condotta safeguarding | scheda Documenti | versione 1.0 del 1° agosto 2024, messo l'8 dicembre 2026. Chiedere se vale ancora |
 | Verbale di nomina safeguarding | scheda Documenti | assemblea del 9 maggio 2025, messo l'8 dicembre 2026. Da rivedere se dopo l'assemblea del 27 novembre è cambiata la responsabile |
 | Rendiconto 5x1000 | scheda Documenti | uno nuovo ogni anno |
-| Tariffe | scheda Quote | nella demo non coincidono con il vademecum 2026-2027: vedi "Le quote del vademecum" |
+| Tariffe | scheda Quote | quelle del vademecum 2026-2027 dal 14 dicembre 2026. L'acconto e il mese del saldo sono in `server/stagioni.js` |
 | Calendari delle federazioni | scheda Calendari ufficiali | cartelle nuove a ogni stagione |
 | Anno della stagione | `src/data/Data.json` | 2026/2027 |
 | Orari, gruppi e contatti degli sport | `src/data/SportPage.json` | 2026/27 |
@@ -479,7 +507,7 @@ vademecum dal portale delle iscrizioni.
 
 ### Le quote del vademecum
 
-Il vademecum 2026-2027 ha più casi di quelli che il sito sa assegnare da solo:
+**Nella demo dal 14 dicembre 2026**, con gli importi del vademecum 2026-2027:
 
 | | Nuovi | Rinnovi | Nuovi, fratelli | Rinnovi, fratelli |
 |---|---|---|---|---|
@@ -487,13 +515,23 @@ Il vademecum 2026-2027 ha più casi di quelli che il sito sa assegnare da solo:
 | Tutte le altre attività | 300 € | 250 € | 210 € | 160 € |
 
 In più: 190 € da metà anno, 150 € gli ultimi tre mesi, 10 € allenatori e soci
-non atleti. Nella demo "Prima iscrizione" è a 290 € e "Famiglia" a 0 €.
+non atleti. Acconto di 50 € all'iscrizione, saldo entro novembre: lo dicono la
+home, la pagina Quota, il profilo e la scheda dell'atleta.
 
-- Il sito riconosce i rinnovi da chi c'era la stagione prima, ma la stagione
-  prima non ce l'ha: finché non si importano i dati, tutti risultano nuovi;
-- il vademecum chiede 50 € di acconto e il saldo entro novembre, il sito due
-  metà con la seconda da gennaio. Decide la società;
-- i bonifici oggi non si possono registrare (vedi "Pagamento online").
+Il sito ne assegna da solo quattro: prima iscrizione, rinnovo, famiglia (210 €) e
+allenatori. **Le altre si scelgono dalla scheda dell'atleta.** Resta da fare:
+
+- **fratello che rinnova**: il sito gli dà 210 € invece di 160 €. Oggi non può
+  succedere, perché per il sito tutti sono nuovi; va sistemato prima di importare
+  i dati del portale, e comunque prima di luglio 2027;
+- **scuola calcio e minivolley da soli**: serve un segno sulla squadra ("un
+  allenamento a settimana"). Le due squadre sul sito ancora non ci sono;
+- **metà anno e ultimi tre mesi da soli**: manca la data da cui valgono;
+- **assicurazione integrativa** (facoltativa, 30 €: UISP, CSI e US ACLI sì, FIGC
+  no): si chiede all'iscrizione e si somma alla quota, o si paga a parte in
+  segreteria. Il sito non ha ancora la scelta;
+- **abbigliamento** a listino (borsone 25 €, tuta 40 €, zainetto 12 €, maglia
+  10 €, felpa 40 €): sul sito non c'è.
 
 ### Cosa fa il portale attuale che qui manca
 
@@ -513,13 +551,13 @@ Manca del tutto:
   della PSD o dell'ente (UISP, CSI, US ACLI, FIGC), se serve una tessera da
   mostrare sul telefono o da stampare. Da lì dipende dove salvarli: sulla
   persona o su `iscrizioni_stagione`;
-- **Assicurazione integrativa.** Si sceglie fra Base e Integrativa, e la
-  seconda aggiunge 30 € alla quota. Dipende dall'ente: non c'è per la FIGC;
+- **Assicurazione integrativa.** Si sceglie fra Base e Integrativa: vedi "Le
+  quote del vademecum";
 - **Modulo di ammissione firmato**, caricato dal socio, con la sua scadenza;
 - **Documento d'identità**, con numero, comune e scadenza. Da chiedere se serve
   davvero: è un dato in più da proteggere;
 - **Ricevuta del bonifico** caricata dal socio e confermata dalla segreteria:
-  "totale validato" e "totale da confermare" sono due cifre diverse;
+  vedi "Ricevute dei pagamenti";
 - **Ricevute dei pagamenti** da scaricare, divise per anno;
 - **I tre consensi** (riprese, pubblicazione delle immagini, comunicazioni e
   marketing), ciascuno sì o no. I testi ci sono già: vedi "Consensi";
@@ -672,16 +710,6 @@ avviso nuovo si aggiunge in `avvisiStaff.js` o `avvisiAtleta.js`, e si prova in
 
 Resta da portare lo stesso stile nelle altre pagine: riquadri con le righe
 dentro invece di una scheda per riga, e il colore usato solo per l'urgenza.
-
-### Aggiornamento a React Router 7
-
-`npm audit` segnala un redirect aperto nella versione 6 (backslash dentro a
-`<Link>` e `useNavigate`). La correzione è il passaggio alla 7, che è un
-cambio maggiore.
-
-Le due novità di comportamento sono già accese con i flag `future` in
-`src/main.jsx`, quindi il salto dovrebbe essere breve — ma va fatto apposta,
-non di sfuggita.
 
 ---
 

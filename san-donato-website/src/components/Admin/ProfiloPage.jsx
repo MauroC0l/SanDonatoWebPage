@@ -536,10 +536,10 @@ export default function ProfiloPage() {
           )}
 
           {/* Le regole della quota, scritte una volta sola dove si cercano:
-              la pagina della quota mostra i numeri, ma non dice perché la
-              seconda metà compare barrata o perché le due metà differiscono
-              di un centesimo. Solo per chi la quota la versa (atleti e
-              allenatori): a chi amministra e basta non serve. */}
+              la pagina della quota mostra i numeri, non le regole. Solo per
+              chi la quota la versa (atleti e allenatori): a chi amministra e
+              basta non serve. Vengono dal vademecum, tranne l'ultima, decisa
+              dalla società il 27 settembre 2026. */}
           {user?.capabilities?.includes("iscrizione.propria") && (
             <section className="adm-panel prf-quota">
               <h2 className="adm-panel-title">
@@ -550,16 +550,14 @@ export default function ProfiloPage() {
                   La stagione va dal <strong>1° luglio</strong> al <strong>30 giugno</strong> dell&apos;anno dopo.
                 </li>
                 <li>
-                  La quota è divisa in <strong>due metà</strong>: la prima va versata il
-                  prima possibile, la seconda è dovuta da gennaio.
+                  All&apos;iscrizione si versano <strong>50 € di acconto</strong>, e
+                  il resto entro <strong>novembre</strong>. Oppure tutto subito.
                 </li>
                 <li>
-                  Puoi versarla <strong>tutta subito</strong>, in una volta sola,
-                  oppure in due metà: quando paghi scegli tu quanto versare.
+                  Chi allena versa una quota piccola, in una volta sola.
                 </li>
                 <li>
-                  Se smetti prima del 1° gennaio, la seconda metà non la devi: nella
-                  pagina della quota la vedrai barrata.
+                  Se smetti prima del 1° gennaio devi solo metà della quota.
                 </li>
               </ul>
             </section>

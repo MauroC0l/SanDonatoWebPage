@@ -75,20 +75,6 @@
   letter-spacing: -.01em;
 }
 
-.pag-avviso {
-  display: flex;
-  align-items: flex-start;
-  gap: .6rem;
-
-  padding: .6rem 1.1rem;
-  background: var(--adm-warn-soft);
-  color: var(--adm-warn);
-  font-size: .85rem;
-  line-height: 1.45;
-}
-
-.pag-avviso svg { flex: 0 0 auto; margin-top: 2px; }
-
 .pag-corpo {
   flex: 1;
   min-height: 0;
@@ -98,15 +84,15 @@
   overflow-y: auto;
 }
 
-.pag-corpo:not(.pag-esito) {
+.pag-corpo {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 1.4rem;
   align-content: start;
 }
 
 /* Affiancate: il divisorio passa da orizzontale a verticale */
-.pag-corpo:not(.pag-esito) .pag-sezione + .pag-sezione {
+.pag-corpo .pag-sezione + .pag-sezione {
   padding-left: 1.4rem;
   border-left: 1px solid var(--adm-line-soft);
 }
@@ -158,36 +144,20 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Quanto ---------- */
-
-.pag-campo-euro {
+/* "Conserva la ricevuta": l'unica cosa che chi ha pagato deve ricordarsi */
+.pag-ricevuta {
   display: flex;
-  align-items: center;
-  gap: .5rem;
+  align-items: flex-start;
+  gap: .6rem;
+  margin: 1rem 0 0;
+  padding: .7rem .8rem;
+  border-radius: 6px;
+  background: var(--adm-warn-soft);
+  color: var(--adm-warn);
+  font-size: .85rem;
+  line-height: 1.45;
 }
-
-.pag-campo-euro .adm-input {
-  /* Una cifra da leggere al volo prima di premere "Paga": più grande del
-     resto del modulo, perché è l'unica che conta. */
-  font-size: 1.15rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.pag-campo-euro > span {
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--adm-muted);
-}
-
-.pag-scorciatoie {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .4rem;
-  margin-top: .6rem;
-}
-
-.pag-errore { color: var(--adm-warn); }
+.pag-ricevuta svg { flex: 0 0 auto; margin-top: 3px; }
 
 /* ---------- Come ---------- */
 
@@ -236,7 +206,34 @@
 .pag-modo-testi span { font-size: .78rem; color: var(--adm-muted); }
 .pag-modo.is-scelto .pag-modo-testi span { color: var(--adm-blue); opacity: .85; }
 
-.pag-nota-modo { margin-top: .7rem; }
+/* ---------- I dati da copiare ---------- */
+
+.pag-dati {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: .5rem;
+  justify-items: start;
+}
+
+.pag-dato {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
+  width: 100%;
+  padding: .6rem .8rem;
+  border: 1px solid var(--adm-line);
+  border-radius: 8px;
+}
+
+.pag-dato-testi { min-width: 0; }
+.pag-dato-valore {
+  display: block;
+  margin-top: 2px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.pag-dato .adm-btn { flex: 0 0 auto; }
 
 /* ---------- Piede ---------- */
 
@@ -252,55 +249,29 @@
   background: var(--adm-bg);
 }
 
-.pag-piede-sicuro {
-  display: inline-flex;
-  align-items: center;
-  gap: .4rem;
+.pag-piede-nota {
   color: var(--adm-muted);
-  font-size: .76rem;
+  font-size: .82rem;
 }
-
-/* ---------- Esito ---------- */
-
-.pag-esito { text-align: center; }
-
-.pag-esito-icona {
-  font-size: 2.4rem;
-  color: var(--adm-ok);
-  margin-bottom: .6rem;
-}
-
-.pag-esito h3 {
-  margin: 0 0 .5rem;
-  font-size: 1.05rem;
-}
-
-.pag-esito p {
-  max-width: 46ch;
-  margin: 0 auto .7rem;
-  font-size: .9rem;
-  line-height: 1.5;
-  color: var(--adm-muted);
-}
-
-.pag-esito .adm-head-actions { justify-content: center; margin-top: 1rem; }
 
 @media (max-width: 760px) {
   /* Sotto ai 760 px due colonne diventano due strisce: si torna in fila,
      e lì la barra di scorrimento ci sta perché su un telefono scorrere è
      il gesto normale. */
-  .pag-corpo:not(.pag-esito) {
+  .pag-corpo {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
 
-  .pag-corpo:not(.pag-esito) .pag-sezione + .pag-sezione {
+  .pag-corpo .pag-sezione + .pag-sezione {
     margin-top: 1.2rem;
     padding-top: 1.2rem;
     padding-left: 0;
     border-left: 0;
     border-top: 1px solid var(--adm-line-soft);
   }
+
+  .pag-dati { margin-top: 1rem; }
 }
 
 @media (max-width: 600px) {
@@ -311,8 +282,4 @@
     max-height: 100svh;
     border-radius: 0;
   }
-
-  .pag-piede { justify-content: stretch; }
-  .pag-piede .adm-head-actions { flex: 1; }
-  .pag-piede .adm-btn { flex: 1; }
 }

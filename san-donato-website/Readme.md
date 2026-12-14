@@ -165,10 +165,13 @@ Due regole che valgono sopra a tutte le altre, e che sono nei test:
   fa sport qui. Conferma la segreteria, e la tariffa la sceglie a parte:
   "sono fratelli?" e "quanto paga?" sono due domande diverse.
 - **I versamenti nessuno li scrive a mano.** Né la segreteria né un
-  amministratore: la tabella `pagamenti` si legge e basta, e a scriverla
-  sarà la notifica del fornitore del pagamento online. Un importo battuto
-  a mano non ha riscontro da nessuna parte, e una cassa che torna solo
-  perché qualcuno ha scritto il numero giusto non è una cassa che torna.
+  amministratore: la tabella `pagamenti` si legge e basta. A scriverla sarà la
+  conferma di una ricevuta caricata da chi ha pagato (deciso il 14 dicembre
+  2026, da costruire: DA-FARE, "Ricevute dei pagamenti"). Un importo battuto a
+  mano non ha riscontro da nessuna parte.
+- **Quando si paga lo dice il vademecum**: 50 € all'iscrizione, il resto entro
+  novembre. Date e acconto stanno in `server/stagioni.js`, la frase che si legge
+  in `src/utils/scadenzeQuota.js`.
 
 ---
 

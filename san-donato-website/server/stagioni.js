@@ -7,8 +7,12 @@
  *     data di oggi, e la riga nasce la prima volta che serve;
  *   - i dati di un atleta restano per sempre legati alla stagione in cui ha
  *     giocato: quota, tariffa, versamenti, squadre, ritiro;
- *   - la quota è divisa in due metà, la seconda da gennaio: chi smette prima
- *     non la deve.
+ *   - la quota è divisa in due metà: chi smette prima di gennaio non deve la
+ *     seconda.
+ *
+ * QUANDO si paga è un'altra cosa, e lo dice il vademecum (confermato dal coach
+ * il 14 dicembre 2026): 50 € di acconto all'iscrizione, il resto entro
+ * novembre. Le due metà servono solo a chi smette.
  *
  * Le funzioni pure stanno in cima e non toccano il database: sono le regole,
  * e si provano da sole (test/stagioni.test.js).
@@ -34,6 +38,9 @@ export function oggiRoma(adesso = new Date()) {
   return GIORNO_ROMA.format(adesso);
 }
 
+/** L'acconto all'iscrizione, dal vademecum: 50 €. */
+export const ACCONTO_CENTESIMI = 5000;
+
 /**
  * La stagione di una data: l'anno in cui comincia, il nome, i due estremi.
  *
@@ -47,12 +54,13 @@ export function stagioneDi(dataIso) {
     nome: `${a}/${String((a + 1) % 100).padStart(2, "0")}`,
     inizio: `${a}-07-01`,
     fine: `${a + 1}-06-30`,
-    // Da questo giorno è dovuta la seconda metà della quota
+    // Entro questo giorno la quota va saldata (vademecum)
+    scadenzaSaldo: `${a}-11-30`,
+    // Chi smette prima di questo giorno non deve la seconda metà
     inizioSecondaMeta: `${a + 1}-01-01`,
     /* Chi a fine gennaio non ha ancora rinnovato, cioè non ha versato la
        prima metà, passa da solo ad "abbandonato" (deciso dalla società il
-       28 settembre 2026). Non si mostra agli atleti: per loro la prima
-       metà va versata "il prima possibile". */
+       28 settembre 2026). Non si mostra agli atleti. */
     scadenzaPrimaMeta: `${a + 1}-01-31`
   };
 }
@@ -74,7 +82,10 @@ export function stagioneDi(dataIso) {
 export function contoStagione(iscrizione, versato, stagione) {
   const quota = iscrizione?.quotaCentesimi;
   if (quota == null) {
-    return { quota: null, primaMeta: null, secondaMeta: null, secondaDovuta: null, dovuto: null, versato, residuo: null };
+    return {
+      quota: null, acconto: null, primaMeta: null, secondaMeta: null,
+      secondaDovuta: null, dovuto: null, versato, residuo: null
+    };
   }
 
   const primaMeta = Math.ceil(quota / 2);
@@ -92,6 +103,8 @@ export function contoStagione(iscrizione, versato, stagione) {
 
   return {
     quota,
+    // Chi deve meno di 50 € (gli allenatori) non ha un acconto: versa e basta
+    acconto: Math.min(ACCONTO_CENTESIMI, dovuto),
     primaMeta,
     secondaMeta,
     secondaDovuta,
@@ -267,8 +280,8 @@ export function descriviStagione(s, corrente) {
     nome: s.nome,
     inizio: s.inizio,
     fine: s.fine,
+    scadenzaSaldo: stagioneDi(s.inizio).scadenzaSaldo,
     inizioSecondaMeta: s.inizioSecondaMeta ?? stagioneDi(s.inizio).inizioSecondaMeta,
-    scadenzaPrimaMeta: stagioneDi(s.inizio).scadenzaPrimaMeta,
     inCorso: s.id === corrente.id,
     // Una stagione futura non esiste: le righe nascono solo quando servono
     passata: s.inizio < corrente.inizio

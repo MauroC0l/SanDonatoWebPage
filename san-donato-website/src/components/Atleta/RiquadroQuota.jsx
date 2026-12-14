@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { FaEuroSign, FaCheckCircle, FaCreditCard, FaReceipt, FaTimes } from "react-icons/fa";
 import { euro } from "../../utils/soldi";
+import { quandoSiPaga } from "../../utils/scadenzeQuota";
 import { raggruppaPerAnno } from "../../utils/versamenti";
 import SchermataPagamento from "./SchermataPagamento";
 import "../../css/Quota.css";
@@ -10,11 +11,9 @@ import "../../css/AreaAtleta.css";
 /**
  * La propria quota: quanto si deve, quanto si è versato, quanto manca.
  *
- * L'atleta questi dati li LEGGE e basta, e così fa anche la segreteria:
- * nessuno scrive un versamento a mano. A registrarli sarà la notifica del
- * fornitore del pagamento online, che è l'unico a sapere davvero se i
- * soldi sono arrivati — un modulo in cui qualcuno dichiara di aver pagato
- * non è una ricevuta, nemmeno se a compilarlo è la segreteria.
+ * L'atleta questi dati li LEGGE e basta. Paga per conto suo, e il versamento
+ * comparirà quando la segreteria avrà controllato la ricevuta che lui carica
+ * (deciso dal coach il 14 dicembre 2026, da costruire: vedi DA-FARE.md).
  *
  * Prima qui c'era una frase che diceva di passare in sede per sapere a che
  * punto si era. Era la domanda più frequente in segreteria, e la risposta
@@ -57,25 +56,21 @@ export default function RiquadroQuota({ iscrizione, conStorico = true, apriSubit
   const versato = iscrizione?.versatoCentesimi ?? 0;
   const versamenti = iscrizione?.pagamenti ?? [];
 
-  /* Quanto si deve davvero: la quota è in due metà, e chi smette prima di
-     gennaio deve solo la prima. Il conto lo fa il server. */
+  /* Quanto si deve davvero: chi smette prima di gennaio deve solo metà
+     della quota. Il conto lo fa il server. */
   const conto = iscrizione?.conto ?? null;
   const dovuto = conto?.dovuto ?? quota;
   const stagione = iscrizione?.stagione ?? null;
-
-  // "da gennaio 2027": l'anno lo dà la stagione, che comincia l'anno prima
-  const annoSecondaMeta = stagione?.inizioSecondaMeta ? ` ${stagione.inizioSecondaMeta.slice(0, 4)}` : "";
 
   // Il residuo esiste solo se la quota è stata decisa: senza, "manca tutto"
   // e "non manca niente" sarebbero la stessa cosa scritta a caso.
   const manca = dovuto == null ? null : dovuto - versato;
   const saldata = manca != null && manca <= 0;
+  const quando = quandoSiPaga({ conto, versato, stagione });
   const percentuale = dovuto ? Math.min(100, Math.round((versato / dovuto) * 100)) : 0;
 
-  /* Quanto proporre nella finestra di pagamento: null è "tutto quello che
-     resta". Null anche lo stato chiuso, quindi la finestra è un oggetto. */
   const pagabile = manca != null && manca > 0;
-  const [pagamento, setPagamento] = useState(() => (apriSubito && pagabile ? { importo: null } : null));
+  const [pagamento, setPagamento] = useState(() => apriSubito && pagabile);
 
   // I versamenti arrivano dal più vecchio: l'ultimo è in fondo.
   const ultimo = versamenti.length ? versamenti[versamenti.length - 1] : null;
@@ -113,23 +108,9 @@ export default function RiquadroQuota({ iscrizione, conStorico = true, apriSubit
               <span className="qta-sotto">
                 ancora da versare, su una quota di {euro(quota)}
               </span>
-              {/* Tutta insieme o in due volte lo sceglie la famiglia: va
-                  detto qui, dove si guarda la cifra, e non solo nella
-                  finestra di pagamento — chi vede 300 € da versare deve
-                  sapere subito che non deve darli tutti a settembre. */}
-              {conto?.quota != null && (
-                <span className="qta-sotto">
-                  {!conto.secondaDovuta
-                    ? <>Hai smesso prima di gennaio: la seconda metà ({euro(conto.secondaMeta)}) non è dovuta.</>
-                    : versato >= conto.primaMeta
-                      ? <>La prima metà è a posto: la seconda ({euro(conto.secondaMeta)}) si versa da gennaio{annoSecondaMeta}.</>
-                      : versato > 0
-                        /* Dopo un acconto "175 € il prima possibile" non è
-                           più vero: resta quello che manca alla prima metà */
-                        ? <>Alla prima metà mancano {euro(conto.primaMeta - versato)}; la seconda ({euro(conto.secondaMeta)}) si versa da gennaio{annoSecondaMeta}. Oppure tutto subito.</>
-                        : <>Puoi versarla tutta subito oppure in due metà: {euro(conto.primaMeta)} il prima possibile e {euro(conto.secondaMeta)} da gennaio{annoSecondaMeta}.</>}
-                </span>
-              )}
+              {/* Entro quando: va detto qui, dove si guarda la cifra, e non
+                  solo nella finestra che si apre per pagare */}
+              {quando && <span className="qta-sotto">{quando.testo}</span>}
             </>
           )}
         </div>
@@ -172,15 +153,12 @@ export default function RiquadroQuota({ iscrizione, conStorico = true, apriSubit
               <button
                 type="button"
                 className="adm-btn adm-btn-arancio"
-                onClick={() => setPagamento({ importo: null })}
+                onClick={() => setPagamento(true)}
               >
                 <FaCreditCard aria-hidden="true" />
                 Paga quota{" "}
                 <span className="aa-cifra-btn">{euro(manca)}</span>
               </button>
-              {/* Un pulsante solo (28 settembre 2026): se pagare tutto o
-                  una metà si sceglie nella finestra che si apre, dove le
-                  due cifre sono già pronte. */}
             </div>
           )}
 
@@ -221,13 +199,7 @@ export default function RiquadroQuota({ iscrizione, conStorico = true, apriSubit
       )}
 
       {pagamento && (
-        <SchermataPagamento
-          quota={dovuto}
-          versato={versato}
-          conto={conto}
-          importoIniziale={pagamento.importo}
-          onChiudi={() => setPagamento(null)}
-        />
+        <SchermataPagamento iscrizione={iscrizione} onChiudi={() => setPagamento(false)} />
       )}
     </section>
   );

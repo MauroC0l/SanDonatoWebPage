@@ -1203,29 +1203,28 @@ export default function SchedaAtletaPage() {
                   )}
                 </div>
 
-                {/* Le due metà: la seconda è dovuta da gennaio, e solo da
-                    chi a gennaio c'è ancora. */}
-                {conto?.quota != null && (
+                {/* Le scadenze del vademecum. Chi smette prima di gennaio deve
+                    metà quota: lì acconto e saldo non c'entrano più. */}
+                {conto?.quota != null && conto.secondaDovuta && conto.dovuto > conto.acconto && (
                   <div className="prs-meta">
                     <div className="prs-meta-una">
-                      <span className="prs-stato-cosa">Prima metà</span>
-                      <strong>{euro(conto.primaMeta)}</strong>
-                      <span className="prs-stato-nota">
-                        {atleta.stagione?.scadenzaPrimaMeta
-                          ? `entro il ${dataLeggibile(atleta.stagione.scadenzaPrimaMeta)}`
-                          : "all'iscrizione"}
-                      </span>
+                      <span className="prs-stato-cosa">Acconto</span>
+                      <strong>{euro(conto.acconto)}</strong>
+                      <span className="prs-stato-nota">all&apos;iscrizione</span>
                     </div>
-                    <div className={`prs-meta-una ${conto.secondaDovuta ? "" : "is-annullata"}`}>
-                      <span className="prs-stato-cosa">Seconda metà</span>
-                      <strong>{euro(conto.secondaMeta)}</strong>
+                    <div className="prs-meta-una">
+                      <span className="prs-stato-cosa">Saldo</span>
+                      <strong>{euro(conto.dovuto - conto.acconto)}</strong>
                       <span className="prs-stato-nota">
-                        {conto.secondaDovuta
-                          ? `da gennaio ${atleta.stagione?.inizioSecondaMeta?.slice(0, 4) ?? ""}`
-                          : "non dovuta: ha smesso prima di gennaio"}
+                        entro il {dataLeggibile(atleta.stagione.scadenzaSaldo)}
                       </span>
                     </div>
                   </div>
+                )}
+                {conto?.quota != null && !conto.secondaDovuta && (
+                  <p className="adm-hint">
+                    Ha smesso prima di gennaio: deve metà quota, {euro(conto.dovuto)} invece di {euro(conto.quota)}.
+                  </p>
                 )}
 
                 <label className="adm-field prs-ancora" id="prs-tariffa">
@@ -1441,8 +1440,8 @@ export default function SchedaAtletaPage() {
                   * I versamenti non si scrivono a mano da nessun ruolo: un
                   * importo battuto a mano non ha riscontro da nessuna parte,
                   * e la cassa tornerebbe solo perché qualcuno ha scritto il
-                  * numero giusto. A scriverli sarà la notifica del fornitore
-                  * del pagamento online.
+                  * numero giusto. Li scriverà la conferma della ricevuta
+                  * caricata da chi ha pagato.
                   */}
               </section>
             </div>

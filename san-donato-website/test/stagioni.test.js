@@ -11,7 +11,7 @@ describe("la stagione di una data", () => {
     const s = stagioneDi("2027-01-15");
     expect(s).toEqual({
       nome: "2026/27", inizio: "2026-07-01", fine: "2027-06-30", inizioSecondaMeta: "2027-01-01",
-      scadenzaPrimaMeta: "2027-01-31"
+      scadenzaPrimaMeta: "2027-01-31", scadenzaSaldo: "2026-11-30"
     });
   });
 
@@ -42,6 +42,11 @@ describe("il conto di una stagione", () => {
   it("chi smette dal 1° gennaio la deve", () => {
     const c = contoStagione({ quotaCentesimi: 25000, stato: "ritirata", ritiratoIl: "2027-01-01" }, 0, stagione);
     expect(c.dovuto).toBe(25000);
+  });
+
+  it("l'acconto è di 50 €, o di meno per chi deve di meno", () => {
+    expect(contoStagione({ quotaCentesimi: 25000, stato: "attiva" }, 0, stagione).acconto).toBe(5000);
+    expect(contoStagione({ quotaCentesimi: 1000, stato: "attiva" }, 0, stagione).acconto).toBe(1000);
   });
 
   it("il centesimo dispari va alla prima metà", () => {

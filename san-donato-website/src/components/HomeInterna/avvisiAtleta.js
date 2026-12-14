@@ -5,6 +5,7 @@ import {
 import { statoCertificato, quantoManca } from "../../utils/certificato";
 import { euro } from "../../utils/soldi";
 import { elenco } from "../../utils/elenco";
+import { quandoSiPaga } from "../../utils/scadenzeQuota";
 import datiContatti from "../../data/Contatti.json";
 
 /*
@@ -83,9 +84,8 @@ function delCertificato(cert) {
 /**
  * La quota.
  *
- * È in due metà e la seconda si versa da gennaio: chi ha pagato la prima è
- * in regola fino ad allora, e dirgli "ti mancano 175 €" a settembre gli
- * farebbe credere di essere in ritardo.
+ * Chi ha versato l'acconto è in regola fino a novembre: gli si dice entro
+ * quando c'è il resto, ma fra le cose da sapere e non fra quelle da fare.
  */
 function dellaQuota(iscrizione, oggi) {
   const quota = iscrizione.quotaStagionaleCentesimi ?? null;
@@ -103,23 +103,13 @@ function dellaQuota(iscrizione, oggi) {
 
   if (resto <= 0) return { tono: "fatto", fatto: versato > 0 ? `Quota pagata: ${euro(versato)}` : "Nessuna quota da pagare" };
 
-  const inizioSeconda = iscrizione.stagione?.inizioSecondaMeta ?? null;
-  const annoSeconda = inizioSeconda ? ` ${inizioSeconda.slice(0, 4)}` : "";
-  const secondaGiaDovuta = inizioSeconda ? oggi >= new Date(`${inizioSeconda}T00:00:00`) : false;
-  const inDueMeta = conto?.primaMeta != null && conto.secondaDovuta;
+  const quando = quandoSiPaga({ conto, versato, stagione: iscrizione.stagione }, oggi);
 
-  if (inDueMeta && versato >= conto.primaMeta && !secondaGiaDovuta) {
-    return { tono: "fatto", fatto: `Prima metà della quota pagata: la seconda (${euro(resto)}) da gennaio${annoSeconda}` };
-  }
-
-  let nota = "";
-  if (inDueMeta && versato < conto.primaMeta) {
-    nota = versato > 0
-      ? ` Puoi pagare tutto adesso, oppure solo quello che manca alla prima metà (${euro(conto.primaMeta - versato)}) e il resto da gennaio${annoSeconda}.`
-      : ` Puoi pagare tutto adesso, oppure metà adesso (${euro(conto.primaMeta)}) e metà da gennaio${annoSeconda}.`;
-  }
-
-  return { tono: "attenzione", testo: `Restano da pagare ${euro(resto)}.${nota}`, azione: `Paga ${euro(resto)}` };
+  return {
+    tono: quando?.fase === "saldo" ? "info" : "attenzione",
+    testo: `Restano da pagare ${euro(resto)}.${quando ? ` ${quando.testo}` : ""}`,
+    azione: "Come pagare"
+  };
 }
 
 function giorniDa(iso, oggi) {
@@ -135,7 +125,7 @@ function senzaSquadra(appartenenza, oggi) {
     tono: "info",
     icona: FaStethoscope,
     titolo: "Prenota già la visita medica",
-    testo: "Per allenarsi serve il certificato medico. È la cosa che richiede più tempo: se ce l'hai pronto, appena sei in squadra lo carichi e cominci."
+    testo: "Per allenarsi serve il certificato medico, ed è la cosa che richiede più tempo. I centri convenzionati, con i prezzi, sono nel vademecum."
   };
 
   if (!appartenenza) {

@@ -15,8 +15,8 @@ const inRegola = {
   certificatoRichiesto: true,
   quotaStagionaleCentesimi: 25000,
   versatoCentesimi: 25000,
-  conto: { dovuto: 25000, primaMeta: 12500, secondaDovuta: true },
-  stagione: { inizioSecondaMeta: "2027-01-01" }
+  conto: { dovuto: 25000, acconto: 5000, secondaDovuta: true },
+  stagione: { nome: "2026/27", scadenzaSaldo: "2026-11-30" }
 };
 const certificatoBuono = { certificatoScadenza: "2027-09-01", certificatoCaricato: true, certificatoStato: "valido" };
 const chiavi = (v) => v.avvisi.map((a) => a.chiave);
@@ -73,11 +73,13 @@ describe("avvisi dell'atleta", () => {
     expect(avvisi[1].testo).toBe("Manca il codice fiscale.");
   });
 
-  it("pagata la prima metà non è in ritardo fino a gennaio", () => {
-    const meta = { ...inRegola, versatoCentesimi: 12500 };
+  it("versato l'acconto non è in ritardo fino a fine novembre", () => {
     const dati = { appartenenza: inSquadra, ...certificatoBuono };
-    expect(avvisiAtleta(dati, meta, OGGI).avvisi).toEqual([]);
-    expect(avvisiAtleta(dati, meta, new Date("2027-01-02T10:00:00")).avvisi[0].chiave).toBe("quota");
+    const conAcconto = { ...inRegola, versatoCentesimi: 5000 };
+    const il = (giorno) => avvisiAtleta(dati, conAcconto, new Date(`${giorno}T10:00:00`)).avvisi[0];
+    expect(il("2026-11-30")).toMatchObject({ chiave: "quota", tono: "info" });
+    expect(il("2026-11-30").testo).toContain("30 novembre 2026");
+    expect(il("2026-12-01").tono).toBe("attenzione");
   });
 
   it("quello che tocca alla segreteria non ha niente da premere", () => {

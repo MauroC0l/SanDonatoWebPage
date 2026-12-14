@@ -41,7 +41,7 @@ const FILTRI = [
   { chiave: "fratelli", etichetta: "Fratelli da controllare", conta: "fratelli", tono: "attenzione", conQuote: true },
   // Chi ha smesso durante la stagione: resta in elenco, ma va riconosciuto
   { chiave: "ritirati", etichetta: "Ritirati", conta: "ritirati" },
-  // Non hanno rinnovato, o non hanno versato la prima metà
+  // Non hanno rinnovato, o a fine gennaio non avevano versato metà quota
   { chiave: "abbandonati", etichetta: "Abbandonati", conta: "abbandonati" }
 ];
 

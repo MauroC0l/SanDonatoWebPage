@@ -7,34 +7,12 @@ import {
 import { FaRegCopy } from "react-icons/fa6";
 import "../css/Contatti.css";
 import contactsData from "../data/Contatti.json";
+import { copiaTesto } from "../utils/copia";
 import { leggiOrario, statoSegreteria } from "./Contatti/orari";
 
 /* L'orario si legge una volta sola: il JSON non cambia mentre la pagina è
    aperta, cambia solo l'ora */
 const ORARIO = leggiOrario(contactsData.segreteria.orariValue);
-
-/* Copia negli appunti. navigator.clipboard esiste solo in un contesto
-   sicuro (https o localhost) e alcuni browser dentro le app lo negano: in
-   quel caso si ripiega sul vecchio textarea + execCommand, che funziona
-   ancora ovunque. */
-async function copiaTesto(testo) {
-  try {
-    await navigator.clipboard.writeText(testo);
-    return true;
-  } catch {
-    const area = document.createElement("textarea");
-    area.value = testo;
-    area.setAttribute("readonly", "");
-    area.style.position = "fixed";
-    area.style.opacity = "0";
-    document.body.appendChild(area);
-    area.select();
-    let riuscito;
-    try { riuscito = document.execCommand("copy"); } catch { riuscito = false; }
-    area.remove();
-    return riuscito;
-  }
-}
 
 /* Pulsante "copia" piccolo, accanto a ogni dato che si incolla altrove
    (email, codice fiscale…): chi paga o compila un modulo non deve

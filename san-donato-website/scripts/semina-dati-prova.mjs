@@ -749,10 +749,11 @@ async function creaEventi(db, creati, listaSquadre) {
  */
 async function creaTariffe(db) {
   const listino = [
-    { nome: "Prima iscrizione", descrizione: "Chi si iscrive per la prima volta", importoCentesimi: 25000, ordine: 1, automatica: "prima_iscrizione" },
-    { nome: "Rinnovo", descrizione: "Chi c'era anche l'anno scorso", importoCentesimi: 20000, ordine: 2, automatica: "rinnovo" },
-    { nome: "Famiglia", descrizione: "Chi ha un fratello o una sorella iscritti", importoCentesimi: 15000, ordine: 3, automatica: "famiglia" },
-    { nome: "Minivolley", descrizione: "Corso propedeutico, un allenamento a settimana", importoCentesimi: 12000, ordine: 4 },
+    // Gli importi del vademecum 2026-2027
+    { nome: "Prima iscrizione", descrizione: "Chi si iscrive per la prima volta", importoCentesimi: 30000, ordine: 1, automatica: "prima_iscrizione" },
+    { nome: "Rinnovo", descrizione: "Chi c'era anche l'anno scorso", importoCentesimi: 25000, ordine: 2, automatica: "rinnovo" },
+    { nome: "Famiglia", descrizione: "Chi ha un fratello o una sorella iscritti", importoCentesimi: 21000, ordine: 3, automatica: "famiglia" },
+    { nome: "Minivolley", descrizione: "Un allenamento a settimana", importoCentesimi: 22000, ordine: 4 },
     { nome: "Solo tesseramento", descrizione: "Chi si allena altrove e gioca con noi", importoCentesimi: 5000, ordine: 5 },
 
     /* L'unica che si assegna da sola: la prende ogni allenatore la prima

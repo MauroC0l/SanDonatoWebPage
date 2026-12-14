@@ -108,8 +108,8 @@ export default function QuotaPage() {
 
         {versamenti.length === 0 ? (
           <p className="adm-hint">
-            Non risulta ancora nessun versamento. Se hai pagato da poco,
-            aspetta che l&apos;incasso venga registrato: compare qui da solo.
+            Non risulta ancora nessun versamento. Se hai già pagato, conserva
+            la ricevuta: presto potrai caricarla da qui.
           </p>
         ) : (
           <>
@@ -127,8 +127,8 @@ export default function QuotaPage() {
         <p className="adm-hint qta-nota">
           <FaInfoCircle aria-hidden="true" />
           <span>
-            Se qualcosa non torna, scrivi alla segreteria: i versamenti li
-            registra il sistema di pagamento, e nessuno li corregge a mano.
+            Se qualcosa non torna, parlane con la segreteria portando la
+            ricevuta.
           </span>
         </p>
       </section>

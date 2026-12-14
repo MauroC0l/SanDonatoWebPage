@@ -149,6 +149,8 @@ function daUtenteApi(utente) {
     email: utente.email,
     username: utente.email,
     name: [utente.nome, utente.cognome].filter(Boolean).join(" ") || utente.email,
+    // Come si scrive nella causale di un bonifico
+    cognomeNome: [utente.cognome, utente.nome].filter(Boolean).join(" ") || utente.email,
     role: utente.ruolo,
     stato: utente.stato,
     immagineUrl: utente.immagineUrl ?? null,
