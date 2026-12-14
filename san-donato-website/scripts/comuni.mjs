@@ -27,7 +27,8 @@ export function ospiteDatabase() {
 
 /**
  * Crea l'amministratore di ADMIN_EMAIL e ADMIN_PASSWORD, o gli rimette quella
- * password se c'è già.
+ * password se c'è già. ADMIN_NOME, se c'è, è il nome con cui il sito lo saluta:
+ * altrimenti se lo scrive lui dal profilo.
  */
 export async function salvaAdmin(db) {
   const email = variabile("ADMIN_EMAIL").toLowerCase();
@@ -38,12 +39,14 @@ export async function salvaAdmin(db) {
     throw new Error(`ADMIN_PASSWORD deve avere almeno ${MINIMO_ADMIN} caratteri: chi la indovina vede i dati di tutti.`);
   }
 
+  const nome = (process.env.ADMIN_NOME ?? "").trim();
+
   const passwordHash = await creaHashPassword(password);
   const comuni = { passwordHash, ruolo: "admin", stato: "attivo", deveCambiarePassword: false };
 
   const [admin] = await db.insert(utenti)
-    .values({ email, nome: "Amministratore", ...comuni })
-    .onConflictDoUpdate({ target: utenti.email, set: { ...comuni, aggiornatoIl: new Date() } })
+    .values({ email, nome: nome || "Amministratore", ...comuni })
+    .onConflictDoUpdate({ target: utenti.email, set: { ...comuni, ...(nome && { nome }), aggiornatoIl: new Date() } })
     .returning({ id: utenti.id, ruolo: utenti.ruolo, stato: utenti.stato, email: utenti.email });
   return admin;
 }

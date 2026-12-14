@@ -230,6 +230,10 @@ export const schemaPassword = z.string()
    calendario degli appuntamenti sociali. */
 export const SPORT_ISCRIVIBILI = ["Calcio", "Pallavolo", "Basket"];
 
+export const schemaSport = z.object({
+  sport: z.enum(SPORT_ISCRIVIBILI, { message: "Scegli lo sport." })
+});
+
 export const schemaRegistrazione = z.object({
   email: z.string().trim().toLowerCase().email("Indirizzo email non valido.").max(255),
   password: schemaPassword,

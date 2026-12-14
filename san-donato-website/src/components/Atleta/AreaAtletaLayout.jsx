@@ -6,9 +6,11 @@ import {
 import { useAuth } from "../../context/auth";
 import { areaDi, AREA_ATLETA } from "../../utils/percorsi";
 import NavigazioneMobile from "../Admin/NavigazioneMobile";
+import Ritratto from "../Admin/Ritratto";
 import { MARCHIO } from "../AllPages/marchio";
 
 import "../../css/Admin.css";
+import "../../css/Ritratto.css";
 
 /**
  * Il guscio dell'area dell'atleta.
@@ -37,6 +39,7 @@ const SEZIONI = [
   { a: "/area-riservata/profilo", etichetta: "Profilo", Icona: FaUserCircle }
 ];
 
+const HOME = SEZIONI[0];
 const PROFILO = SEZIONI[SEZIONI.length - 1];
 
 /* Lo stesso elenco nell'ordine del telefono: le prime quattro vanno nella
@@ -110,18 +113,31 @@ export default function AreaAtletaLayout() {
               <FaExternalLinkAlt /> <span className="adm-hide-sm">Vedi il sito</span>
             </a>
 
+            {/* La propria foto, come nel pannello: è il profilo, e il modo
+                più rapido di accorgersi di essere entrati con l'account del
+                fratello */}
+            <NavLink
+              to={PROFILO.a}
+              className={({ isActive }) => `adm-ghost-btn adm-profilo-btn ${isActive ? "is-active" : ""}`}
+              title="I tuoi dati"
+            >
+              <Ritratto nome={user?.name} url={user?.immagineUrl} dimensione="xs" />
+              <span className="adm-profilo-nome">{user?.name}</span>
+            </NavLink>
+
             <button type="button" className="adm-ghost-btn adm-btn-esci adm-solo-schermo-grande" onClick={handleLogout} title="Esci">
               <FaSignOutAlt /> <span className="adm-hide-sm">Esci</span>
             </button>
           </div>
         </div>
 
-        {/* Finche la squadra non e assegnata non c e ne un calendario da
-            guardare ne un iscrizione da compilare: resta il profilo. */}
+        {/* Finché la squadra non è assegnata non c'è né un calendario da
+            guardare né un'iscrizione da compilare: restano la home e il
+            profilo, qui sopra. */}
         {!inAttesa && (
           <nav className="adm-topbar-nav" aria-label="Sezioni">
             <div className="adm-nav">
-              {SEZIONI.map(({ a, fine, etichetta, Icona }) => (
+              {SEZIONI.filter((s) => s !== PROFILO).map(({ a, fine, etichetta, Icona }) => (
                 <NavLink
                   key={a}
                   to={a}
@@ -142,11 +158,10 @@ export default function AreaAtletaLayout() {
 
       {/* Sul telefono: Home, Squadra, Iscrizione e Quota nella barra in
           basso, che sono le quattro domande di chi gioca; contatti e
-          profilo nel menu. Chi aspetta ancora una squadra ha solo il
+          profilo nel menu. Chi aspetta ancora una squadra ha la home e il
           profilo, come sopra. */}
       <NavigazioneMobile
-        sezioni={inAttesa ? [] : SEZIONI_MOBILE}
-        extra={inAttesa ? [PROFILO] : []}
+        sezioni={inAttesa ? [{ ...HOME, esatta: true }, PROFILO] : SEZIONI_MOBILE}
         onEsci={handleLogout}
       />
     </div>

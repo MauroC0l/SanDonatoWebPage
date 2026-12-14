@@ -59,7 +59,6 @@
                                a fare la prima cosa
      .adm-barra-azioni-fissa   i pulsanti di un modulo attaccati in basso
                                sul telefono (Salva sempre a portata)
-     .adm-benvenuto            la fascia blu in cima a una home
      .adm-sagoma               un rettangolo grigio che respira, per le
                                attese (varianti -riga, -titolo, -scheda)
    Gli esempi di markup stanno accanto a ciascuna regola, in fondo al file.
@@ -2206,9 +2205,6 @@ svg.adm-empty-icon {
 /* =========================================
    Registrazione, richieste, cambio password
    ========================================= */
-
-/* Campi senza icona a sinistra: l'etichetta parte dal bordo */
-.alg-input-senza-icona { padding-left: 0.9rem; }
 
 /* L'etichetta di un menu a tendina non può "galleggiare": il campo non è
    mai vuoto, quindi resta sempre in alto. */
@@ -4445,9 +4441,8 @@ a.hom-tessera:hover { border-color: var(--adm-blue); background: #fbfcfe; }
    PEZZI PRONTI PER LE PAGINE
    (vedi la Guida rapida in cima al file)
 
-   Classi nuove, pensate per essere messe insieme: una home è fatta di un
-   .adm-benvenuto, una .adm-sezione con dentro .adm-azioni-rapide piene di
-   .adm-tessera-azione, e un .adm-vuoto-amico quando non c'è niente.
+   Classi pensate per essere messe insieme. Le home hanno pezzi loro, in
+   HomeInterna.css (components/HomeInterna).
    Nessuna si muove da sola: solo passaggi brevi al tocco, spenti per chi
    chiede meno movimento.
    ===================================================== */
@@ -4820,71 +4815,6 @@ a.hom-tessera:hover { border-color: var(--adm-blue); background: #fbfcfe; }
   .adm-barra-azioni-fissa .adm-btn-primary,
   .adm-barra-azioni-fissa .adm-btn-arancio { flex-grow: 2; }
 }
-
-/* ---------- Benvenuto: la fascia blu in cima a una home ----------
-   <header class="adm-benvenuto">
-     <p class="adm-occhiello">Segreteria</p>
-     <h1 class="adm-benvenuto-titolo">Ciao, <em>Emma</em></h1>
-     <p class="adm-benvenuto-testo">Ci sono 4 richieste da decidere.</p>
-     <div class="adm-benvenuto-azioni">…pulsanti…</div>
-   </header>
-   L'unico posto di lavoro con un po' di aurora, e ferma: le macchie di
-   colore non si muovono. */
-.adm-benvenuto {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  margin-bottom: clamp(1.5rem, 4vw, 2.25rem);
-  padding: clamp(1.4rem, 4vw, 2.25rem) clamp(1.25rem, 4vw, 2.25rem);
-  border-radius: var(--adm-r-xl);
-  background:
-    radial-gradient(50% 90% at 100% 0%, rgba(255, 102, 0, .35), transparent 70%),
-    radial-gradient(60% 90% at 0% 100%, rgba(31, 111, 209, .35), transparent 70%),
-    linear-gradient(160deg, var(--adm-navy) 0%, var(--adm-navy-deep) 75%, var(--adm-notte) 100%);
-  box-shadow: 0 30px 60px -36px rgba(0, 26, 56, .7);
-  color: #fff;
-}
-/* Il reticolo della home del sito, che sfuma verso sinistra */
-.adm-benvenuto::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, .06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, .06) 1px, transparent 1px);
-  background-size: 44px 44px;
-  mask-image: radial-gradient(ellipse 60% 90% at 90% 10%, #000 10%, transparent 70%);
-  -webkit-mask-image: radial-gradient(ellipse 60% 90% at 90% 10%, #000 10%, transparent 70%);
-}
-.adm-benvenuto .adm-occhiello { color: var(--adm-arancio-chiaro); }
-.adm-benvenuto-titolo {
-  margin: 0;
-  font-size: clamp(1.8rem, 4.2vw, 2.7rem);
-  font-weight: 900;
-  line-height: 1.02;
-  letter-spacing: -.045em;
-  text-wrap: balance;
-}
-.adm-benvenuto-titolo em { font-style: normal; color: var(--adm-arancio-chiaro); }
-.adm-benvenuto-testo {
-  max-width: 56ch;
-  margin: .6rem 0 0;
-  color: rgba(232, 238, 252, .85);
-  font-size: 1rem;
-  line-height: 1.55;
-}
-.adm-benvenuto-azioni { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.25rem; }
-/* Sul blu il pulsante "ghost" diventa di vetro */
-.adm-benvenuto .adm-btn-ghost {
-  border-color: rgba(255, 255, 255, .25);
-  background: rgba(255, 255, 255, .08);
-  color: #fff;
-}
-.adm-benvenuto .adm-btn-ghost:hover:not(:disabled) { background: rgba(255, 255, 255, .15); border-color: rgba(255, 255, 255, .4); }
-.adm-benvenuto .adm-btn-primary { background: #fff; color: var(--adm-navy); box-shadow: none; }
-.adm-benvenuto .adm-btn-primary:hover:not(:disabled) { background: #f2f5fa; color: var(--adm-navy); }
 
 /* ---------- Sagome d'attesa ----------
    <div class="adm-sagoma adm-sagoma-titolo"></div>

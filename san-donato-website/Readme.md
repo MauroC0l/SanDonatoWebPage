@@ -84,6 +84,10 @@ saltano da soli, così `npm test` gira comunque.
 
 Per eseguirli tutti: `docker compose up -d && npm run dev:api`, poi `npm test`.
 
+Su Windows, se **tutti** i file falliscono con `Cannot read properties of
+undefined (reading 'config')`, il terminale è aperto su `c:\` minuscolo: basta
+rientrare nella cartella scrivendo `C:\` maiuscolo.
+
 ---
 
 ## Ruoli e permessi

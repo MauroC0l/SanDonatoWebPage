@@ -2,10 +2,10 @@
    AREA DELL'ATLETA (scope: aa-)
 
    I pezzi delle pagine di /area-riservata che non servono a nessun altro:
-   la lista "cosa ti manca" della home, le sezioni numerate del modulo
-   d'iscrizione, il prossimo appuntamento in evidenza. Tutto il resto —
-   colori, misure, passi, fascia blu — viene da Admin.css e si legge da lì
-   (vedi la Guida rapida in cima a quel file).
+   le sezioni numerate del modulo d'iscrizione, il prossimo appuntamento in
+   evidenza. La home ha il suo foglio, HomeInterna.css. Tutto il resto —
+   colori, misure, passi — viene da Admin.css e si legge da lì (vedi la
+   Guida rapida in cima a quel file).
 
    Chi apre queste pagine è quasi sempre un genitore, sul telefono, fra
    una cosa e l'altra: ogni regola qui sotto è pensata prima per 390 pixel
@@ -26,93 +26,6 @@
   /* Il pulsante "Salva" della testata sul telefono non serve: c'è la
      barra attaccata in fondo, che si raggiunge col pollice. */
   .aa-pagina .adm-page-head .aa-solo-grande { display: none; }
-}
-
-/* ---------- Home: la fascia blu ---------- */
-
-.aa-benvenuto-conta {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: .6rem .9rem;
-  margin-top: 1.1rem;
-}
-
-/* "2 su 4 a posto": la barra dice la stessa cosa dei numeri, per chi
-   guarda e non legge */
-.aa-benvenuto-barra {
-  flex: 1 1 10rem;
-  max-width: 16rem;
-  height: 8px;
-  border-radius: 2px;
-  background: rgba(255, 255, 255, .16);
-  overflow: hidden;
-}
-.aa-benvenuto-barra > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--adm-pillola);
-}
-.aa-benvenuto-barra.is-completa > span { background: #34d399; }
-
-.aa-benvenuto-numeri {
-  color: rgba(232, 238, 252, .9);
-  font-size: .9rem;
-  font-weight: 700;
-}
-
-.aa-benvenuto-squadra {
-  display: inline-flex;
-  align-items: center;
-  gap: .45rem;
-  margin: .8rem 0 0;
-  padding: .3rem .75rem;
-  border-radius: var(--adm-r-pill);
-  background: rgba(255, 255, 255, .1);
-  color: #fff;
-  font-size: .86rem;
-  font-weight: 700;
-}
-.aa-benvenuto-squadra svg { color: var(--adm-arancio-chiaro); }
-
-/* ---------- Home: la lista di cosa manca ---------- */
-
-.aa-lista {
-  padding: clamp(1.1rem, 3vw, 1.5rem) clamp(1rem, 3vw, 1.5rem) .4rem;
-}
-
-/* Il pulsante di ogni passo: grande, sotto alla spiegazione. Sul
-   telefono prende tutta la riga, così lo si prende col pollice senza
-   mirare. */
-.aa-passo-azione {
-  justify-self: start;
-  margin-top: .55rem;
-  min-height: var(--adm-tocco);
-  font-size: 1rem;
-}
-
-@media (max-width: 560px) {
-  .aa-passo-azione { justify-self: stretch; }
-}
-
-/* In attesa di qualcun altro: né fatto né da fare. Una clessidra al posto
-   del numero, e nessun pulsante — non c'è niente da premere. */
-.adm-passi > li.aa-in-attesa::before {
-  content: "…";
-  border-color: var(--adm-warn-line);
-  background: var(--adm-warn-soft);
-  color: var(--adm-warn);
-  font-size: 1.1rem;
-  line-height: 1;
-  padding-bottom: .35em;
-}
-
-/* Le note sotto ai passi possono essere due righe: il conto delle metà
-   della quota sta sotto alla cifra, non accodato. */
-.aa-passo-nota {
-  display: block;
-  margin-top: .15rem;
 }
 
 /* ---------- Appuntamenti: il prossimo in evidenza ---------- */

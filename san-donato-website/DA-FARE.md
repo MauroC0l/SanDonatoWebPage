@@ -8,46 +8,90 @@ che è stato lasciato lì per una ragione scritta qui sotto.
 
 ## Da dove si riparte
 
-Fermi all'8 dicembre 2026. **La prima cosa è compilare `.env.demo`**: finché è
-vuoto non si può toccare il database della demo, e i tester non partono.
+Fermi al 14 dicembre 2026. La demo è pronta per i tester: migrazioni fino alla
+0035, amministratore vero al posto di quello di prova, nessun dato finto.
 
-Il file c'è già, nella cartella `san-donato-website`, con i tre nomi. Non va
-creato nessun account né un database nuovo:
+**Gli account se li fanno i tester**, dalla pagina Iscriviti come farebbe
+chiunque, e tutto il resto si gestisce dal sito:
 
-| Campo | Cosa scrivere |
-|---|---|
-| `ADMIN_EMAIL` | un'email vera: serve anche a recuperare la password |
-| `ADMIN_PASSWORD` | una password nuova: almeno 12 caratteri, solo lettere, numeri e trattini |
-| `DATABASE_URL` | l'indirizzo del database che la demo usa già |
+1. ognuno si registra e sceglie uno sport: entra subito, e la sua home gli dice
+   che aspetta una squadra;
+2. a chi allena o sta in segreteria l'amministratore dà il ruolo da
+   **Utenti**. All'allenatore affida anche le squadre: la Volley Mista e la
+   Volley Mista Light;
+3. l'allenatore o la segreteria mettono gli altri in squadra da **Richieste**.
 
-L'indirizzo si copia da [console.neon.tech](https://console.neon.tech):
-progetto della demo → **Connect** → la stringa che comincia con
-`postgresql://` (se la password è coperta, prima "Show password"). Con più
-progetti, quello giusto è quello scritto su Vercel, progetto `psd-demo` →
-Settings → Environment Variables → `DATABASE_URL`: si confronta la parte dopo
-la `@`.
+I tester usano **dati inventati** finché non ci sono consensi e backup. Non
+funzionano ancora, e va detto prima: caricare file (certificati compresi),
+pagare, recuperare la password, ricevere email, iscriversi alla newsletter.
 
-Senza spazi intorno all'uguale. Il file non finisce su GitHub, e il suo
-contenuto non va incollato in nessuna chat.
+---
 
-Poi, nell'ordine:
+## Domande per il coach
 
-```bash
-# 1. le migrazioni 0033, 0034 e 0035
-node --env-file=.env.demo node_modules/drizzle-kit/bin.cjs migrate
+Raccolte il 14 dicembre 2026. Finché non risponde, qui non si decide niente da
+soli. Quelle che non sa lui le gira a chi le sa: la segreteria, il direttivo,
+chi segue la privacy, chi gestisce il portale attuale.
 
-# 2. l'amministratore vero al posto di quello di prova
-node --env-file=.env.demo scripts/nuovo-admin.mjs --prova
-node --env-file=.env.demo scripts/nuovo-admin.mjs
+### Servono già durante la prova
 
-# 3. l'allenatore dei tester ("Hakalunu" qui si chiama Volley Mista)
-node --env-file=.env.demo scripts/crea-utente.mjs --email ... --ruolo coach \
-     --nome ... --cognome ... --squadra "Volley Mista"
-```
+1. **Quota Famiglia.** Nella demo è accesa a 0 €. Il vademecum ne ha due, 210 €
+   per i nuovi e 160 € per i rinnovi, e il sito ne gestisce una sola. Quale
+   importo? O servono tutte e due?
+2. **Prima iscrizione**: 290 € come nella demo o 300 € come nel vademecum?
+3. **Scuola calcio e minivolley** costano meno (220 / 160 / 170 / 140 €).
+   Servono tariffe loro?
+4. **Iscritti a stagione iniziata**: 190 € da metà anno e 150 € negli ultimi tre
+   mesi. Le deve applicare il sito da solo? Da che giorno?
+5. **Quando si paga.** Il vademecum dice 50 € di acconto e il saldo entro
+   novembre; il sito divide in due metà, la seconda da gennaio. Quale vale?
+6. **Gironi senza squadra**: Under 14 femminile e torneo adulti femminile
+   (girone B). A quale nostra squadra corrispondono?
 
-Da sapere prima del punto 3: se l'allenatore segue anche la Volley Mista Light
-("Hakalunu L"). I tester usano **dati inventati** finché non ci sono consensi e
-backup.
+### Iscrizioni e soldi
+
+7. **Bonifici e contanti**: oggi nessuno li può registrare. Li segna la
+   segreteria finché non c'è il pagamento online, o si aspetta?
+8. **Pagamento online**: con chi (Stripe, Nexi, SumUp)? Su quale conto?
+9. **Chi altro paga** oltre ad atleti e allenatori? Il vademecum dice 10 € per i
+   soci non atleti: dirigenti e segreteria si iscrivono dal sito?
+10. **Numero di tessera**: il portale ne mostra due, uno lungo e uno della
+    stagione. Cosa sono, chi li assegna, serve una tessera da mostrare?
+11. **Assicurazione integrativa** da 30 €: va chiesta anche qui? Per quali enti?
+12. **Modulo di ammissione firmato** e **documento d'identità**: servono ancora?
+13. **Certificato consegnato su carta**: lo può registrare la segreteria, o lo
+    carica sempre l'atleta?
+14. **Ricevute numerate, richieste ASL per i minori, elenco per il
+    commercialista**: chi li usa e che forma hanno?
+
+### Dati e privacy
+
+15. **Dati del portale attuale**: chi li può esportare, e quando? Servono la
+    struttura, una copia del database e i file dei documenti.
+16. **Testi dei consensi e informativa aggiornata**: chi li scrive? Le due
+    informative in uso sono del 2021/22 e del 2023/24.
+17. **Dopo quanti anni** si cancellano i dati di chi non torna?
+18. **Tutela minori**: dopo l'assemblea del 27 novembre è cambiata la
+    responsabile? Modello organizzativo e codice di condotta, del 2024, valgono
+    ancora?
+
+### Contenuti e calendari
+
+19. **Cartelle UISP nuove**: i tornei d'autunno delle giovanili sono finiti il 7
+    novembre. Dove sono i campionati che seguono?
+20. **Calcio e basket**: da quali pagine o file si leggono le partite?
+21. **Il calendario Google "collettore"**: chi lo riempie? Va avvisato prima di
+    spegnerlo.
+22. **Progetto educativo** 2023-2026: c'è quello nuovo?
+23. **Pop up in home**: a ogni visita, com'è adesso, o una volta per persona?
+
+### Account e pubblicazione
+
+24. **Cloudflare** (file e certificati) e **Resend** (email): chi apre gli
+    account con l'email della società? Per Resend serve anche chi gestisce i
+    DNS di polisportivasandonato.org.
+25. **Vercel, Neon, GitHub, MailerLite**: quando si spostano su PSD San Donato?
+26. **Sito ufficiale**: quando deve uscire la grafica nuova?
 
 ---
 
@@ -453,6 +497,10 @@ non atleti. Nella demo "Prima iscrizione" è a 290 € e "Famiglia" a 0 €.
 
 ### Cosa fa il portale attuale che qui manca
 
+Dal 14 dicembre 2026 la pagina Iscrizione non lo mostra più: il pulsante
+Iscriviti porta alla registrazione di questo sito, nella demo e poi al rilascio.
+Sul sito ufficiale (`main`) il portale resta quello.
+
 Confronto fatto l'8 dicembre 2026 con uffwebsm.it/PSD, entrando come socio e
 solo guardando. La parte di chi amministra non si è vista: va chiesta a chi lo
 gestisce.
@@ -606,15 +654,24 @@ Prima di metterci mano conviene però guardare quanto spazio si occupa
 davvero: con qualche centinaio di foto il problema potrebbe non esistere, e
 un limite messo per prudenza è solo un ostacolo in più per chi lavora.
 
-### Cambiare sport dopo una richiesta respinta
+### Cambiare sport: FATTO finché si aspetta (14 dicembre 2026)
 
-Segreteria e amministratori possono riaprire una richiesta respinta, ma
-quella torna in coda **con lo stesso sport**. Chi aveva chiesto il calcio e
-in realtà gioca a pallavolo non ha modo di correggersi da solo.
+Chi aspetta una squadra può correggere lo sport dalla sua home ("Ho sbagliato
+sport"), e chi non ha nessuna richiesta lo sceglie da lì
+(`/api/iscrizione/sport`).
 
-Servirebbe poter cambiare lo sport della propria richiesta finché è in
-attesa. Il posto è la schermata che si vede aspettando la squadra
-(`AttesaSquadraPage`), e l'endpoint non esiste ancora.
+Dopo un rifiuto no: a riaprire la richiesta è la segreteria, e torna in coda
+**con lo stesso sport**. Riaperta, l'atleta la può correggere.
+
+### L'aspetto dell'area riservata: cominciato (14 dicembre 2026)
+
+Le home di tutti i ruoli hanno la stessa forma (`components/HomeInterna`): gli
+avvisi a sinistra divisi per urgenza, a destra quello che si legge e basta. Un
+avviso nuovo si aggiunge in `avvisiStaff.js` o `avvisiAtleta.js`, e si prova in
+`test/home.test.js`.
+
+Resta da portare lo stesso stile nelle altre pagine: riquadri con le righe
+dentro invece di una scheda per riga, e il colore usato solo per l'urgenza.
 
 ### Aggiornamento a React Router 7
 

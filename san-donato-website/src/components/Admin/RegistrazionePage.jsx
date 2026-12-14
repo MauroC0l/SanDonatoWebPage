@@ -95,15 +95,15 @@ export default function RegistrazionePage() {
             <img src={LOGO} alt="Polisportiva San Donato" className="alg-mobile-logo" />
             <FaCheckCircle className="alg-esito-icona" aria-hidden="true" />
 
-            <h2 className="alg-title">Registrazione inviata</h2>
+            <h2 className="alg-title">Account creato</h2>
             <p className="alg-lead">
-              Benvenuto {fatta.utente.name}. Hai chiesto di entrare nella
-              squadra di <strong>{fatta.sport.toLowerCase()}</strong>.
+              Ciao {form.nome.trim()}, la tua richiesta per{" "}
+              <strong>{fatta.sport.toLowerCase()}</strong> è arrivata.
             </p>
             <p className="adm-hint">
-              Adesso l&apos;allenatore o la segreteria ti assegneranno a una
-              squadra. Fino ad allora il tuo account è in attesa: riceverai
-              accesso quando la squadra sarà decisa.
+              Adesso l&apos;allenatore o la segreteria ti mettono in una
+              squadra. Intanto nella tua area trovi a che punto sei e cosa
+              conviene preparare.
             </p>
 
             <button
@@ -111,7 +111,7 @@ export default function RegistrazionePage() {
               className="alg-submit"
               onClick={() => navigate("/admin", { replace: true })}
             >
-              Ho capito <FaArrowRight className="alg-btn-arrow" />
+              Vai alla tua area <FaArrowRight className="alg-btn-arrow" />
             </button>
           </div>
         </main>
@@ -151,9 +151,9 @@ export default function RegistrazionePage() {
         <div className="alg-card">
           <img src={LOGO} alt="Polisportiva San Donato" className="alg-mobile-logo" />
 
-          <p className="alg-eyebrow">Atleti</p>
+          <p className="alg-eyebrow">Iscrizione</p>
           <h2 className="alg-title">Registrati</h2>
-          <p className="alg-lead">Serve solo per gli atleti della società</p>
+          <p className="alg-lead">Crea il tuo account per far parte della Polisportiva.</p>
 
           <form onSubmit={invia} noValidate className="alg-form">
 
@@ -174,10 +174,11 @@ export default function RegistrazionePage() {
               </div>
 
               <div className="alg-field">
+                <FaUser className="alg-field-icon" aria-hidden="true" />
                 <input
                   id="reg-cognome"
                   type="text"
-                  className="alg-input alg-input-senza-icona"
+                  className="alg-input"
                   value={form.cognome}
                   onChange={(e) => aggiorna({ cognome: e.target.value })}
                   placeholder=" "
@@ -256,7 +257,8 @@ export default function RegistrazionePage() {
 
               <span className="adm-hint">
                 La squadra te la assegna la società: dipende dall&apos;età e
-                dal campionato.
+                dal campionato. Se alleni o lavori in segreteria scegli
+                comunque uno sport: il ruolo te lo dà poi l&apos;amministratore.
               </span>
             </fieldset>
 

@@ -50,6 +50,7 @@ import rotta_eventi_risultati from "./rotte/eventi/risultati.js";
 import rotta_io from "./rotte/io.js";
 import rotta_iscrizione from "./rotte/iscrizione.js";
 import rotta_iscrizione_fratelli from "./rotte/iscrizione/fratelli.js";
+import rotta_iscrizione_sport from "./rotte/iscrizione/sport.js";
 import rotta_newsletter from "./rotte/newsletter.js";
 import rotta_notizie_index from "./rotte/notizie/index.js";
 import rotta_notizie_ultime_per_sport from "./rotte/notizie/ultime-per-sport.js";
@@ -115,6 +116,7 @@ const TABELLA = [
   ["io",                             rotta_io],
   ["iscrizione",                     rotta_iscrizione],
   ["iscrizione/fratelli",            rotta_iscrizione_fratelli],
+  ["iscrizione/sport",               rotta_iscrizione_sport],
   ["newsletter",                     rotta_newsletter],
   ["notizie",                        rotta_notizie_index],
   ["notizie/ultime-per-sport",       rotta_notizie_ultime_per_sport],

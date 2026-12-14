@@ -1052,3 +1052,88 @@ describe("certificati nell'archivio riservato", () => {
     expect((await atleta.chiedi(`/file/${altrui.id}`)).stato).toBe(404);
   });
 });
+
+/*
+ * Il giro di chi si registra da solo, che è il modo in cui nascono tutti
+ * gli account: prima atleta in attesa, poi — se è un allenatore o lavora in
+ * segreteria — promosso dall'amministratore.
+ */
+describe("dalla registrazione alla home", () => {
+  async function registra(sport = "Pallavolo") {
+    const chiedi = sessione();
+    const email = `home.${Date.now()}.${Math.random().toString(36).slice(2, 7)}@prova.psd`;
+    const esito = await chiedi("/registrazione", {
+      method: "POST",
+      body: JSON.stringify({ email, password: PASSWORD_PROVA, nome: "Prova", cognome: "Home", sport })
+    });
+    expect(esito.stato).toBe(201);
+    return { chiedi, id: esito.corpo.utente.id };
+  }
+
+  const mandaSport = (chiedi, sport) =>
+    chiedi("/iscrizione/sport", { method: "POST", body: JSON.stringify({ sport }) });
+
+  seAccesa("appena iscritti la home ha già qualcosa da mostrare", async () => {
+    const { chiedi } = await registra();
+    const { cruscotto } = (await chiedi("/cruscotto")).corpo;
+
+    expect(cruscotto.appartenenza).toMatchObject({ stato: "in_attesa", sportChiesto: "Pallavolo" });
+    expect(cruscotto.appartenenza.richiestaIl).toBeTruthy();
+    expect(["sport", "societa"]).toContain(cruscotto.appuntamentiDi);
+    // Partite e non allenamenti: quelli sono della squadra di qualcun altro
+    for (const e of cruscotto.appuntamenti) expect(["partita", "torneo"]).toContain(e.tipo);
+    expect(Array.isArray(cruscotto.notizie)).toBe(true);
+    expect(Array.isArray(cruscotto.documenti)).toBe(true);
+  });
+
+  seAccesa("finché si aspetta si può correggere lo sport, e la richiesta resta una", async () => {
+    const { chiedi, id } = await registra("Calcio");
+    expect((await mandaSport(chiedi, "Basket")).stato).toBe(200);
+    expect((await mandaSport(chiedi, "Cricket")).stato).toBe(400);
+
+    const admin = await entra("admin");
+    const sue = (await admin.chiedi("/admin/iscrizioni")).corpo.richieste.filter((r) => r.utenteId === id);
+    expect(sue).toHaveLength(1);
+    expect(sue[0].sport).toBe("Basket");
+  });
+
+  seAccesa("deciso sulla richiesta, lo sport non si cambia più da soli", async () => {
+    const { chiedi, id } = await registra();
+    const admin = await entra("admin");
+    const sua = (await admin.chiedi("/admin/iscrizioni")).corpo.richieste.find((r) => r.utenteId === id);
+    await admin.chiedi("/admin/iscrizioni", { method: "POST", body: JSON.stringify({ id: sua.id, approvata: false, motivo: "Prova" }) });
+
+    expect((await mandaSport(chiedi, "Calcio")).stato).toBe(409);
+  });
+
+  seAccesa("lo sport lo sceglie solo un atleta", async () => {
+    const coach = await entra("coach");
+    expect((await mandaSport(coach.chiedi, "Calcio")).stato).toBe(403);
+    expect((await mandaSport(sessione(), "Calcio")).stato).toBe(401);
+  });
+
+  seAccesa("chi viene promosso allenatore entra subito, e la sua richiesta sparisce dalla coda", async () => {
+    const { chiedi, id } = await registra();
+    const admin = await entra("admin");
+
+    const esito = await admin.chiedi("/admin/utenti", { method: "PATCH", body: JSON.stringify({ id, ruolo: "coach" }) });
+    expect(esito.corpo.utente).toMatchObject({ ruolo: "coach", stato: "attivo" });
+
+    const coda = (await admin.chiedi("/admin/iscrizioni?stato=tutte")).corpo.richieste;
+    expect(coda.some((r) => r.utenteId === id)).toBe(false);
+
+    // E la sua home gli dice che non ha ancora una squadra
+    const { cruscotto } = (await chiedi("/cruscotto")).corpo;
+    expect(cruscotto.squadreAffidate).toEqual([]);
+    expect(cruscotto.propria.manca.length).toBeGreaterThan(0);
+  });
+
+  seAccesa("cambiare ruolo non riapre un account sospeso", async () => {
+    const { id } = await registra();
+    const admin = await entra("admin");
+    const cambia = (dati) => admin.chiedi("/admin/utenti", { method: "PATCH", body: JSON.stringify({ id, ...dati }) });
+
+    await cambia({ stato: "sospeso" });
+    expect((await cambia({ ruolo: "editor" })).corpo.utente.stato).toBe("sospeso");
+  });
+});

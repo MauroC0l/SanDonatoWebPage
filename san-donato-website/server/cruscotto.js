@@ -23,7 +23,12 @@ import {
 import {
   puo, squadreGestibili, squadreConAtletiVisibili, sportGestibili
 } from "./autorizzazioni.js";
-import { quotePerUtenti } from "./stagioni.js";
+import { quotePerUtenti, quotaDi } from "./stagioni.js";
+import { assicuraQuotaAllenatore } from "./quote.js";
+import { cosaManca } from "./atleti.js";
+import { elencaNotizie } from "./notizie.js";
+import { elencaDocumentiPubblici } from "./documenti.js";
+import { TIPI_PARTITA } from "./eventi.js";
 import { conParentelaDaControllare } from "./legami.js";
 import { riepilogoSpese } from "./spese.js";
 import { riepilogoAvvisi } from "./avvisi.js";
@@ -31,9 +36,65 @@ import { riepilogoAvvisi } from "./avvisi.js";
 /** Fra quanti giorni un certificato è "in scadenza". Stessa soglia del pannello. */
 const GIORNI_PREAVVISO = 30;
 
+/**
+ * Un riquadro in più, non il cuore della home: se non si legge, la home
+ * resta in piedi senza.
+ */
+async function seRiesce(cosa, leggi) {
+  try {
+    return await leggi();
+  } catch (e) {
+    console.error(`Home, non letto (${cosa}):`, e.message);
+    return undefined;
+  }
+}
+
 /* =====================================================
    Pezzi, uno per domanda
    ===================================================== */
+
+/** Le ultime notizie: per la redazione tutte, per un atleta solo quelle uscite. */
+async function ultimeNotizie({ quante, soloPubblicate }) {
+  const { notizie: righe } = await elencaNotizie({ perPagina: quante, soloPubblicate });
+  return righe.map((n) => ({
+    id: n.id,
+    titolo: n.titolo,
+    copertina: n.copertina,
+    stato: n.stato,
+    pubblicataIl: n.pubblicataIl
+  }));
+}
+
+/** Le squadre affidate a questa persona, per nome. */
+async function squadreAffidate(utente) {
+  return getDb()
+    .select({ id: squadre.id, nome: squadre.nome, colore: squadre.colore })
+    .from(associazioniSquadra)
+    .innerJoin(squadre, eq(squadre.id, associazioniSquadra.squadraId))
+    .where(eq(associazioniSquadra.utenteId, utente.id))
+    .orderBy(asc(squadre.ordine));
+}
+
+/**
+ * La propria iscrizione di chi allena: cosa manca e quanto resta da versare.
+ * Anche un allenatore è un iscritto, e prima se ne accorgeva solo aprendo la
+ * pagina Iscrizione.
+ */
+async function iscrizionePropria(utente) {
+  await assicuraQuotaAllenatore(utente);
+
+  const [scheda] = await getDb()
+    .select()
+    .from(schedeAtleta)
+    .where(eq(schedeAtleta.utenteId, utente.id))
+    .limit(1);
+  const quota = await quotaDi(utente.id);
+
+  return {
+    manca: cosaManca(scheda, { certificatoRichiesto: false }),
+    residuoCentesimi: quota.residuoCentesimi ?? null
+  };
+}
 
 /** Le richieste che questa persona può decidere e che aspettano. */
 async function richiesteDaDecidere(utente) {
@@ -381,7 +442,8 @@ async function cruscottoAtleta(utente) {
       colore: squadre.colore,
       stato: richiesteIscrizione.stato,
       motivoRifiuto: richiesteIscrizione.motivoRifiuto,
-      sportChiesto: richiesteIscrizione.sport
+      sportChiesto: richiesteIscrizione.sport,
+      richiestaIl: richiesteIscrizione.richiestaIl
     })
     .from(richiesteIscrizione)
     .leftJoin(squadre, eq(squadre.id, richiesteIscrizione.squadraId))
@@ -389,30 +451,52 @@ async function cruscottoAtleta(utente) {
     .orderBy(desc(richiesteIscrizione.richiestaIl))
     .limit(1);
 
-  /* I prossimi appuntamenti della propria squadra: gli stessi che stanno sul
-     sito, quindi con il filtro della visibilità. */
-  let appuntamenti = [];
+  /*
+   * I prossimi appuntamenti: gli stessi che stanno sul sito, quindi con il
+   * filtro della visibilità.
+   *
+   * Chi una squadra non ce l'ha ancora vede le partite del suo sport, e se
+   * non ce ne sono quelle di tutta la società: la sua home non deve essere
+   * vuota proprio il giorno in cui si iscrive.
+   */
+  const prossimiDove = (dove) => db
+    .select({
+      id: eventi.id,
+      titolo: eventi.titolo,
+      inizio: eventi.inizio,
+      tuttoIlGiorno: eventi.tuttoIlGiorno,
+      luogo: eventi.luogo,
+      latitudine: eventi.latitudine,
+      longitudine: eventi.longitudine,
+      tipo: eventi.tipo,
+      squadra: squadre.nome,
+      colore: squadre.colore
+    })
+    .from(eventi)
+    .innerJoin(squadre, eq(squadre.id, eventi.squadraId))
+    .where(and(
+      dove,
+      gte(eventi.inizio, new Date()),
+      isNull(eventi.sparitaIl),
+      sql`(${eventi.visibileDal} is null or ${eventi.visibileDal} <= now())`
+    ))
+    .orderBy(asc(eventi.inizio))
+    .limit(4);
+
+  let appuntamenti;
+  let appuntamentiDi = "squadra";
   if (appartenenza?.squadraId) {
-    appuntamenti = await db
-      .select({
-        id: eventi.id,
-        titolo: eventi.titolo,
-        inizio: eventi.inizio,
-        tuttoIlGiorno: eventi.tuttoIlGiorno,
-        luogo: eventi.luogo,
-        latitudine: eventi.latitudine,
-        longitudine: eventi.longitudine,
-        tipo: eventi.tipo
-      })
-      .from(eventi)
-      .where(and(
-        eq(eventi.squadraId, appartenenza.squadraId),
-        gte(eventi.inizio, new Date()),
-        isNull(eventi.sparitaIl),
-        sql`(${eventi.visibileDal} is null or ${eventi.visibileDal} <= now())`
-      ))
-      .orderBy(asc(eventi.inizio))
-      .limit(4);
+    appuntamenti = await prossimiDove(eq(eventi.squadraId, appartenenza.squadraId));
+  } else {
+    const sport = appartenenza?.sportChiesto;
+    // Solo le partite: gli allenamenti di una squadra non sua non gli servono
+    const partite = inArray(eventi.tipo, TIPI_PARTITA);
+    appuntamentiDi = "sport";
+    appuntamenti = sport ? await prossimiDove(and(partite, eq(squadre.sport, sport))) : [];
+    if (appuntamenti.length === 0) {
+      appuntamentiDi = "societa";
+      appuntamenti = await prossimiDove(partite);
+    }
   }
 
   /* Cosa manca all'iscrizione: lo stesso elenco che si vede nella pagina
@@ -431,7 +515,11 @@ async function cruscottoAtleta(utente) {
     certificatoCaricato: !!scheda?.certificatoMediaId,
     certificatoStato: scheda?.certificatoStato ?? null,
     manca,
-    appuntamenti
+    appuntamenti,
+    appuntamentiDi,
+    notizie: await seRiesce("notizie", () => ultimeNotizie({ quante: 3, soloPubblicate: true })) ?? [],
+    documenti: (await seRiesce("documenti", () => elencaDocumentiPubblici("menu")) ?? [])
+      .map(({ id, titolo, descrizione, url }) => ({ id, titolo, descrizione, url }))
   };
 }
 
@@ -467,18 +555,23 @@ export async function componiCruscotto(utente) {
     dati.risultatiMancanti = await risultatiMancanti(utente);
   }
 
-  if (puo(utente, "notizie.leggi_bozze")) {
-    dati.notizie = await statoNotizie();
+  /* Solo a chi allena: le squadre affidate — se sono zero, il pannello non
+     gli serve ancora a niente e va detto — e la sua stessa iscrizione. */
+  if (puo(utente, "iscrizioni.decidi_proprie")) {
+    dati.squadreAffidate = await squadreAffidate(utente);
+  }
+  if (puo(utente, "iscrizione.propria")) {
+    dati.propria = await seRiesce("la propria iscrizione", () => iscrizionePropria(utente));
   }
 
-  /* Il pop up della home: quello aperto adesso e il prossimo. Come le
-     spese, se non si legge la home resta in piedi senza. */
+  if (puo(utente, "notizie.leggi_bozze")) {
+    dati.notizie = await statoNotizie();
+    dati.ultimeNotizie = await seRiesce("notizie", () => ultimeNotizie({ quante: 4, soloPubblicate: false }));
+  }
+
+  // Il pop up della home: quello aperto adesso e il prossimo
   if (puo(utente, "avvisi.gestisci")) {
-    try {
-      dati.avvisi = await riepilogoAvvisi();
-    } catch (e) {
-      console.error("Pop up non letti:", e.message);
-    }
+    dati.avvisi = await seRiesce("pop up", riepilogoAvvisi);
   }
 
   if (puo(utente, "squadre.gestisci")) {
@@ -489,15 +582,8 @@ export async function componiCruscotto(utente) {
     dati.account = await quantiAccount();
   }
 
-  /* Un riquadro in più, non il cuore della home: se non si legge (per
-     esempio su un database a cui manca ancora la tabella) la home resta
-     in piedi senza. */
   if (puo(utente, "spese.gestisci")) {
-    try {
-      dati.spese = await riepilogoSpese();
-    } catch (e) {
-      console.error("Spese del sito non lette:", e.message);
-    }
+    dati.spese = await seRiesce("spese del sito", riepilogoSpese);
   }
 
   return dati;

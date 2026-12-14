@@ -17,7 +17,7 @@
  * lascerebbe senza autore le notizie che quella persona ha scritto.
  */
 
-import { asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { getDb } from "../../../db/client.js";
 import {
   utenti, associazioniSquadra, squadre, media, richiesteIscrizione
@@ -195,12 +195,13 @@ async function modifica(req, res) {
 
   const db = getDb();
 
+  const [attuale] = await db
+    .select({ ruolo: utenti.ruolo, stato: utenti.stato })
+    .from(utenti)
+    .where(eq(utenti.id, dati.id))
+    .limit(1);
+
   if (dati.nome !== undefined || dati.cognome !== undefined || dati.email !== undefined) {
-    const [attuale] = await db
-      .select({ ruolo: utenti.ruolo })
-      .from(utenti)
-      .where(eq(utenti.id, dati.id))
-      .limit(1);
     if (attuale && DATI_PROPRI.includes(attuale.ruolo)) {
       throw new ErroreHttp(403, "Nome, cognome ed email di un iscritto li cambia solo lui, dalla propria area. Da qui puoi dargli una password provvisoria.");
     }
@@ -209,6 +210,20 @@ async function modifica(req, res) {
   const modifiche = { aggiornatoIl: new Date() };
   if (dati.ruolo !== undefined) modifiche.ruolo = dati.ruolo;
   if (dati.stato !== undefined) modifiche.stato = dati.stato;
+
+  /**
+   * Chi si è registrato da solo nasce atleta "in attesa di una squadra".
+   *
+   * Se poi gli si dà un ruolo dello staff, quell'attesa non ha più senso:
+   * la squadra in cui giocare non la aspetta. Senza queste righe restava
+   * chiuso fuori dal pannello, con la sua richiesta ancora in coda fra
+   * quelle da decidere.
+   */
+  const diventaStaff = attuale?.stato === "in_attesa"
+    && dati.ruolo !== undefined && dati.ruolo !== "atleta"
+    && dati.stato === undefined;
+  if (diventaStaff) modifiche.stato = "attivo";
+
   if (dati.nome !== undefined) modifiche.nome = dati.nome || null;
   if (dati.cognome !== undefined) modifiche.cognome = dati.cognome || null;
 
@@ -234,11 +249,21 @@ async function modifica(req, res) {
     modifiche.deveCambiarePassword = true;
   }
 
-  const [aggiornato] = await db
-    .update(utenti)
-    .set(modifiche)
-    .where(eq(utenti.id, dati.id))
-    .returning({ id: utenti.id, email: utenti.email, ruolo: utenti.ruolo, stato: utenti.stato });
+  const aggiornato = await db.transaction(async (tx) => {
+    const [riga] = await tx
+      .update(utenti)
+      .set(modifiche)
+      .where(eq(utenti.id, dati.id))
+      .returning({ id: utenti.id, email: utenti.email, ruolo: utenti.ruolo, stato: utenti.stato });
+
+    if (riga && diventaStaff) {
+      await tx.delete(richiesteIscrizione).where(and(
+        eq(richiesteIscrizione.utenteId, riga.id),
+        eq(richiesteIscrizione.stato, "in_attesa")
+      ));
+    }
+    return riga;
+  });
 
   if (!aggiornato) throw new ErroreHttp(404, "Utente non trovato.");
 
@@ -247,6 +272,7 @@ async function modifica(req, res) {
   const cosa = [];
   if (dati.ruolo !== undefined) cosa.push(`ruolo → ${dati.ruolo}`);
   if (dati.stato !== undefined) cosa.push(`stato → ${dati.stato}`);
+  if (diventaStaff) cosa.push("non aspetta più una squadra");
   if (dati.email !== undefined) cosa.push(`email → ${dati.email}`);
   if (dati.nome !== undefined || dati.cognome !== undefined) cosa.push("nome");
   if (dati.password !== undefined) cosa.push("password reimpostata");

@@ -750,6 +750,11 @@ export async function salvaIscrizione(dati) {
   return iscrizione;
 }
 
+/** Lo sport per cui ci si iscrive: la prima scelta, o un ripensamento finché si aspetta. */
+export async function scegliSport(sport) {
+  await chiedi("/iscrizione/sport", { method: "POST", body: JSON.stringify({ sport }) });
+}
+
 /**
  * Dichiara un fratello o una sorella già iscritti, per la tariffa ridotta.
  *
