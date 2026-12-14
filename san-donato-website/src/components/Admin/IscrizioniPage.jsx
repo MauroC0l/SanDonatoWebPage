@@ -9,10 +9,15 @@ import {
 } from "../../api/adminApi";
 import { useAuth } from "../../context/auth";
 import { useDialoghi } from "../../context/dialoghi";
+import { useNovita } from "../../context/novita";
+import ChipSport from "../Interna/ChipSport";
+import Ritratto from "./Ritratto";
 import Tendina from "./Tendina";
 import Paginazione from "./Paginazione";
 import { usePaginazione } from "../../hooks/usePaginazione";
+import TestaPagina from "../Interna/TestaPagina";
 import "../../css/Admin.css";
+import "../../css/Ritratto.css";
 import "../../css/admin/Richieste.css";
 
 /* Dalla più recente o dalla più vecchia: sono due domande diverse —
@@ -62,12 +67,6 @@ function dataEsatta(iso) {
   return new Date(iso).toLocaleDateString("it-IT", {
     day: "2-digit", month: "long", year: "numeric"
   });
-}
-
-function iniziali(r) {
-  const da = [r.nome, r.cognome].filter(Boolean);
-  const lettere = da.length ? da.map((p) => p[0]) : [r.email?.[0] ?? "?"];
-  return lettere.join("").slice(0, 2).toUpperCase();
 }
 
 /**
@@ -139,6 +138,7 @@ export default function IscrizioniPage() {
   const navigate = useNavigate();
   const { user, sessionExpired } = useAuth();
   const { avvisa, conferma, chiediTesto } = useDialoghi();
+  const { versione, fresche } = useNovita();
 
   // Riaprire una richiesta respinta è un gradino sopra: solo segreteria e amministratori
   const puoRiaprire = (user?.capabilities ?? []).includes("iscrizioni.decidi_tutte");
@@ -182,7 +182,8 @@ export default function IscrizioniPage() {
       });
   }, [gestisciErrore]);
 
-  useEffect(() => { carica(); }, [carica]);
+  // Di nuovo quando arriva qualcosa: la richiesta compare senza aggiornare
+  useEffect(() => { carica(); }, [carica, versione]);
 
   /* Le squadre raggruppate per sport: a una richiesta di calcio si possono
      proporre solo le squadre di calcio. */
@@ -348,7 +349,7 @@ export default function IscrizioniPage() {
 
   return (
     <div className="adm-page ric">
-      <div className="adm-page-head">
+      <TestaPagina icona={FaUserCheck} campo="Pallavolo">
         <div className="adm-head-left">
           <h1 className="adm-page-title">Richieste</h1>
           <p className="adm-page-sub">
@@ -362,7 +363,7 @@ export default function IscrizioniPage() {
             )}
           </p>
         </div>
-      </div>
+      </TestaPagina>
 
       {errore && (
         <div className="adm-alert adm-alert-error" role="alert">
@@ -474,15 +475,22 @@ export default function IscrizioniPage() {
             const scelta = sceltaDi(r, proponibili);
             const squadraScelta = proponibili.find((s) => String(s.id) === scelta);
             const vecchia = giorniDa(r.richiestaIl) >= GIORNI_TROPPI;
+            // Comparsa da sola mentre la pagina era aperta (NovitaProvider)
+            const appenaArrivata = fresche.has(`richiesta:${r.id}`);
 
             return (
-              <li key={r.id} className={`ric-scheda ${occupata ? "is-busy" : ""}`}>
+              <li
+                key={r.id}
+                className={`ric-scheda ${occupata ? "is-busy" : ""} ${appenaArrivata ? "is-appena-arrivata" : ""}`}
+              >
                 <div className="ric-chi">
-                  <span className="ric-iniziali" aria-hidden="true">{iniziali(r)}</span>
+                  <Ritratto nome={r.nomeCompleto} dimensione="m" />
                   <div className="ric-chi-testo">
-                    <h2 className="ric-nome">{r.nomeCompleto}</h2>
+                    <h2 className="ric-nome">
+                      {r.nomeCompleto} {appenaArrivata && <span className="int-nuova">Appena arrivata</span>}
+                    </h2>
                     <p className="ric-righe">
-                      <span className="adm-sport-tag">{r.sport}</span>
+                      <ChipSport sport={r.sport} />
                       <span
                         className={`ric-attesa ${vecchia ? "is-vecchia" : ""}`}
                         title={`Richiesta del ${dataEsatta(r.richiestaIl)}`}
@@ -571,14 +579,14 @@ function RichiestaDecisa({ richiesta: r, occupata, onRiapri }) {
   return (
     <li className={`ric-scheda ric-decisa ${occupata ? "is-busy" : ""}`}>
       <div className="ric-chi">
-        <span className="ric-iniziali is-spenta" aria-hidden="true">{iniziali(r)}</span>
+        <Ritratto nome={r.nomeCompleto} dimensione="m" />
         <div className="ric-chi-testo">
           <h2 className="ric-nome">{r.nomeCompleto}</h2>
           <p className="ric-righe">
             {accolta
               ? <span className="adm-status adm-status-publish">In {r.squadra}</span>
               : <span className="adm-status adm-status-respinta">Rifiutata</span>}
-            <span className="adm-sport-tag">{r.sport}</span>
+            <ChipSport sport={r.sport} />
             <span className="ric-attesa" title={dataEsatta(r.decisaIl)}>
               {accolta ? "Messa in squadra" : "Rifiutata"} {r.decisaIl ? quando(r.decisaIl) : ""}
             </span>

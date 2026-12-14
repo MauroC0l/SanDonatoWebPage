@@ -2,8 +2,8 @@
    AREA DELL'ATLETA (scope: aa-)
 
    I pezzi delle pagine di /area-riservata che non servono a nessun altro:
-   le sezioni numerate del modulo d'iscrizione, il prossimo appuntamento in
-   evidenza. La home ha il suo foglio, HomeInterna.css. Tutto il resto —
+   le sezioni numerate del modulo d'iscrizione. La home ha il suo foglio,
+   HomeInterna.css, e le testate stanno in Interna.css. Tutto il resto —
    colori, misure, passi — viene da Admin.css e si legge da lì (vedi la
    Guida rapida in cima a quel file).
 
@@ -12,69 +12,10 @@
    e un pollice, poi per il computer.
    ========================================= */
 
-/*
- * La testata delle pagine, sul telefono.
- *
- * In Admin.css la testata diventa una colonna sotto i 700 pixel, ma la
- * parte sinistra conserva "flex: 1 1 20rem": in colonna quei 20rem
- * diventano ALTEZZA, e fra il titolo e il sottotitolo si apriva un vuoto
- * di mezzo schermo. Qui la si rimette alta quanto il suo contenuto.
- */
 @media (max-width: 700px) {
-  .aa-pagina .adm-page-head .adm-head-left { flex: 0 0 auto; }
-
   /* Il pulsante "Salva" della testata sul telefono non serve: c'è la
      barra attaccata in fondo, che si raggiunge col pollice. */
   .aa-pagina .adm-page-head .aa-solo-grande { display: none; }
-}
-
-/* ---------- Appuntamenti: il prossimo in evidenza ---------- */
-
-.aa-prossimo {
-  position: relative;
-  display: grid;
-  gap: .35rem;
-  margin-bottom: .85rem;
-  padding: 1.1rem 1.2rem;
-  border-radius: var(--adm-r-l);
-  background:
-    radial-gradient(70% 120% at 100% 0%, rgba(255, 102, 0, .22), transparent 70%),
-    linear-gradient(160deg, var(--adm-navy) 0%, var(--adm-navy-deep) 100%);
-  color: #fff;
-  box-shadow: var(--adm-shadow);
-}
-
-.aa-prossimo-occhiello {
-  color: var(--adm-arancio-chiaro);
-  font-size: .72rem;
-  font-weight: 800;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-}
-
-.aa-prossimo-quando {
-  font-size: clamp(1.2rem, 3.6vw, 1.5rem);
-  font-weight: 900;
-  line-height: 1.15;
-  letter-spacing: -.02em;
-}
-.aa-prossimo-quando::first-letter { text-transform: uppercase; }
-
-.aa-prossimo-titolo { font-size: 1rem; font-weight: 700; overflow-wrap: anywhere; }
-
-.aa-prossimo-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .4rem .9rem;
-  color: rgba(232, 238, 252, .88);
-  font-size: .88rem;
-}
-.aa-prossimo-meta > * { min-width: 0; overflow-wrap: anywhere; }
-.aa-prossimo-meta a { color: #fff; }
-.aa-prossimo-meta .adm-sport-tag {
-  background: rgba(255, 255, 255, .14);
-  color: #fff;
 }
 
 /* ---------- Pagine: pastiglia di stato accanto a un titolo ---------- */
@@ -258,7 +199,3 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
-
-/* L'occhiello sopra al titolo di una pagina ("La tua squadra"), su una
-   riga sua dentro alla testata */
-.aa-pagina .adm-head-left > .adm-occhiello { flex-basis: 100%; margin-bottom: 0; }

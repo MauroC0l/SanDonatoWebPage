@@ -34,15 +34,6 @@
 
 .prf-stagione .adm-status { white-space: normal; }
 
-/* ---------- Testata ----------
-   Un <div> semplice e non .adm-head-left: sul telefono la testata va in
-   colonna, e la base di 20rem di quella classe diventava un'altezza, con
-   un buco bianco sotto al titolo. */
-.prf-testa { flex: 1 1 18rem; min-width: 0; }
-@media (max-width: 760px) {
-  .prf-testa { flex-basis: auto; }
-}
-
 /* ---------- Le due colonne ----------
    I riquadri della colonna larga si toccavano: stessa aria di quelli
    della colonna accanto. */

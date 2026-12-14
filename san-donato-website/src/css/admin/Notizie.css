@@ -6,15 +6,6 @@
    "ntz-", così nessuna regola esce da queste due pagine.
    ===================================================== */
 
-/* ---------- Testata ----------
-   Il blocco del titolo è un <div> semplice e non .adm-head-left: sul
-   telefono la testata si mette in colonna, e la base di 20rem di quella
-   classe diventava un'altezza, con un buco bianco sotto al titolo. */
-.ntz-testa > div { min-width: 0; flex: 1 1 18rem; }
-@media (max-width: 760px) {
-  .ntz-testa > div { flex-basis: auto; }
-}
-
 /* =====================================================
    ELENCO
    ===================================================== */

@@ -10,6 +10,7 @@ import { useArea } from "../../context/area";
 import { useDialoghi } from "../../context/dialoghi";
 import AvvisoPopup from "../AvvisoPopup";
 import { giornoLeggibile, periodoLeggibile, fraQuanto } from "../../utils/avvisi";
+import TestaPagina from "../Interna/TestaPagina";
 import "../../css/Admin.css";
 import "../../css/admin/Avvisi.css";
 
@@ -179,9 +180,8 @@ export default function AvvisiPage() {
 
   return (
     <div className="adm-page avv-pagina">
-      <div className="adm-page-head">
+      <TestaPagina icona={FaBullhorn} campo="Basket">
         <div className="adm-head-left">
-          <p className="adm-occhiello">Comunicazione</p>
           <h1 className="adm-page-title">Pop up</h1>
           <p className="adm-page-sub">
             L&apos;avviso che si apre a chi entra nella home del sito: un evento,
@@ -194,7 +194,7 @@ export default function AvvisiPage() {
             <FaPlus aria-hidden="true" /> Nuovo avviso
           </button>
         </div>
-      </div>
+      </TestaPagina>
 
       <div className="adm-alert adm-alert-info avv-regole" role="note">
         <FaInfoCircle aria-hidden="true" />

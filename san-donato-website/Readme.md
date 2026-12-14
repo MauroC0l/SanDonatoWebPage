@@ -125,7 +125,7 @@ il codice:
   non l'ha guardato, quell'atleta non è a posto. Toccarlo lo riporta da
   controllare, e finché è valido l'atleta non lo può sostituire — si sblocca
   tre mesi prima della scadenza.
-- **Le API sono quarantatré rotte e una funzione sola.** Su Vercel, senza
+- **Le API sono sessantacinque rotte e una funzione sola.** Su Vercel, senza
   un framework che le impacchetti, ogni file dentro `api/` diventerebbe una
   funzione a sé: il piano gratuito ne ammette dodici. Le rotte stanno in
   `server/rotte/` — un file per indirizzo, come prima — e in `api/` c'è solo
@@ -150,8 +150,8 @@ Due regole che valgono sopra a tutte le altre, e che sono nei test:
 
 - **Chi vede i dati di una persona non li può modificare.** L'anagrafica la
   scrive solo l'interessato. Nessun ruolo, amministratore compreso, ha una
-  capacità per riscriverla. Unica eccezione concordata: la segreteria può
-  registrare il certificato medico, perché arriva quasi sempre su carta.
+  capacità per riscriverla. Vale anche per il certificato medico: lo carica
+  l'atleta, la segreteria lo accetta o lo respinge.
 - **L'allenatore non vede le quote.** Quelle degli ALTRI, si intende: la
   sua la vede, ed è giusto — sono soldi che gli chiediamo noi. Quelle dei
   suoi atleti non gli vengono nascoste a schermo, non escono proprio dal
@@ -169,6 +169,11 @@ Due regole che valgono sopra a tutte le altre, e che sono nei test:
   conferma di una ricevuta caricata da chi ha pagato (deciso il 14 dicembre
   2026, da costruire: DA-FARE, "Ricevute dei pagamenti"). Un importo battuto a
   mano non ha riscontro da nessuna parte.
+- **Quello che arriva si vede senza aggiornare.** Le pagine aperte chiedono
+  `/api/novita` ogni quindici secondi: un avviso a comparsa, i numerini nel menu,
+  e la home e le Richieste che si rileggono da sole (`src/context/
+  NovitaProvider.jsx`, `server/novita.js`). Quanto costa e quando si ferma:
+  MESSA-ONLINE.md, "Notifiche dal vivo".
 - **Quando si paga lo dice il vademecum**: 50 € all'iscrizione, il resto entro
   novembre. Date e acconto stanno in `server/stagioni.js`, la frase che si legge
   in `src/utils/scadenzeQuota.js`.

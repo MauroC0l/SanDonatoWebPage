@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { FaBars, FaTimes, FaExternalLinkAlt, FaSignOutAlt } from "react-icons/fa";
+import ContaNovita from "../Interna/ContaNovita";
 
 /**
  * La navigazione dell'area riservata sul telefono.
@@ -19,7 +20,7 @@ import { FaBars, FaTimes, FaExternalLinkAlt, FaSignOutAlt } from "react-icons/fa
  * sezioni a sinistra, che su un tablet non ci sta): sopra, questo
  * componente c'è ma il CSS lo nasconde, e resta la navigazione del computer.
  *
- * @param sezioni     [{ a, etichetta, Icona, esatta }] già filtrate per ruolo
+ * @param sezioni     [{ a, etichetta, Icona, esatta, novita }] già filtrate per ruolo
  * @param principali  quante mostrare nella barra; le altre vanno nel menu
  * @param extra       voci in più del menu, dopo le sezioni (es. il profilo)
  * @param gruppi      [nomi] facoltativo: se c'è, il menu divide le voci per
@@ -48,7 +49,7 @@ export default function NavigazioneMobile({ sezioni, principali = 4, extra = [],
 
   const griglia = (voci) => (
     <ul className="adm-menu-griglia">
-      {voci.map(({ a, etichetta, Icona, esatta }) => (
+      {voci.map(({ a, etichetta, Icona, esatta, novita }) => (
         <li key={a}>
           <NavLink
             to={a}
@@ -57,6 +58,7 @@ export default function NavigazioneMobile({ sezioni, principali = 4, extra = [],
           >
             <Icona aria-hidden="true" />
             <span>{etichetta}</span>
+            <ContaNovita di={novita} />
           </NavLink>
         </li>
       ))}
@@ -100,7 +102,7 @@ export default function NavigazioneMobile({ sezioni, principali = 4, extra = [],
   return (
     <>
       <nav className="adm-barra-basso" aria-label="Sezioni principali">
-        {inBarra.map(({ a, etichetta, Icona, esatta }) => (
+        {inBarra.map(({ a, etichetta, Icona, esatta, novita }) => (
           <NavLink
             key={a}
             to={a}
@@ -109,6 +111,7 @@ export default function NavigazioneMobile({ sezioni, principali = 4, extra = [],
           >
             <Icona aria-hidden="true" />
             <span>{etichetta}</span>
+            <ContaNovita di={novita} />
           </NavLink>
         ))}
 

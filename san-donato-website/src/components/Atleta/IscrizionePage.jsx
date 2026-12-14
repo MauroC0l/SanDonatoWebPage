@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
-  FaSave, FaExclamationCircle, FaCheckCircle, FaFileMedical, FaUpload,
+  FaClipboardCheck, FaSave, FaExclamationCircle, FaCheckCircle, FaFileMedical, FaUpload,
   FaExternalLinkAlt, FaHourglassHalf, FaInfoCircle, FaTimesCircle, FaLock,
   FaArrowRight, FaArrowDown
 } from "react-icons/fa";
@@ -17,6 +17,7 @@ import CampoData from "../Admin/CampoData";
 import CampoSuggerito from "../Admin/CampoSuggerito";
 import { TAGLIE } from "../../data/luoghi";
 import { NOMI_PROVINCE, comuniDi } from "../../utils/luoghi";
+import TestaPagina from "../Interna/TestaPagina";
 import "../../css/Admin.css";
 import "../../css/Iscrizione.css";
 import "../../css/AreaAtleta.css";
@@ -455,7 +456,7 @@ export default function IscrizionePage() {
 
   return (
     <div className="adm-page adm-editor-page aa-pagina">
-      <div className="adm-page-head">
+      <TestaPagina icona={FaClipboardCheck} campo={iscrizione?.appartenenza?.sport}>
         <div className="adm-head-left">
           <h1 className="adm-page-title">La tua iscrizione</h1>
           <p className="adm-page-sub">
@@ -478,7 +479,7 @@ export default function IscrizionePage() {
             </button>
           </div>
         )}
-      </div>
+      </TestaPagina>
 
       {/* Dove si gioca, in cima: è la prima cosa che dice "sei dei nostri",
           e prima stava in fondo alla colonna di lato, dove nessuno guardava. */}

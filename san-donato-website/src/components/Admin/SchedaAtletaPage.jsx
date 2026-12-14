@@ -1,15 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   FaArrowLeft, FaArrowRight, FaSave, FaExclamationCircle, FaHeartbeat, FaEuroSign,
   FaUserCircle, FaFileMedical, FaExternalLinkAlt,
-  FaInfoCircle, FaUsers, FaUpload, FaCheckCircle, FaTimesCircle,
+  FaInfoCircle, FaUsers, FaCheckCircle, FaTimesCircle,
   FaHourglassHalf, FaPhoneAlt, FaDoorOpen, FaUndo, FaHistory,
   FaExclamationTriangle
 } from "react-icons/fa";
 import {
   getAtleta, salvaSchedaAtleta,
-  uploadMedia, validaCertificato, decidiParentela, listTariffe,
+  validaCertificato, decidiParentela, listTariffe,
   segnaRitiro, annullaRitiro, segnaAbbandono, annullaAbbandono, AuthError
 } from "../../api/adminApi";
 import { useAuth } from "../../context/auth";
@@ -23,15 +23,11 @@ import { anni } from "../../utils/eta";
 import Tendina from "./Tendina";
 import CampoData from "./CampoData";
 import Ritratto from "./Ritratto";
+import ChipSport from "../Interna/ChipSport";
+import TestaPagina from "../Interna/TestaPagina";
 import "../../css/Admin.css";
 import "../../css/Ritratto.css";
 import "../../css/admin/Persone.css";
-
-const TIPI_CERTIFICATO = [
-  { valore: "", etichetta: "Non indicato" },
-  { valore: "non_agonistico", etichetta: "Non agonistico" },
-  { valore: "agonistico", etichetta: "Agonistico" }
-];
 
 const METODI = [
   { valore: "bonifico", etichetta: "Bonifico" },
@@ -122,12 +118,12 @@ function Dato({ etichetta, children }) {
  * tocca da qui. La società l'ha ribadito il 28 settembre 2026, dopo averlo
  * aperto per un giorno.
  *
- * Restano scrivibili due cose, con due permessi diversi:
+ * Restano due cose da fare, con due permessi diversi:
  *
- *   quote.gestisci        la quota della stagione e i versamenti, che non
- *                         sono dati personali ma i conti della società
- *   certificato.registra  tipo, scadenza e copia del certificato, per chi
- *                         lo consegna su carta in sede
+ *   quote.gestisci         la quota della stagione, che non è un dato
+ *                          personale ma i conti della società
+ *   certificato.controlla  accettare o respingere il certificato caricato
+ *                          dall'atleta: non caricarlo al posto suo
  *
  * Un allenatore non ha né l uno né l altro, e le quote non gli arrivano
  * proprio: il server non gliele manda. I campi in sola lettura sono la stessa
@@ -157,11 +153,8 @@ export default function SchedaAtletaPage() {
   const [salvataggio, setSalvataggio] = useState(false);
   const [errore, setErrore] = useState("");
 
-  const [caricandoFile, setCaricandoFile] = useState(false);
-
   // Il giorno del ritiro: vuoto vuol dire oggi, il caso normale
   const [dataRitiro, setDataRitiro] = useState("");
-  const inputFile = useRef(null);
 
   // Fissato all'apertura: leggere l'orologio mentre si disegna darebbe al
   // componente un risultato diverso a ogni passaggio.
@@ -172,14 +165,13 @@ export default function SchedaAtletaPage() {
   /**
    * Due permessi distinti, e non uno solo chiamato "puo gestire".
    *
-   * Chi tiene i conti vede e scrive quote e versamenti. Chi registra i
-   * certificati carica la copia consegnata a mano e ne scrive tipo e
-   * scadenza. Un allenatore non ha ne l uno ne l altro: della sua squadra
-   * gli serve sapere chi puo scendere in campo, non chi ha pagato.
+   * Chi tiene i conti vede e scrive le quote. Chi controlla i certificati
+   * li accetta o li respinge. Un allenatore non ha né l'uno né l'altro:
+   * della sua squadra gli serve sapere chi può scendere in campo, non chi ha
+   * pagato.
    */
   const tieneIConti = capacita.includes("quote.gestisci");
-  const registraCertificati = capacita.includes("certificato.registra");
-  const puoScrivere = tieneIConti || registraCertificati;
+  const controllaCertificati = capacita.includes("certificato.controlla");
 
   const gestisciErrore = useCallback((err) => {
     if (err instanceof AuthError) {
@@ -193,8 +185,6 @@ export default function SchedaAtletaPage() {
 
   // Solo quello che si scrive da qui: il resto della scheda si legge e basta
   const daAtleta = (a) => ({
-    tipoCertificato: a.tipoCertificato ?? "",
-    certificatoScadenza: a.certificatoScadenza ?? "",
     tipoQuotaId: a.tipoQuotaId ? String(a.tipoQuotaId) : ""
   });
 
@@ -256,20 +246,11 @@ export default function SchedaAtletaPage() {
     setSalvataggio(true);
 
     try {
-      // Parte solo ciò che questo permesso apre. Il resto è dell atleta: il
-      // server lo rifiuterebbe comunque, e mandarglielo sarebbe solo un modo
-      // di scoprirlo più tardi.
       const aggiornato = await salvaSchedaAtleta(id, {
-        ...(tieneIConti ? {
-          // Stringa vuota vuol dire "nessuna quota", che è diverso da una
-          // quota di zero euro: la prima toglie l'importo, la seconda è una
-          // tariffa gratuita e ha un suo id.
-          tipoQuotaId: form.tipoQuotaId ? Number(form.tipoQuotaId) : null
-        } : {}),
-        ...(registraCertificati ? {
-          tipoCertificato: form.tipoCertificato || null,
-          certificatoScadenza: form.certificatoScadenza || null
-        } : {})
+        // Stringa vuota vuol dire "nessuna quota", che è diverso da una
+        // quota di zero euro: la prima toglie l'importo, la seconda è una
+        // tariffa gratuita e ha un suo id.
+        tipoQuotaId: form.tipoQuotaId ? Number(form.tipoQuotaId) : null
       });
 
       setAtleta(aggiornato);
@@ -452,38 +433,6 @@ export default function SchedaAtletaPage() {
     }
   };
 
-  /* ---------- Copia del certificato ---------- */
-
-  // Apre la scelta del file: dal pulsante del riquadro e da quello in cima
-  const scegliFile = () => inputFile.current?.click();
-
-  const caricaCertificato = async (evento) => {
-    const file = evento.target.files?.[0];
-    evento.target.value = "";
-    if (!file) return;
-
-    setErrore("");
-    setCaricandoFile(true);
-
-    try {
-      // Niente prepareImage: un certificato è quasi sempre un PDF o una
-      // scansione, e ricomprimerlo rischia di renderlo illeggibile proprio
-      // dove conta, cioè sulla data.
-      const salvato = await uploadMedia(file, {
-        title: `Certificato medico — ${atleta.nomeCompleto}`,
-        cartella: "certificati",
-        tag: ["certificato"]
-      });
-
-      setAtleta(await salvaSchedaAtleta(id, { certificatoMediaId: salvato.id }));
-      avvisa("Copia del certificato caricata.");
-    } catch (err) {
-      gestisciErrore(err);
-    } finally {
-      setCaricandoFile(false);
-    }
-  };
-
   /* ---------- Render ---------- */
 
   if (caricamento) {
@@ -588,7 +537,7 @@ export default function SchedaAtletaPage() {
    */
   const daFare = [];
 
-  if (registraCertificati && haCertificato && atleta.certificatoStato === "da_validare" && cert.chiave !== "scaduto") {
+  if (controllaCertificati && haCertificato && atleta.certificatoStato === "da_validare" && cert.chiave !== "scaduto") {
     daFare.push({
       chiave: "cert-controllo",
       tono: "is-attenzione",
@@ -608,9 +557,7 @@ export default function SchedaAtletaPage() {
           : cert.chiave === "senza_file"
             ? <>Ha scritto la scadenza ma <strong>manca la copia</strong> del certificato.</>
             : <>Non ha ancora consegnato il <strong>certificato medico</strong>.</>,
-      azione: registraCertificati
-        ? { etichetta: "Carica tu la copia", file: true }
-        : null
+      azione: null
     });
   } else if (cert.chiave === "in_scadenza") {
     daFare.push({
@@ -687,7 +634,7 @@ export default function SchedaAtletaPage() {
     : 0;
 
   const viste = [
-    { valore: "scheda", etichetta: "Scheda", Icona: FaUserCircle, conta: registraCertificati && daFare.some((d) => d.chiave === "cert-controllo") ? 1 : 0 },
+    { valore: "scheda", etichetta: "Scheda", Icona: FaUserCircle, conta: controllaCertificati && daFare.some((d) => d.chiave === "cert-controllo") ? 1 : 0 },
     { valore: "contatti", etichetta: "Contatti", Icona: FaPhoneAlt, conta: 0 },
     /* La quota solo a chi tiene i conti: a un allenatore quei numeri non
        arrivano nemmeno dal server, e una linguetta che apre una pagina
@@ -717,20 +664,22 @@ export default function SchedaAtletaPage() {
           è sempre "di chi è", e la faccia risponde prima del nome. Email,
           stato e data dell'account accanto: sono l'etichetta di chi si sta
           guardando, non un riquadro da leggere. */}
-      <header className="prs-testata">
-        <Ritratto nome={atleta.nomeCompleto} url={atleta.immagineUrl} dimensione="l" />
-
+      <TestaPagina
+        segno={<Ritratto nome={atleta.nomeCompleto} url={atleta.immagineUrl} dimensione="l" />}
+        campo={atleta.squadre[0]?.sport}
+      >
         <div className="prs-testata-chi">
-          <p className="adm-occhiello">
-            Atleta{atleta.stagione ? ` · stagione ${atleta.stagione.nome}` : ""}
-          </p>
           <h1 className="adm-page-title">
             {atleta.nomeCompleto}
             {atleta.ritirato && <span className="adm-badge-ritirato">Ritirato</span>}
             {atleta.abbandonato && <span className="adm-badge-ritirato is-abbandonato">Abbandonato</span>}
           </h1>
           <p className="prs-testata-dati">
-            <span>{atleta.squadre.map((s) => s.nome).join(", ") || "Nessuna squadra"}</span>
+            <span className="prs-testata-sport">
+              {atleta.squadre.map((s) => <ChipSport key={s.id} sport={s.sport} testo={s.nome} />)}
+              {atleta.squadre.length === 0 && "Nessuna squadra"}
+              {atleta.stagione && ` stagione ${atleta.stagione.nome}`}
+            </span>
             {eta != null && <span>{eta} anni</span>}
             <a href={`mailto:${atleta.email}`} className="adm-email">{atleta.email}</a>
             {atleta.stato !== "attivo" && (
@@ -745,7 +694,7 @@ export default function SchedaAtletaPage() {
             </span>
           </p>
         </div>
-      </header>
+      </TestaPagina>
 
       {errore && (
         <div className="adm-alert adm-alert-error" role="alert">
@@ -820,8 +769,8 @@ export default function SchedaAtletaPage() {
                   <button
                     type="button"
                     className={`adm-btn ${d.azione.primaria ? "adm-btn-primary" : "adm-btn-ghost"}`}
-                    onClick={() => (d.azione.file ? scegliFile() : vai(d.azione.vista, d.azione.ancora))}
-                    disabled={salvataggio || caricandoFile}
+                    onClick={() => vai(d.azione.vista, d.azione.ancora)}
+                    disabled={salvataggio}
                   >
                     {d.azione.etichetta} <FaArrowRight aria-hidden="true" />
                   </button>
@@ -835,19 +784,6 @@ export default function SchedaAtletaPage() {
           <FaCheckCircle aria-hidden="true" />
           <span><strong>Tutto in ordine.</strong> Per {atleta.nome || atleta.nomeCompleto} non c&apos;è niente da sistemare.</span>
         </p>
-      )}
-
-      {/* Il file del certificato si sceglie da qui, fuori dalle linguette:
-          lo apre anche il pulsante "Carica tu la copia" in cima, che deve
-          funzionare qualunque linguetta sia aperta. */}
-      {registraCertificati && (
-        <input
-          ref={inputFile}
-          type="file"
-          accept="application/pdf,image/jpeg,image/png,image/webp"
-          hidden
-          onChange={caricaCertificato}
-        />
       )}
 
       {/* ---------- Le linguette ----------
@@ -945,7 +881,7 @@ export default function SchedaAtletaPage() {
                       <span className="adm-validazione-motivo">{atleta.certificatoMotivo}</span>
                     )}
 
-                    {registraCertificati && atleta.certificatoStato !== "valido" && (
+                    {controllaCertificati && atleta.certificatoStato !== "valido" && (
                       <>
                         {/* Il controllo in due passi, detti: prima si
                             guarda il foglio, poi si decide. Il pulsante
@@ -984,7 +920,7 @@ export default function SchedaAtletaPage() {
                       </>
                     )}
 
-                    {registraCertificati && atleta.certificatoStato === "valido" && (
+                    {controllaCertificati && atleta.certificatoStato === "valido" && (
                       <button
                         type="button"
                         className="adm-btn adm-btn-ghost adm-btn-piccolo"
@@ -997,50 +933,20 @@ export default function SchedaAtletaPage() {
                   </div>
                 )}
 
-                {registraCertificati ? (
-                  <div className="prs-campi-cert">
-                    <div className="adm-field">
-                      <span className="adm-label">Tipo</span>
-                      <Tendina
-                        valore={form.tipoCertificato}
-                        onChange={(v) => setForm({ ...form, tipoCertificato: v })}
-                        opzioni={TIPI_CERTIFICATO}
-                        disabilitato={salvataggio}
-                        etichettaAria="Tipo di certificato"
-                      />
-                    </div>
-
-                    <div className="adm-field">
-                      <span className="adm-label">Scadenza</span>
-                      <CampoData
-                        valore={form.certificatoScadenza ? `${form.certificatoScadenza}T00:00:00` : ""}
-                        onChange={(v) => setForm({
-                          ...form,
-                          // La colonna e un date senza ora: si tiene solo la parte
-                          // del giorno, in ora locale, o il fuso la sposterebbe.
-                          certificatoScadenza: v ? giornoLocale(v) : ""
-                        })}
-                        disabilitato={salvataggio}
-                        etichettaAria="Scadenza del certificato"
-                      />
-                    </div>
-                  </div>
-                ) : (
-                  <dl className="adm-dati">
-                    <Dato etichetta="Tipo">
-                      {atleta.tipoCertificato === "agonistico" ? "Agonistico"
-                        : atleta.tipoCertificato === "non_agonistico" ? "Non agonistico" : null}
-                    </Dato>
-                    <Dato etichetta="Scadenza">{dataLeggibile(atleta.certificatoScadenza)}</Dato>
-                  </dl>
-                )}
+                <dl className="adm-dati">
+                  <Dato etichetta="Tipo">
+                    {atleta.tipoCertificato === "agonistico" ? "Agonistico"
+                      : atleta.tipoCertificato === "non_agonistico" ? "Non agonistico" : null}
+                  </Dato>
+                  <Dato etichetta="Scadenza">{dataLeggibile(atleta.certificatoScadenza)}</Dato>
+                </dl>
 
                 {/* Il file e una cosa a parte dalla scadenza: si puo sapere quando
                     scade senza averne la copia, ed e il caso piu comune. */}
                 <div className="adm-cert-file">
                   {/* Se c'è da controllarlo, il pulsante per aprirlo sta già
                       nel riquadro qui sopra: due uguali confondono */}
-                  {atleta.certificatoUrl && !(registraCertificati && atleta.certificatoStato !== "valido") && (
+                  {atleta.certificatoUrl && !(controllaCertificati && atleta.certificatoStato !== "valido") && (
                     <a
                       href={atleta.certificatoUrl}
                       target="_blank"
@@ -1056,31 +962,10 @@ export default function SchedaAtletaPage() {
                     </p>
                   )}
 
-                  {registraCertificati ? (
-                    <>
-                      <button
-                        type="button"
-                        className="adm-btn adm-btn-secondary adm-btn-block"
-                        onClick={scegliFile}
-                        disabled={caricandoFile || salvataggio}
-                      >
-                        <FaUpload />
-                        {caricandoFile
-                          ? "Caricamento…"
-                          : atleta.certificatoUrl ? "Sostituisci la copia" : "Carica la copia"}
-                      </button>
-                      <p className="adm-hint">
-                        Per chi lo consegna su carta in sede: lo carichi tu al
-                        posto suo. Chi ce l&apos;ha in digitale fa prima a
-                        caricarlo dalla propria pagina Iscrizione.
-                      </p>
-                    </>
-                  ) : (
-                    <p className="adm-hint">
-                      Lo consegna l&apos;atleta dalla propria pagina Iscrizione, oppure
-                      su carta in segreteria. Se manca o è scaduto, va sollecitato.
-                    </p>
-                  )}
+                  <p className="adm-hint">
+                    Lo carica {atleta.nome || "l'atleta"} dalla propria pagina
+                    Iscrizione. Se manca o è scaduto, va sollecitato.
+                  </p>
                 </div>
               </section>
             </aside>
@@ -1574,7 +1459,7 @@ export default function SchedaAtletaPage() {
             In fondo e attaccata al bordo mentre si scorre, su ogni schermo:
             le cose che si cambiano stanno in due linguette diverse, e chi
             le cambia non deve andarsi a cercare il pulsante. */}
-        {puoScrivere && (sporco || salvataggio) && (
+        {tieneIConti && (sporco || salvataggio) && (
           <div className="adm-barra-azioni-fissa prs-salva" role="region" aria-label="Modifiche da salvare">
             <span className="prs-salva-testo">Hai cambiato qualcosa: ricordati di salvare.</span>
             <button

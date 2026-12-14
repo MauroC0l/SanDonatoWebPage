@@ -408,57 +408,88 @@ describe("partite ed eventi", () => {
   });
 });
 
+// Un PNG da 1×1: basta a passare dal caricamento vero, con i suoi controlli
+const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==", "base64");
+
+async function caricaCertificato(chiedi) {
+  const permesso = await chiedi("/admin/media", {
+    method: "POST",
+    body: JSON.stringify({ fase: "permesso", mime: "image/png", byte: PNG.length, cartella: "certificati" })
+  });
+  expect(permesso.stato).toBe(200);
+  expect(permesso.corpo.chiave.startsWith("certificati/")).toBe(true);
+
+  const put = await chiedi(permesso.corpo.urlDiCaricamento.replace(/^\/api/, ""), {
+    method: "PUT", headers: { "Content-Type": "image/png" }, body: PNG
+  });
+  expect(put.stato).toBe(204);
+
+  const registrato = await chiedi("/admin/media", {
+    method: "POST",
+    body: JSON.stringify({ fase: "registra", chiave: permesso.corpo.chiave, mime: "image/png", byte: PNG.length })
+  });
+  expect(registrato.stato).toBe(201);
+  return registrato.corpo.media;
+}
+
+/** Una persona nuova che si registra da sola, con la sua sessione. */
+async function registra(sport = "Pallavolo") {
+  const chiedi = sessione();
+  const email = `home.${Date.now()}.${Math.random().toString(36).slice(2, 7)}@prova.psd`;
+  const esito = await chiedi("/registrazione", {
+    method: "POST",
+    body: JSON.stringify({ email, password: PASSWORD_PROVA, nome: "Prova", cognome: "Home", sport })
+  });
+  expect(esito.stato).toBe(201);
+  return { chiedi, id: esito.corpo.utente.id };
+}
+
+/** L'amministratore mette in una squadra del suo sport chi si è registrato. */
+async function mettiInSquadra(daAdmin, utenteId) {
+  const { richieste, squadreProponibili } = (await daAdmin("/admin/iscrizioni")).corpo;
+  const sua = richieste.find((r) => r.utenteId === utenteId);
+  const squadra = squadreProponibili.find((x) => x.sport === sua.sport);
+  const esito = await daAdmin("/admin/iscrizioni", {
+    method: "POST", body: JSON.stringify({ id: sua.id, approvata: true, squadraId: squadra.id })
+  });
+  expect(esito.stato).toBe(200);
+  return squadra;
+}
+
 describe("certificato medico", () => {
-  seAccesa("la segreteria lo approva e l'atleta non lo può più cambiare", async () => {
+  seAccesa("lo carica l'atleta, la segreteria lo approva e da lì non si cambia più", async () => {
     const { chiedi: daAdmin } = await entra("admin");
-    const elenco = await daAdmin("/admin/atleti");
+    const { chiedi, id } = await registra();
+    await mettiInSquadra(daAdmin, id);
 
-    /* Serve un certificato che scade fra parecchio: il blocco si apre da
-       solo negli ultimi tre mesi, e su uno in scadenza non si vedrebbe. */
-    const fraMesi = new Date(Date.now() + 300 * 86400000).toISOString().slice(0, 10);
-
-    /*
-     * Serve un certificato CON LA COPIA CARICATA, non solo con una data.
-     *
-     * Approvare quello che non si è potuto guardare è proprio la cosa che
-     * il server rifiuta con un 409, quindi un atleta con la sola data farebbe
-     * fallire questo test dicendo una cosa vera su un'altra regola.
-     *
-     * Un database appena seminato non ne ha nessuno — i file di prova li
-     * attacca scripts/certificati-di-prova.mjs — e in quel caso questo test
-     * non ha niente da provare e lo dice.
-     */
-    const atleta = elenco.corpo.atleti.find((a) => a.certificatoScadenza && a.certificatoCaricato);
-
-    if (!atleta) {
-      console.warn("    (saltato: nessun atleta ha la copia del certificato caricata)");
-      return;
-    }
-
-    const primaScadenza = atleta.certificatoScadenza;
-
-    await daAdmin(`/admin/atleti/${atleta.utenteId}`, {
-      method: "PATCH",
-      body: JSON.stringify({ certificatoScadenza: fraMesi })
+    /* Un certificato che scade fra parecchio: il blocco si apre da solo negli
+       ultimi tre mesi, e su uno in scadenza non si vedrebbe. */
+    const certificatoScadenza = new Date(Date.now() + 300 * 86400000).toISOString().slice(0, 10);
+    const file = await caricaCertificato(chiedi);
+    const scritto = await chiedi("/iscrizione", {
+      method: "PATCH", body: JSON.stringify({ certificatoMediaId: file.id, certificatoScadenza })
     });
+    expect(scritto.stato).toBe(200);
 
-    // Scriverlo lo riporta "da validare": è il punto di tutto il giro.
-    const dopoModifica = await daAdmin(`/admin/atleti/${atleta.utenteId}`);
-    expect(dopoModifica.corpo.atleta.certificatoStato).toBe("da_validare");
-
-    const approvato = await daAdmin(`/admin/atleti/${atleta.utenteId}/certificato`, {
-      method: "POST",
-      body: JSON.stringify({ approva: true })
+    const approvato = await daAdmin(`/admin/atleti/${id}/certificato`, {
+      method: "POST", body: JSON.stringify({ approva: true })
     });
-
     expect(approvato.stato).toBe(200);
     expect(approvato.corpo.atleta.certificatoStato).toBe("valido");
 
-    // Rimesso com'era: i test non cambiano i dati della società.
-    await daAdmin(`/admin/atleti/${atleta.utenteId}`, {
-      method: "PATCH",
-      body: JSON.stringify({ certificatoScadenza: primaScadenza })
+    const cambiato = await chiedi("/iscrizione", {
+      method: "PATCH", body: JSON.stringify({ certificatoScadenza: "2030-01-01" })
     });
+    expect(cambiato.stato).toBe(409);
+  });
+
+  seAccesa("chi lavora in società non lo scrive al posto dell'atleta", async () => {
+    const { chiedi } = await entra("admin");
+    const { atleti } = (await chiedi("/admin/atleti")).corpo;
+    const esito = await chiedi(`/admin/atleti/${atleti[0].utenteId}`, {
+      method: "PATCH", body: JSON.stringify({ certificatoScadenza: "2030-01-01" })
+    });
+    expect(esito.stato).toBe(400);
   });
 
   seAccesa("respingerlo senza motivo non si può", async () => {
@@ -1000,30 +1031,6 @@ describe("quota famiglia fra fratelli", () => {
 });
 
 describe("certificati nell'archivio riservato", () => {
-  // Un PNG da 1×1: basta a passare dal caricamento vero, con i suoi controlli
-  const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==", "base64");
-
-  async function caricaCertificato(chiedi) {
-    const permesso = await chiedi("/admin/media", {
-      method: "POST",
-      body: JSON.stringify({ fase: "permesso", mime: "image/png", byte: PNG.length, cartella: "certificati" })
-    });
-    expect(permesso.stato).toBe(200);
-    expect(permesso.corpo.chiave.startsWith("certificati/")).toBe(true);
-
-    const put = await chiedi(permesso.corpo.urlDiCaricamento.replace(/^\/api/, ""), {
-      method: "PUT", headers: { "Content-Type": "image/png" }, body: PNG
-    });
-    expect(put.stato).toBe(204);
-
-    const registrato = await chiedi("/admin/media", {
-      method: "POST",
-      body: JSON.stringify({ fase: "registra", chiave: permesso.corpo.chiave, mime: "image/png", byte: PNG.length })
-    });
-    expect(registrato.stato).toBe(201);
-    return registrato.corpo.media;
-  }
-
   seAccesa("un certificato non ha indirizzo pubblico e lo apre solo chi può", async () => {
     const atleta = await entra("atleta");
     const file = await caricaCertificato(atleta.chiedi);
@@ -1059,17 +1066,6 @@ describe("certificati nell'archivio riservato", () => {
  * segreteria — promosso dall'amministratore.
  */
 describe("dalla registrazione alla home", () => {
-  async function registra(sport = "Pallavolo") {
-    const chiedi = sessione();
-    const email = `home.${Date.now()}.${Math.random().toString(36).slice(2, 7)}@prova.psd`;
-    const esito = await chiedi("/registrazione", {
-      method: "POST",
-      body: JSON.stringify({ email, password: PASSWORD_PROVA, nome: "Prova", cognome: "Home", sport })
-    });
-    expect(esito.stato).toBe(201);
-    return { chiedi, id: esito.corpo.utente.id };
-  }
-
   const mandaSport = (chiedi, sport) =>
     chiedi("/iscrizione/sport", { method: "POST", body: JSON.stringify({ sport }) });
 
@@ -1135,5 +1131,53 @@ describe("dalla registrazione alla home", () => {
 
     await cambia({ stato: "sospeso" });
     expect((await cambia({ ruolo: "editor" })).corpo.utente.stato).toBe("sospeso");
+  });
+});
+
+/*
+ * Quello che fa comparire le cose nelle pagine già aperte: si prova il giro
+ * intero, perché è la chiave della voce a dire al browser "questa è nuova".
+ */
+describe("le novità per chi ha la pagina aperta", () => {
+  const novita = async (chiedi) => (await chiedi("/novita")).corpo;
+
+  seAccesa("una registrazione compare a chi decide, e sparisce quando è decisa", async () => {
+    const admin = await entra("admin");
+    const prima = await novita(admin.chiedi);
+
+    const { chiedi, id } = await registra("Pallavolo");
+    const dopo = await novita(admin.chiedi);
+    const nuove = dopo.voci.filter((v) => !prima.voci.some((p) => p.chiave === v.chiave));
+    expect(dopo.conti.richieste).toBe(prima.conti.richieste + 1);
+    expect(nuove).toEqual([expect.objectContaining({ tipo: "richiesta", nome: "Prova Home", dettaglio: "Pallavolo" })]);
+
+    // Dall'altra parte: prima niente, poi la squadra e l'account attivo
+    expect(await novita(chiedi)).toMatchObject({ ruolo: "atleta", stato: "in_attesa", voci: [] });
+    const squadra = await mettiInSquadra(admin.chiedi, id);
+    expect(await novita(chiedi)).toMatchObject({
+      stato: "attivo", voci: [expect.objectContaining({ chiave: `squadra:${squadra.id}`, tipo: "squadra", nome: squadra.nome })]
+    });
+    expect((await novita(admin.chiedi)).conti.richieste).toBe(prima.conti.richieste);
+  });
+
+  seAccesa("i conti sono gli stessi della home", async () => {
+    const { chiedi } = await entra("admin");
+    const { conti } = await novita(chiedi);
+    const { cruscotto } = (await chiedi("/cruscotto")).corpo;
+    expect(conti.richieste).toBe(cruscotto.richieste);
+    expect(conti.certificati).toBe(cruscotto.certificati.daValidare);
+  });
+
+  seAccesa("a un allenatore arrivano solo le richieste dei suoi sport", async () => {
+    const { chiedi } = await entra("coach");
+    const { conti, voci } = await novita(chiedi);
+    const sue = (await chiedi("/admin/iscrizioni")).corpo.richieste;
+    expect(conti).toEqual({ richieste: sue.length });
+    const ids = new Set(sue.map((r) => r.id));
+    for (const v of voci) expect(ids.has(v.id)).toBe(true);
+  });
+
+  seAccesa("senza accesso non si chiede", async () => {
+    expect((await sessione()("/novita")).stato).toBe(401);
   });
 });

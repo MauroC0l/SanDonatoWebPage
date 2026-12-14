@@ -17,6 +17,8 @@ import Tendina from "./Tendina";
 import ScambiaVista from "./ScambiaVista";
 import { useVista } from "../../hooks/useVista";
 import { indirizziCalendario } from "../../utils/calendarioSquadra";
+import ChipSport from "../Interna/ChipSport";
+import TestaPagina from "../Interna/TestaPagina";
 import "../../css/Admin.css";
 import "../../css/admin/Partite.css";
 
@@ -381,28 +383,27 @@ export default function SquadrePage() {
 
   return (
     <div className="adm-page">
-      <header className="ev-testa">
-        <div className="ev-testa-testo">
-          <p className="adm-occhiello">La società</p>
+      <TestaPagina icona={FaSitemap} campo="Calcio">
+        <div className="adm-head-left">
           <h1 className="adm-page-title">Squadre</h1>
-          <p className="ev-testa-sotto">
+          <p className="adm-page-sub">
             {squadre.length} squadre: chi le allena, quanti iscritti hanno e da quale
             calendario ufficiale arrivano le partite. Si cancella solo una squadra vuota:
             le altre si disattivano, e la loro storia resta.
           </p>
         </div>
 
-        <div className="ev-testa-azioni">
+        <div className="adm-head-actions">
           <button
             type="button"
-            className="adm-btn adm-btn-primary ev-btn-grande"
+            className="adm-btn adm-btn-primary"
             onClick={() => setNuova({ nome: "", sport: "Calcio", colore: COLORE_PREDEFINITO.Calcio })}
             disabled={Boolean(nuova)}
           >
             <FaPlus aria-hidden="true" /> Nuova squadra
           </button>
         </div>
-      </header>
+      </TestaPagina>
 
       {errore && (
         <div className="adm-alert adm-alert-error" role="alert">
@@ -550,7 +551,7 @@ export default function SquadrePage() {
       {perSport.map(([sport, elenco]) => (
         <section key={sport} className="adm-gruppo-squadre">
           <h2 className="adm-gruppo-titolo sq-gruppo-titolo">
-            <FaSitemap aria-hidden="true" /> {sportLeggibile(sport)}
+            <ChipSport sport={sport} />
             <span className="adm-badge-conta is-neutro">{elenco.length}</span>
           </h2>
 

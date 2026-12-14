@@ -20,9 +20,12 @@ import Ritratto from "./Ritratto";
 import NavigazioneMobile from "./NavigazioneMobile";
 import SelettoreStagione from "./SelettoreStagione";
 import StagioneProvider from "../../context/StagioneProvider";
+import NovitaProvider from "../../context/NovitaProvider";
+import ContaNovita from "../Interna/ContaNovita";
 import { MARCHIO } from "../AllPages/marchio";
 
 import "../../css/Admin.css";
+import "../../css/Interna.css";
 import "../../css/Ritratto.css";
 
 /**
@@ -31,6 +34,8 @@ import "../../css/Ritratto.css";
  * Ogni voce dichiara le capacità che la rendono visibile: aggiungere una
  * sezione è una riga qui, e il confronto con server/autorizzazioni.js si fa
  * leggendo due elenchi affiancati invece che frugando nel markup.
+ *
+ * "novita" sono i conti da mostrare accanto alla voce (server/novita.js).
  *
  * Non è un controllo di sicurezza — quello sta sul server — ma il modo di
  * non proporre a qualcuno una porta chiusa.
@@ -51,8 +56,8 @@ const SEZIONI = [
   // I tornei delle federazioni e i loro gironi. Quale squadra gioca in quale
   // girone si decide invece da Squadre.
   { a: "calendari", etichetta: "Calendari ufficiali", gruppo: "Attività", Icona: FaCalendarCheck, capacita: ["calendari.gestisci"] },
-  { a: "richieste", etichetta: "Richieste", gruppo: "Persone", Icona: FaUserCheck, capacita: ["iscrizioni.decidi_tutte", "iscrizioni.decidi_proprie"] },
-  { a: "atleti", etichetta: "Atleti", gruppo: "Persone", Icona: FaRunning, capacita: ["atleti.leggi"] },
+  { a: "richieste", etichetta: "Richieste", gruppo: "Persone", Icona: FaUserCheck, capacita: ["iscrizioni.decidi_tutte", "iscrizioni.decidi_proprie"], novita: ["richieste"] },
+  { a: "atleti", etichetta: "Atleti", gruppo: "Persone", Icona: FaRunning, capacita: ["atleti.leggi"], novita: ["certificati", "fratelli"] },
   { a: "squadre", etichetta: "Squadre", gruppo: "Attività", Icona: FaSitemap, capacita: ["squadre.gestisci"] },
   { a: "quote", etichetta: "Quote", gruppo: "Quote e stagioni", Icona: FaEuroSign, capacita: ["quote.gestisci"] },
   // Chi allena e la sua quota: nell'elenco Atleti non compare, qui sì
@@ -186,7 +191,7 @@ export default function AdminLayout() {
 
   const perMobile = [...visibili]
     .sort((x, y) => PRIORITA_MOBILE.indexOf(x.a) - PRIORITA_MOBILE.indexOf(y.a))
-    .map(({ a, etichetta, Icona, esatta, gruppo }) => ({ a: a ? `${area}/${a}` : area, etichetta, Icona, esatta, gruppo }));
+    .map(({ a, etichetta, Icona, esatta, gruppo, novita }) => ({ a: a ? `${area}/${a}` : area, etichetta, Icona, esatta, gruppo, novita }));
 
   // Molte sezioni: colonna a sinistra, divise per gruppo (vedi GRUPPI)
   const conGruppi = visibili.length > SOGLIA_GRUPPI;
@@ -197,7 +202,7 @@ export default function AdminLayout() {
       ].filter((g) => g.sezioni.length > 0)
     : [{ nome: null, sezioni: visibili }];
 
-  const voce = ({ a, etichetta, Icona, esatta }) => (
+  const voce = ({ a, etichetta, Icona, esatta, novita }) => (
     <NavLink
       key={a || "home"}
       // La Home è l'area stessa, non una sua sottosezione: con
@@ -207,7 +212,7 @@ export default function AdminLayout() {
       end={esatta}
       className={({ isActive }) => `adm-nav-link ${isActive ? "is-active" : ""}`}
     >
-      <Icona aria-hidden="true" /> <span>{etichetta}</span>
+      <Icona aria-hidden="true" /> <span>{etichetta}</span> <ContaNovita di={novita} />
     </NavLink>
   );
 
@@ -215,6 +220,7 @@ export default function AdminLayout() {
   const conStagioni = !inAttesa && ["atleti.leggi", "quote.gestisci"].some((c) => capacita.includes(c));
 
   return (
+    <NovitaProvider>
     <StagioneProvider attivo={conStagioni}>
     <div className={`adm-shell ${conGruppi ? "is-laterale" : ""}`}>
       {/**
@@ -310,5 +316,6 @@ export default function AdminLayout() {
       />
     </div>
     </StagioneProvider>
+    </NovitaProvider>
   );
 }

@@ -8,6 +8,7 @@ import { useAuth } from "../../context/auth";
 import Tendina from "./Tendina";
 import CampoData from "./CampoData";
 import Paginazione from "./Paginazione";
+import TestaPagina from "../Interna/TestaPagina";
 import "../../css/Admin.css";
 import "../../css/admin/Sistema.css";
 
@@ -184,16 +185,15 @@ export default function RegistroPage() {
 
   return (
     <div className="adm-page reg-pagina">
-      <div className="adm-page-head">
-        <div className="reg-testa">
-          <p className="adm-occhiello">Sistema</p>
+      <TestaPagina icona={FaHistory} campo="Pallavolo">
+        <div className="adm-head-left">
           <h1 className="adm-page-title">Registro</h1>
           <p className="adm-page-sub">
             Chi ha fatto cosa, e quando: ogni operazione che cambia qualcosa
             lascia una riga qui. Non si modifica e non si cancella.
           </p>
         </div>
-      </div>
+      </TestaPagina>
 
       {errore && (
         <div className="adm-alert adm-alert-error" role="alert">

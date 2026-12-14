@@ -10,6 +10,7 @@ import { useAuth } from "../../context/auth";
 import { useDialoghi } from "../../context/dialoghi";
 import { areaDi } from "../../utils/percorsi";
 import Ritratto from "./Ritratto";
+import TestaPagina from "../Interna/TestaPagina";
 import "../../css/Admin.css";
 import "../../css/Ritratto.css";
 import "../../css/Profilo.css";
@@ -281,15 +282,14 @@ export default function ProfiloPage() {
 
   return (
     <div className="adm-page adm-profilo">
-      <div className="adm-page-head">
-        <div className="prf-testa">
-          <p className="adm-occhiello">Il tuo account</p>
+      <TestaPagina icona={FaUserCircle} campo="Calcio">
+        <div className="adm-head-left">
           <h1 className="adm-page-title">Il tuo profilo</h1>
           <p className="adm-page-sub">
             I tuoi dati sul sito. Quelli sportivi li gestisce la segreteria.
           </p>
         </div>
-      </div>
+      </TestaPagina>
 
       {errore && (
         <div className="adm-alert adm-alert-error" role="alert">

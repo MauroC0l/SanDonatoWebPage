@@ -5,17 +5,6 @@
    quel file). Prefissi "reg-" e "ute-".
    ===================================================== */
 
-/* ---------- Testata ----------
-   Un <div> semplice e non .adm-head-left: sul telefono la testata va in
-   colonna, e la base di 20rem di quella classe diventava un'altezza, con
-   un buco bianco sotto al titolo. */
-.reg-testa,
-.ute-testa { flex: 1 1 18rem; min-width: 0; }
-@media (max-width: 760px) {
-  .reg-testa,
-  .ute-testa { flex-basis: auto; }
-}
-
 /* =====================================================
    REGISTRO
    ===================================================== */

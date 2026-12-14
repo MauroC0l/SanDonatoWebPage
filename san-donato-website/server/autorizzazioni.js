@@ -35,7 +35,7 @@ const CAPACITA = {
        quotidiana. La segreteria fa la seconda, non la prima. */
     "quote.tariffe",
 
-    "certificato.registra",
+    "certificato.controlla",
     // Il registro dice chi ha fatto cosa su tutto il sito: è uno strumento
     // di controllo, e chi controlla è chi amministra.
     "registro.leggi",
@@ -78,19 +78,10 @@ const CAPACITA = {
     "atleti.leggi",
     "quote.gestisci",
 
-    /**
-     * L eccezione alla regola "chi vede i dati non li modifica".
-     *
-     * Il certificato medico arriva spesso su carta, consegnato a mano in
-     * sede: chiedere a quella persona di tornare a casa, fotografarlo e
-     * caricarlo da sola significherebbe che quel certificato non entra mai
-     * nel sito. La segreteria puo caricare la copia e scrivere tipo e
-     * scadenza, che sono gli unici dati leggibili sul foglio stesso.
-     *
-     * Anagrafica, recapiti e note restano dell'atleta anche qui: la società
-     * l'ha ribadito il 28 settembre 2026, dopo averlo aperto per un giorno.
-     */
-    "certificato.registra"
+    /* Guarda il certificato caricato e lo accetta o lo respinge. Non lo
+       carica al posto dell'atleta: fino al 14 dicembre 2026 poteva, per chi
+       lo portava su carta, poi la società ha deciso che lo carica lui. */
+    "certificato.controlla"
   ],
   editor: [
     "notizie.leggi_bozze",

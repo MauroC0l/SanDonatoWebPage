@@ -15,6 +15,7 @@ import { useDialoghi } from "../../context/dialoghi";
 import Tendina from "./Tendina";
 import CampoData from "./CampoData";
 import SceltaDallaLibreria from "./SceltaDallaLibreria";
+import TestaPagina from "../Interna/TestaPagina";
 import "../../css/Admin.css";
 // I cassetti delle sezioni sono quelli dei tornei, identici
 import "../../css/CalendariUfficiali.css";
@@ -667,9 +668,8 @@ export default function DocumentiPage() {
 
   return (
     <div className="adm-page dcm-pagina">
-      <div className="adm-page-head">
+      <TestaPagina icona={FaFileAlt} campo="Pallavolo">
         <div className="adm-head-left">
-          <p className="adm-occhiello">Sito</p>
           <h1 className="adm-page-title">Documenti</h1>
           <p className="adm-page-sub">
             Statuto, privacy, policy e rendiconti: i file che chiunque può
@@ -689,7 +689,7 @@ export default function DocumentiPage() {
             </button>
           </div>
         )}
-      </div>
+      </TestaPagina>
 
       {errore && (
         <div className="adm-alert adm-alert-error" role="alert">

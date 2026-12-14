@@ -33,7 +33,7 @@ const schemaValidazione = z.object({
 );
 
 export default conGestioneErrori(
-  richiedeCapacita("certificato.registra", async (req, res) => {
+  richiedeCapacita("certificato.controlla", async (req, res) => {
     if (req.method !== "POST") {
       res.setHeader("Allow", "POST");
       return errore(res, 405, `Metodo ${req.method} non consentito.`);

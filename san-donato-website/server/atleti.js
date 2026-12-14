@@ -543,7 +543,7 @@ export async function salvaScheda(utenteId, campi, autoreId) {
 /**
  * Approva o respinge il certificato di un atleta.
  *
- * Lo fa chi ha "certificato.registra": segreteria e amministratori. Un
+ * Lo fa chi ha "certificato.controlla": segreteria e amministratori. Un
  * rifiuto senza motivo obbligherebbe la famiglia a telefonare per sapere
  * cosa c'era di sbagliato, quindi il motivo è obbligatorio.
  */

@@ -26,8 +26,13 @@ funzionano ancora, e va detto prima: caricare file (certificati compresi),
 caricare la ricevuta di un pagamento, recuperare la password, ricevere email,
 iscriversi alla newsletter.
 
-**Il prossimo lavoro** sono le ricevute dei pagamenti: il coach ha deciso come
-devono funzionare (vedi "Ricevute dei pagamenti"). Per provarle online serve
+**La scadenza: il sito completo al 100% entro giugno 2027.** Il 1° luglio
+comincia la stagione nuova e i rinnovi partono da soli, quindi è anche l'ultimo
+momento utile per i dati del portale attuale.
+
+**Il prossimo lavoro** sono due cose che hanno bisogno della stessa migrazione:
+le ricevute dei pagamenti (vedi "Ricevute dei pagamenti") e i soci che non
+giocano (vedi "Soci che non giocano"). Per provare online le ricevute serve
 l'archivio dei file, cioè l'account Cloudflare.
 
 ---
@@ -42,6 +47,20 @@ Prima tornata di risposte il 14 dicembre 2026:
   amministrazione la controllano (vedi "Ricevute dei pagamenti");
 - **Cloudflare e Resend** li apre chi sviluppa;
 - **gli altri account** si possono già spostare sulla società.
+
+Seconda tornata, lo stesso giorno:
+
+- **si paga online per conto proprio** seguendo le indicazioni del sito, poi si
+  carica la ricevuta (6). Sui contanti ha chiesto: dove e a chi;
+- **dirigenti e soci si iscrivono dal sito come atleti**, poi l'amministratore o
+  la segreteria sistemano l'account; oppure l'account lo creano loro e passano
+  le credenziali (7). Vedi "Soci che non giocano";
+- **il certificato lo carica sempre l'atleta** (11). Fatto: la segreteria lo
+  accetta o lo respinge, non lo carica più;
+- **i dati del portale li può esportare solo il suo amministratore** (13);
+- **il sito va completato entro giugno 2027** (23);
+- squadre, gironi, calendari e progetto educativo (4, 5, 17, 18, 19, 20): se ne
+  parla più avanti.
 
 Quelle che restano. Finché non risponde, qui non si decide niente da soli.
 Quelle che non sa lui le gira a chi le sa: la segreteria, il direttivo, chi
@@ -64,24 +83,24 @@ segue la privacy, chi gestisce il portale attuale.
 
 ### Iscrizioni e soldi
 
-6. **Contanti, POS e Satispay**: si può pagare anche così? Se sì, li segna la
-   segreteria, visto che una ricevuta da caricare può non esserci?
-7. **Dirigenti e soci che non giocano** versano 10 €: si iscrivono dal sito da
-   soli, come gli atleti? Li versa anche chi sta in segreteria?
+6. **Contanti**: si può pagare anche così? Dove e a chi? **Chiesto, si aspetta.**
+7. *(risposto)*
 8. **Assicurazione integrativa** da 30 €: con la FIGC non c'è. Quali squadre
    giocano in FIGC?
 9. **Numero di tessera**: il portale ne mostra due, uno lungo e uno della
    stagione. Cosa sono, chi li assegna, serve una tessera da mostrare?
 10. **Modulo di ammissione firmato** e **documento d'identità**: servono ancora?
-11. **Certificato consegnato su carta**: lo può registrare la segreteria, o lo
-    carica sempre l'atleta?
-12. **Ricevute numerate, richieste ASL per i minori, elenco per il
-    commercialista**: chi li usa e che forma hanno?
+11. *(risposto)*
+12. **Documenti che il sito dovrebbe produrre**: la ricevuta per la detrazione
+    fiscale dei figli, il foglio della società per la visita medica gratuita dei
+    minori all'ASL, l'elenco degli incassi per il commercialista. Oggi chi li fa,
+    e devono uscire dal sito?
 
 ### Dati e privacy
 
-13. **Dati del portale attuale**: chi li può esportare, e quando? Servono la
-    struttura, una copia del database e i file dei documenti.
+13. **Dati del portale attuale**: li può esportare solo il suo amministratore.
+    Resta **quando**. Servono la struttura, una copia del database e i file dei
+    documenti.
 14. **Testi dei consensi e informativa aggiornata**: chi li scrive? Le due
     informative in uso sono del 2021/22 e del 2023/24.
 15. **Dopo quanti anni** si cancellano i dati di chi non torna?
@@ -97,13 +116,16 @@ segue la privacy, chi gestisce il portale attuale.
 19. **Il calendario Google "collettore"**: chi lo riempie? Va avvisato prima di
     spegnerlo.
 20. **Progetto educativo** 2023-2026: c'è quello nuovo?
-21. **Pop up in home**: a ogni visita, com'è adesso, o una volta per persona?
+21. **Pop up in home** (il riquadro che si apre entrando nel sito, come quello
+    della Viking Row a ottobre): a ogni visita, com'è adesso, o una volta per
+    persona?
 
 ### Pubblicazione
 
-22. **Il dominio polisportivasandonato.org**: chi ha gli accessi? Per le email
-    del sito vanno aggiunte alcune righe ai suoi DNS.
-23. **Sito ufficiale**: quando deve uscire la grafica nuova?
+22. **Il dominio polisportivasandonato.org**: i suoi DNS stanno su Serverplan. Chi
+    ha utente e password dell'area clienti? Per le email del sito vanno aggiunte
+    alcune righe lì.
+23. *(risposto: entro giugno 2027)*
 
 ---
 
@@ -409,8 +431,28 @@ quanto resta, entro quando, IBAN e causale da copiare, Satispay, la segreteria.
 4. "versato" e "da confermare" sono due cifre diverse, e si vedono tutte e due;
 5. solo dopo si può accendere `ABBANDONI_AUTOMATICI`.
 
-Serve una migrazione, e online serve l'archivio dei file (Cloudflare R2). Prima
-di cominciare conviene avere la risposta su contanti, POS e Satispay.
+Serve una migrazione, e online serve l'archivio dei file (Cloudflare R2). I
+contanti aspettano una risposta, ma non fermano il resto: se si potranno usare,
+chi li incassa registrerà lui il versamento.
+
+### Soci che non giocano
+
+Deciso dal coach il 14 dicembre 2026: dirigenti e soci si registrano come atleti,
+poi l'amministratore o la segreteria sistemano l'account. Oppure l'account lo
+creano loro e consegnano le credenziali.
+
+**Oggi non si può fare fino in fondo:**
+
+- chi si registra resta fra le Richieste finché qualcuno non gli dà una squadra,
+  e un socio non ne avrà mai una. Serve, accanto a "Metti in squadra", la voce
+  **"Non gioca"**: attiva l'account, toglie la richiesta e assegna la tariffa
+  "Socio non atleta" (10 €);
+- l'account ha bisogno di un modo per dire "è un socio", o la sua home gli
+  chiederebbe di scegliere uno sport. Meglio un ruolo nuovo (serve una
+  migrazione) che dedurlo dalla tariffa;
+- **gli account li crea solo l'amministratore** (Utenti). Alla segreteria va
+  aperta la sola creazione, e solo di atleti, allenatori e soci: non deve poter
+  creare un amministratore né cambiare i ruoli altrui.
 
 ### Dati da uffwebsm: estrarli, poi CONVERTIRLI
 
@@ -701,15 +743,28 @@ sport"), e chi non ha nessuna richiesta lo sceglie da lì
 Dopo un rifiuto no: a riaprire la richiesta è la segreteria, e torna in coda
 **con lo stesso sport**. Riaperta, l'atleta la può correggere.
 
-### L'aspetto dell'area riservata: cominciato (14 dicembre 2026)
+### L'aspetto dell'area riservata (14 dicembre 2026)
 
 Le home di tutti i ruoli hanno la stessa forma (`components/HomeInterna`): gli
 avvisi a sinistra divisi per urgenza, a destra quello che si legge e basta. Un
 avviso nuovo si aggiunge in `avvisiStaff.js` o `avvisiAtleta.js`, e si prova in
 `test/home.test.js`.
 
-Resta da portare lo stesso stile nelle altre pagine: riquadri con le righe
-dentro invece di una scheda per riga, e il colore usato solo per l'urgenza.
+Tutte le pagine hanno la stessa testata (`components/Interna/TestaPagina`): icona
+della sezione e, dietro, le linee vere di un campo; per un atleta quello del suo
+sport. Ogni sport ha un'icona e un colore suoi (`utils/sport.js`, `ChipSport`),
+da usare ovunque lo si nomini. Rifatte anche Squadra, Quota e Richieste.
+
+Resta: login e registrazione, gli editor di notizie e partite, e gli elenchi con
+una scheda per riga (Documenti, Allenatori, Quote), che si leggerebbero meglio
+come righe dentro a un riquadro.
+
+### Notifiche anche a sito chiuso
+
+Quelle a sito aperto ci sono dal 14 dicembre 2026 (MESSA-ONLINE.md, "Notifiche
+dal vivo"). A sito chiuso restano due strade: un'email, quando Resend sarà
+collegato, oppure le notifiche del browser, gratuite, che ognuno deve accettare e
+che su iPhone funzionano solo se il sito è stato aggiunto alla schermata Home.
 
 ---
 

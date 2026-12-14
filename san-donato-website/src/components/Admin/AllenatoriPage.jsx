@@ -11,6 +11,7 @@ import { useStagione } from "../../context/stagione";
 import { euro } from "../../utils/soldi";
 import Ritratto from "./Ritratto";
 import LinguetteFiltro from "./LinguetteFiltro";
+import TestaPagina from "../Interna/TestaPagina";
 import "../../css/Admin.css";
 import "../../css/Ritratto.css";
 import "../../css/admin/Persone.css";
@@ -124,9 +125,8 @@ export default function AllenatoriPage() {
 
   return (
     <div className="adm-page prs-pagina">
-      <div className="adm-page-head">
+      <TestaPagina icona={FaChalkboardTeacher} campo="Pallavolo">
         <div className="adm-head-left">
-          <p className="adm-occhiello">Persone</p>
           <h1 className="adm-page-title">Allenatori</h1>
           <p className="adm-page-sub">
             {allenatori.length === 0
@@ -135,7 +135,7 @@ export default function AllenatoriPage() {
             {stagione && ` · stagione ${stagione.nome}`}.
           </p>
         </div>
-      </div>
+      </TestaPagina>
 
       {errore && (
         <div className="adm-alert adm-alert-error" role="alert">

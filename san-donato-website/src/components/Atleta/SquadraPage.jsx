@@ -7,9 +7,15 @@ import {
 import { getProfilo, eventiDiSquadra, AuthError } from "../../api/adminApi";
 import { useAuth } from "../../context/auth";
 import { linkMappa } from "../../utils/linkMappa";
+import { fraQuanto } from "../../utils/fraQuanto";
+import { SPORT } from "../../utils/sport";
+import ChipSport from "../Interna/ChipSport";
+import DataGrande from "../Interna/DataGrande";
+import LineeCampo from "../Interna/LineeCampo";
 import AbbonaCalendario from "./AbbonaCalendario";
 import "../../css/Admin.css";
 import "../../css/AreaAtleta.css";
+import "../../css/Interna.css";
 
 /** Quanto avanti si guarda, e quanto indietro. */
 const GIORNI_AVANTI = 120;
@@ -24,56 +30,62 @@ const NOME_TIPO = {
   altro: ""
 };
 
-function giorno(iso) {
-  return new Date(iso).toLocaleDateString("it-IT", {
-    weekday: "long", day: "2-digit", month: "long"
-  });
-}
-
 function ora(iso) {
   return new Date(iso).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
 }
 
+function IconaSport({ sport }) {
+  const { Icona, colore } = SPORT[sport] ?? SPORT.Societa;
+  return <Icona aria-hidden="true" style={{ color: colore }} />;
+}
+
+/** Il luogo, con la mappa se si sa dov'è. */
+function Luogo({ evento }) {
+  if (!evento.luogo) return null;
+  const mappa = linkMappa(evento);
+  const testo = <><FaMapMarkerAlt aria-hidden="true" /> {evento.luogo}</>;
+  return mappa
+    ? <a href={mappa} target="_blank" rel="noreferrer" className="adm-inline-link">{testo}</a>
+    : <span>{testo}</span>;
+}
+
 /**
- * Il prossimo appuntamento, in grande.
+ * La squadra, sul suo campo, e dentro il prossimo appuntamento in grande.
  *
- * È la domanda per cui si apre questa pagina il venerdì sera — "domani a
- * che ora, e dove?" — e in un elenco di righe tutte uguali andava cercato.
+ * "Domani a che ora, e dove?" è la domanda per cui si apre questa pagina il
+ * venerdì sera, e in un elenco di righe tutte uguali andava cercata.
  */
-function Prossimo({ evento }) {
-  const mappa = linkMappa({
-    luogo: evento.luogo,
-    latitudine: evento.latitudine,
-    longitudine: evento.longitudine
-  });
+function TestataSquadra({ squadra, prossimo, adesso }) {
+  const fra = prossimo && fraQuanto(prossimo.inizio, adesso);
 
   return (
-    <article className="aa-prossimo">
-      <span className="aa-prossimo-occhiello">Il prossimo</span>
-      <span className="aa-prossimo-quando">
-        {giorno(evento.inizio)}
-        {!evento.tuttoIlGiorno && `, ore ${ora(evento.inizio)}`}
-      </span>
-      <span className="aa-prossimo-titolo">{evento.titolo}</span>
-      <div className="aa-prossimo-meta">
-        {NOME_TIPO[evento.tipo] && <span className="adm-sport-tag">{NOME_TIPO[evento.tipo]}</span>}
-        {evento.luogo && (
-          mappa ? (
-            <a href={mappa} target="_blank" rel="noreferrer" className="adm-inline-link">
-              <FaMapMarkerAlt aria-hidden="true" /> {evento.luogo}
-            </a>
-          ) : (
-            <span><FaMapMarkerAlt aria-hidden="true" /> {evento.luogo}</span>
-          )
-        )}
-        {evento.diretta && (
-          <a href={evento.diretta} target="_blank" rel="noreferrer" className="adm-inline-link">
-            <FaVideo aria-hidden="true" /> Diretta
-          </a>
-        )}
+    <header className="int-squadra">
+      <LineeCampo sport={squadra?.sport} />
+      <div className="int-squadra-chi">
+        {squadra?.sport && <ChipSport sport={squadra.sport} />}
+        <h1 className="adm-page-title">{squadra?.squadra ?? "La tua squadra"}</h1>
       </div>
-      {evento.descrizione && <span className="aa-prossimo-meta">{evento.descrizione}</span>}
-    </article>
+
+      {prossimo && (
+        <article className="int-prossimo">
+          <DataGrande quando={prossimo.inizio} colore={squadra?.colore} />
+          <div className="int-prossimo-testi">
+            <span className="int-prossimo-fra">{fra ?? "Il prossimo"}</span>
+            <h2 className="int-prossimo-titolo">{prossimo.titolo}</h2>
+            <div className="int-prossimo-dettagli">
+              <span>
+                {[!prossimo.tuttoIlGiorno && `ore ${ora(prossimo.inizio)}`, NOME_TIPO[prossimo.tipo]].filter(Boolean).join(" · ")}
+              </span>
+              <Luogo evento={prossimo} />
+              {prossimo.diretta && (
+                <a href={prossimo.diretta} target="_blank" rel="noreferrer"><FaVideo aria-hidden="true" /> Diretta</a>
+              )}
+            </div>
+            {prossimo.descrizione && <span className="int-prossimo-dettagli">{prossimo.descrizione}</span>}
+          </div>
+        </article>
+      )}
+    </header>
   );
 }
 
@@ -84,7 +96,7 @@ function Prossimo({ evento }) {
  * lo tratterebbe come un tipo nuovo ogni volta e rimonterebbe l'intero elenco
  * a ogni battuta, perdendo posizione dello scorrimento e stato interno.
  */
-function Elenco({ titolo, voci, vuoto, passato = false, scorre = false }) {
+function Elenco({ titolo, voci, vuoto, colore, passato = false, scorre = false }) {
   return (
     <section className="adm-panel">
       <h2 className="adm-panel-title">{titolo}</h2>
@@ -93,35 +105,16 @@ function Elenco({ titolo, voci, vuoto, passato = false, scorre = false }) {
         <p className="adm-hint" style={{ marginTop: 0 }}>{vuoto}</p>
       ) : (
         <ul className={`atl-eventi ${scorre ? "atl-eventi-scorre" : ""}`}>
-          {voci.map((e) => {
-            const mappa = linkMappa({
-              luogo: e.luogo,
-              latitudine: e.latitudine,
-              longitudine: e.longitudine
-            });
-
-            return (
+          {voci.map((e) => (
               <li key={e.id} className={`atl-evento ${passato ? "is-passato" : ""}`}>
-                <div className="atl-evento-quando">
-                  <span className="atl-evento-giorno">{giorno(e.inizio)}</span>
-                  {!e.tuttoIlGiorno && <span className="atl-evento-ora">{ora(e.inizio)}</span>}
-                </div>
+                <DataGrande quando={e.inizio} colore={colore} />
 
                 <div className="atl-evento-cosa">
                   <span className="atl-evento-titolo">{e.titolo}</span>
 
                   <div className="atl-evento-meta">
-                    {NOME_TIPO[e.tipo] && <span className="adm-sport-tag">{NOME_TIPO[e.tipo]}</span>}
-
-                    {e.luogo && (
-                      mappa ? (
-                        <a href={mappa} target="_blank" rel="noreferrer" className="adm-inline-link">
-                          <FaMapMarkerAlt aria-hidden="true" /> {e.luogo}
-                        </a>
-                      ) : (
-                        <span><FaMapMarkerAlt aria-hidden="true" /> {e.luogo}</span>
-                      )
-                    )}
+                    <span>{[!e.tuttoIlGiorno && `ore ${ora(e.inizio)}`, NOME_TIPO[e.tipo]].filter(Boolean).join(" · ")}</span>
+                    <Luogo evento={e} />
 
                     {e.risultato && (
                       <span className="adm-risultato"><FaTrophy aria-hidden="true" /> {e.risultato}</span>
@@ -137,8 +130,7 @@ function Elenco({ titolo, voci, vuoto, passato = false, scorre = false }) {
                   {e.descrizione && <p className="atl-evento-note">{e.descrizione}</p>}
                 </div>
               </li>
-            );
-          })}
+          ))}
         </ul>
       )}
     </section>
@@ -269,18 +261,6 @@ export default function SquadraPage() {
 
   return (
     <div className="adm-page aa-pagina">
-      <div className="adm-page-head">
-        <div className="adm-head-left">
-          <p className="adm-occhiello">La tua squadra</p>
-          <h1 className="adm-page-title">{scelta?.squadra ?? "La tua squadra"}</h1>
-          <p className="adm-page-sub">
-            {scelta?.sport
-              ? `${scelta.sport} · allenamenti, partite e appuntamenti.`
-              : "Allenamenti, partite e appuntamenti della tua squadra."}
-          </p>
-        </div>
-      </div>
-
       {/* I pulsanti compaiono solo a chi ha più di una squadra: con una
           sola, una fila di scelte da cui non si può scegliere è rumore.
           Portano lo sport scritto perché è quello che distingue davvero —
@@ -299,13 +279,7 @@ export default function SquadraPage() {
                 className={`atl-squadra ${attiva ? "is-attiva" : ""}`}
                 onClick={() => { setCaricamento(true); setSceltaId(s.squadraId); }}
               >
-                {s.colore && (
-                  <span
-                    className="tnd-pallino"
-                    style={{ backgroundColor: s.colore }}
-                    aria-hidden="true"
-                  />
-                )}
+                <IconaSport sport={s.sport} />
                 <span className="atl-squadra-nome">{s.squadra}</span>
                 <span className="atl-squadra-sport">{s.sport}</span>
               </button>
@@ -313,6 +287,8 @@ export default function SquadraPage() {
           })}
         </div>
       )}
+
+      <TestataSquadra squadra={scelta} prossimo={prossimi[0]} adesso={adesso} />
 
       {errore && (
         <div className="adm-alert adm-alert-error" role="alert">
@@ -332,10 +308,10 @@ export default function SquadraPage() {
         </div>
       ) : (
         <>
-          {prossimi[0] && <Prossimo evento={prossimi[0]} />}
           <Elenco
             titolo={prossimi.length > 1 ? "Poi" : "In programma"}
             voci={prossimi.slice(1)}
+            colore={scelta?.colore}
             vuoto={prossimi.length ? "Nient'altro in programma nei prossimi mesi." : "Niente in programma nei prossimi mesi."}
           />
           {/* I già svolti scorrono dentro al riquadro dopo i primi cinque:
@@ -345,6 +321,7 @@ export default function SquadraPage() {
           <Elenco
             titolo="Già svolti"
             voci={passati}
+            colore={scelta?.colore}
             vuoto="Niente negli ultimi due mesi."
             passato
             scorre

@@ -14,6 +14,7 @@ import Tendina from "./Tendina";
 import Paginazione from "./Paginazione";
 import { usePaginazione } from "../../hooks/usePaginazione";
 import Ritratto from "./Ritratto";
+import TestaPagina from "../Interna/TestaPagina";
 import "../../css/Admin.css";
 import "../../css/admin/Sistema.css";
 import "../../css/Ritratto.css";
@@ -450,9 +451,8 @@ export default function PersonePage() {
 
   return (
     <div className="adm-page ute-pagina">
-      <div className="adm-page-head">
-        <div className="ute-testa">
-          <p className="adm-occhiello">Persone</p>
+      <TestaPagina icona={FaUsers} campo="Pallavolo">
+        <div className="adm-head-left">
           <h1 className="adm-page-title">Utenti</h1>
           <p className="adm-page-sub">
             {filtrato
@@ -474,7 +474,7 @@ export default function PersonePage() {
             <FaUserPlus /> Nuovo account
           </button>
         </div>
-      </div>
+      </TestaPagina>
 
       {errore && (
         <div className="adm-alert adm-alert-error" role="alert">

@@ -63,9 +63,9 @@ export class AuthError extends Error {}
  * Il rischio di mostrare un dato vecchio è piccolo per costruzione:
  *   - QUALUNQUE scrittura (salvataggio, cancellazione, caricamento) svuota
  *     tutto, quindi le proprie modifiche si vedono sempre subito;
- *   - resta solo quello che cambia un'altra persona nello stesso minuto,
- *     e basta ricaricare la pagina per vederlo;
- *   - /io, la sessione, non si ricorda mai: dice chi si è adesso.
+ *   - resta solo quello che cambia un'altra persona nello stesso minuto;
+ *   - /io e /novita non si ricordano mai: dicono com'è adesso. E quando
+ *     /novita dice che è arrivato qualcosa, tutto il resto si dimentica.
  */
 const DURATA_RICORDO = 60 * 1000;
 const ricordate = new Map();
@@ -76,7 +76,7 @@ export function dimenticaLetture() {
 
 function daRicordare(percorso, opzioni) {
   const metodo = (opzioni.method ?? "GET").toUpperCase();
-  return metodo === "GET" && !percorso.startsWith("/io");
+  return metodo === "GET" && !percorso.startsWith("/io") && percorso !== "/novita";
 }
 
 async function chiedi(percorso, opzioni = {}, impostazioni = {}) {
@@ -640,6 +640,11 @@ export async function getCruscotto() {
   return cruscotto;
 }
 
+/** Cosa è arrivato: la chiede da sola la pagina aperta (NovitaProvider). */
+export async function getNovita() {
+  return chiedi("/novita");
+}
+
 /* =====================================================
    Registro delle attività
    ===================================================== */
@@ -929,7 +934,7 @@ export async function riapriRichiesta(id) {
 /**
  * Approva o respinge il certificato medico di un atleta.
  *
- * Lo fa chi ha "certificato.registra": segreteria e amministratori. Per
+ * Lo fa chi ha "certificato.controlla": segreteria e amministratori. Per
  * respingere serve un motivo — "respinto" e basta costringe la famiglia a
  * telefonare per sapere cosa rifare.
  */

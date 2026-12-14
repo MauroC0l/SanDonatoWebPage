@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { FaExclamationCircle, FaPen, FaPlus, FaSearch, FaBullhorn } from "react-icons/fa";
+import {
+  FaExclamationCircle, FaPen, FaPlus, FaSearch, FaBullhorn, FaRunning, FaSitemap,
+  FaChalkboardTeacher, FaEuroSign, FaUserClock
+} from "react-icons/fa";
 import { getCruscotto, AuthError } from "../../api/adminApi";
 import { useAuth } from "../../context/auth";
 import { useArea } from "../../context/area";
+import { useNovita } from "../../context/novita";
 import { euro } from "../../utils/soldi";
 import { byteLeggibili } from "../../utils/byte";
 import { periodoLeggibile, giornoLeggibile } from "../../utils/avvisi";
@@ -49,18 +53,20 @@ function scorciatoie(capacita, area) {
 function numeriInBreve(dati, { area, soloProprie }) {
   return [
     dati.iscritti !== undefined && {
+      icona: FaRunning,
       valore: dati.iscritti,
       etichetta: soloProprie ? "atleti nelle tue squadre" : "atleti in squadra",
       a: `${area}/atleti`
     },
-    dati.squadre && { valore: dati.squadre.attive, etichetta: "squadre attive", a: `${area}/squadre` },
-    dati.allenatori && { valore: dati.allenatori.iscritti, etichetta: "allenatori iscritti", a: `${area}/allenatori` },
+    dati.squadre && { icona: FaSitemap, valore: dati.squadre.attive, etichetta: "squadre attive", a: `${area}/squadre` },
+    dati.allenatori && { icona: FaChalkboardTeacher, valore: dati.allenatori.iscritti, etichetta: "allenatori iscritti", a: `${area}/allenatori` },
     dati.quote && {
+      icona: FaEuroSign,
       valore: euro((dati.quote.incassato ?? 0) + (dati.allenatori?.incassato ?? 0)),
       etichetta: "incassati in questa stagione",
       a: `${area}/stagioni`
     },
-    dati.account && { valore: dati.account.maiEntrati, etichetta: "account mai usati", a: `${area}/utenti` }
+    dati.account && { icona: FaUserClock, valore: dati.account.maiEntrati, etichetta: "account mai usati", a: `${area}/utenti` }
   ].filter(Boolean);
 }
 
@@ -139,6 +145,7 @@ export default function HomePannello() {
   const navigate = useNavigate();
   const { user, sessionExpired } = useAuth();
   const area = useArea();
+  const { versione } = useNovita();
 
   const capacita = user?.capabilities ?? [];
   // Chi segue solo le proprie squadre: l'allenatore, e chi scrive le notizie
@@ -168,7 +175,7 @@ export default function HomePannello() {
       .finally(() => { if (attivo) setCaricamento(false); });
 
     return () => { attivo = false; };
-  }, [gestisciErrore]);
+  }, [gestisciErrore, versione]);
 
   if (caricamento) return <HomeInAttesa />;
 
@@ -184,7 +191,7 @@ export default function HomePannello() {
 
   const avvisi = avvisiStaff(dati, {
     area,
-    puoValidare: capacita.includes("certificato.registra"),
+    puoValidare: capacita.includes("certificato.controlla"),
     soloProprie
   });
   const azioni = scorciatoie(capacita, area);
@@ -242,10 +249,12 @@ export default function HomePannello() {
         <div className="hi-colonna">
           {numeri.length > 0 && (
             <Riquadro id="hi-numeri" titolo="In breve">
-              <ul className="hi-elenco">
+              <ul className="hi-numeri">
                 {numeri.map((n) => (
                   <li key={n.etichetta}>
-                    <Link to={n.a} className="hi-numero"><strong>{n.valore}</strong> {n.etichetta}</Link>
+                    <Link to={n.a} className="hi-numero">
+                      <n.icona aria-hidden="true" /> <strong>{n.valore}</strong> <span>{n.etichetta}</span>
+                    </Link>
                   </li>
                 ))}
               </ul>

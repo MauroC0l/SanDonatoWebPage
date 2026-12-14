@@ -12,35 +12,6 @@
    scrivere com'è finita — sono le più grandi e le prime che vede.
    ===================================================== */
 
-/* ---------- La testata delle pagine ----------
-   Titolo, una riga di spiegazione e, a destra (sotto sul telefono), le
-   azioni. Non usa .adm-page-head perché lì, in colonna, la parte di
-   sinistra prende come altezza la larghezza di base del flex. */
-.ev-testa {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 1rem 1.5rem;
-  margin-bottom: clamp(1.25rem, 3vw, 1.9rem);
-}
-
-.ev-testa-testo { flex: 1 1 22rem; min-width: 0; }
-
-.ev-testa-sotto {
-  max-width: 62ch;
-  margin: .45rem 0 0;
-  color: var(--adm-muted);
-  font-size: .98rem;
-  line-height: 1.5;
-}
-
-.ev-testa-azioni { display: flex; flex-wrap: wrap; gap: .6rem; }
-
-/* L'azione principale un po' più alta del solito: è quella per cui si è
-   aperta la pagina */
-.ev-btn-grande { min-height: 50px; padding-inline: 1.35rem; font-size: 1rem; }
-
 /* ---------- Com'è finita? ---------- */
 .ev-veloci {
   list-style: none;
@@ -315,11 +286,6 @@
 .ev-griglia .ev-azioni { grid-column: 1 / -1; justify-content: flex-end; padding-top: .6rem; border-top: 1px solid var(--adm-line-soft); }
 
 @media (max-width: 640px) {
-  .ev-testa-azioni { flex: 1 1 100%; }
-  .ev-testa-azioni .adm-btn { flex: 1 1 auto; }
-  /* La prima azione prende più posto della seconda */
-  .ev-testa-azioni .adm-btn-arancio { flex-grow: 2; }
-
   .ev-riga {
     grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
@@ -465,8 +431,6 @@
 /* =====================================================
    Squadre
    ===================================================== */
-
-.ev-testa-sotto a { color: var(--adm-blue); font-weight: 700; }
 
 .sq-avviso { align-items: flex-start; margin-bottom: 1.25rem; }
 .sq-avviso p { margin: .25rem 0 0; }

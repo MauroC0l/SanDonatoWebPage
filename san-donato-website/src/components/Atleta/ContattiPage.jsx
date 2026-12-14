@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  FaSave, FaExclamationCircle, FaPlus, FaTimes, FaInfoCircle
+  FaPhoneAlt, FaSave, FaExclamationCircle, FaPlus, FaTimes, FaInfoCircle
 } from "react-icons/fa";
 import { getIscrizione, salvaIscrizione, AuthError } from "../../api/adminApi";
 import { useAuth } from "../../context/auth";
 import { useDialoghi } from "../../context/dialoghi";
 import { minorenne } from "../../utils/eta";
 import Tendina from "../Admin/Tendina";
+import TestaPagina from "../Interna/TestaPagina";
 import "../../css/Admin.css";
 import "../../css/Iscrizione.css";
 import "../../css/AreaAtleta.css";
@@ -192,7 +193,7 @@ export default function ContattiPage() {
 
   return (
     <div className="adm-page adm-editor-page aa-pagina">
-      <div className="adm-page-head">
+      <TestaPagina icona={FaPhoneAlt} campo={iscrizione?.appartenenza?.sport}>
         <div className="adm-head-left">
           <h1 className="adm-page-title">I tuoi contatti</h1>
           <p className="adm-page-sub">
@@ -214,7 +215,7 @@ export default function ContattiPage() {
             </button>
           </div>
         )}
-      </div>
+      </TestaPagina>
 
       {errore && (
         <div className="adm-alert adm-alert-error" role="alert">

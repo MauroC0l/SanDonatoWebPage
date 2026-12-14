@@ -54,6 +54,7 @@ import rotta_iscrizione_sport from "./rotte/iscrizione/sport.js";
 import rotta_newsletter from "./rotte/newsletter.js";
 import rotta_notizie_index from "./rotte/notizie/index.js";
 import rotta_notizie_ultime_per_sport from "./rotte/notizie/ultime-per-sport.js";
+import rotta_novita from "./rotte/novita.js";
 import rotta_profilo from "./rotte/profilo.js";
 import rotta_recupero_password from "./rotte/recupero-password.js";
 import rotta_registrazione from "./rotte/registrazione.js";
@@ -120,6 +121,7 @@ const TABELLA = [
   ["newsletter",                     rotta_newsletter],
   ["notizie",                        rotta_notizie_index],
   ["notizie/ultime-per-sport",       rotta_notizie_ultime_per_sport],
+  ["novita",                         rotta_novita],
   ["profilo",                        rotta_profilo],
   ["recupero-password",              rotta_recupero_password],
   ["registrazione",                  rotta_registrazione],

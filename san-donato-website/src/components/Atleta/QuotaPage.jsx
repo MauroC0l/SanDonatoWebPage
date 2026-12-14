@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { FaExclamationCircle, FaReceipt, FaInfoCircle } from "react-icons/fa";
+import { FaEuroSign, FaExclamationCircle, FaReceipt, FaInfoCircle } from "react-icons/fa";
 import { getIscrizione, AuthError } from "../../api/adminApi";
 import { useAuth } from "../../context/auth";
 import { useDialoghi } from "../../context/dialoghi";
 import { euro } from "../../utils/soldi";
 import RiquadroQuota, { ElencoVersamenti } from "./RiquadroQuota";
+import TestaPagina from "../Interna/TestaPagina";
 import "../../css/Admin.css";
 import "../../css/Quota.css";
 import "../../css/AreaAtleta.css";
@@ -81,14 +82,14 @@ export default function QuotaPage() {
 
   return (
     <div className="adm-page aa-pagina">
-      <div className="adm-page-head">
+      <TestaPagina icona={FaEuroSign} campo={iscrizione?.appartenenza?.sport}>
         <div className="adm-head-left">
           <h1 className="adm-page-title">La tua quota</h1>
           <p className="adm-page-sub">
             Quanto resta da pagare quest&apos;anno, e quello che hai già versato.
           </p>
         </div>
-      </div>
+      </TestaPagina>
 
       {errore && (
         <div className="adm-alert adm-alert-error" role="alert">

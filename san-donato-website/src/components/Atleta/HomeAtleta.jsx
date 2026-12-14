@@ -5,6 +5,7 @@ import {
 } from "react-icons/fa";
 import { getCruscotto, getIscrizione, AuthError } from "../../api/adminApi";
 import { useAuth } from "../../context/auth";
+import { useNovita } from "../../context/novita";
 import datiContatti from "../../data/Contatti.json";
 import { leggiOrario, statoSegreteria } from "../Contatti/orari";
 import {
@@ -95,6 +96,7 @@ function frase(appartenenza, avvisi) {
 export default function HomeAtleta() {
   const navigate = useNavigate();
   const { user, sessionExpired, ricarica } = useAuth();
+  const { versione } = useNovita();
 
   const [dati, setDati] = useState(null);
   const [iscrizione, setIscrizione] = useState(null);
@@ -132,7 +134,7 @@ export default function HomeAtleta() {
       .finally(() => { if (attivo) setCaricamento(false); });
 
     return () => { attivo = false; };
-  }, [leggi, gestisciErrore]);
+  }, [leggi, gestisciErrore, versione]);
 
   // Scelto lo sport cambia anche l'account, che adesso aspetta una squadra
   const dopoLoSport = async () => {

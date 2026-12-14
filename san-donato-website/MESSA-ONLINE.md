@@ -367,6 +367,29 @@ node --env-file=.env.demo scripts/nuovo-admin.mjs           # scrive
 Crea quell'account e toglie quello di prova. Lo stesso comando serve a
 rientrare se l'amministratore dimentica la password.
 
+## 3-sexies. Notifiche dal vivo
+
+Una richiesta d'iscrizione compare in segreteria da sola, e chi aspetta una
+squadra vede quando gliela danno. Non serve nessun servizio in più: la pagina
+aperta chiede ogni 15 secondi se c'è qualcosa di nuovo.
+
+**Costa zero**, dentro ai piani gratuiti. I conti, con i limiti controllati il 14
+dicembre 2026 e tre persone che tengono la pagina aperta due ore al giorno:
+
+| Cosa si consuma | In un mese | Compreso nel gratuito |
+|---|---|---|
+| Richieste a Vercel | 43.000 | 1.000.000 |
+| Dati in uscita da Neon | 0,12 GB (2,7 KB l'una) | 5 GB |
+| Ore di database acceso | quelle in cui qualcuno usa il sito | circa 400 |
+
+La terza è quella da guardare: finché arrivano domande il database non si
+spegne. Per questo la pagina **smette dopo mezz'ora** senza un tocco e riparte al
+primo movimento, e una scheda nascosta chiede solo una volta al minuto. I tempi
+sono in cima a `src/context/NovitaProvider.jsx`.
+
+Se un giorno le 400 ore non bastassero, un'ora di database in più costa circa 3
+centesimi (Neon Launch, 0,106 $ per unità di calcolo: qui se ne usa un quarto).
+
 ## 4. Controlli dopo il primo deploy
 
 Nell'ordine, perché ognuno dipende dal precedente:

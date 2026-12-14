@@ -309,29 +309,10 @@ a:hover > .hi-avviso-azione.is-principale { background: #0a3a72; }
   gap: .95rem;
   padding: .75rem 1.15rem;
 }
-.hi-evento-data {
-  display: grid;
-  justify-items: center;
-  width: 3.1rem;
-  padding: .3rem 0 .35rem;
-  border-top: 3px solid var(--hi-colore);
-  border-radius: 4px;
-  background: var(--adm-surface-2);
-  color: var(--adm-muted);
-  font-size: .74rem;
-  font-weight: 600;
-  line-height: 1.2;
-}
-.hi-evento-data strong {
-  color: var(--adm-navy);
-  font-size: 1.28rem;
-  font-weight: 900;
-  line-height: 1.1;
-  letter-spacing: -.03em;
-  font-variant-numeric: tabular-nums;
-}
 .hi-evento-corpo { display: grid; justify-items: start; gap: .1rem; min-width: 0; }
 .hi-evento-titolo { font-size: .98rem; font-weight: 800; line-height: 1.3; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.hi-evento-dettagli strong { color: var(--adm-ink); font-weight: 700; }
+.hi-evento-dettagli .is-vicino { color: var(--adm-arancio-testo); }
 .hi-evento-dettagli,
 .hi-evento-luogo { color: var(--adm-ink-2); font-size: .87rem; line-height: 1.45; overflow-wrap: anywhere; }
 .hi-evento-luogo { display: inline-flex; align-items: baseline; gap: .4rem; }
@@ -342,23 +323,34 @@ a.hi-evento-luogo:hover { text-decoration: underline; text-underline-offset: 3px
 
 /* ---------- Colonna di destra ---------- */
 
+/* I numeri a coppie: si guardano insieme, non uno per riga */
+.hi-numeri { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin: 0; padding: .1rem 1.15rem 1.15rem; list-style: none; }
+.hi-numeri > li { display: grid; }
+/* Dispari, l'ultimo prende tutta la riga */
+.hi-numeri > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .hi-numero {
-  display: flex;
-  align-items: baseline;
-  gap: .5rem;
-  min-height: 2.75rem;
-  padding: .6rem 1.15rem;
-  color: var(--adm-ink-2);
-  font-size: .92rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  gap: .05rem .5rem;
+  min-height: 4.5rem;
+  padding: .65rem .8rem;
+  border: 1px solid var(--adm-line);
+  border-radius: var(--adm-r-m);
 }
+.hi-numero svg { grid-area: 1 / 2; color: var(--adm-blue); font-size: 1rem; opacity: .75; }
 .hi-numero strong {
-  color: var(--adm-ink);
-  font-size: 1.12rem;
+  grid-area: 1 / 1;
+  color: var(--adm-navy);
+  font-size: 1.35rem;
   font-weight: 900;
-  letter-spacing: -.02em;
+  line-height: 1.15;
+  letter-spacing: -.03em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+.hi-numero span { grid-column: 1 / -1; color: var(--adm-ink-2); font-size: .84rem; line-height: 1.35; }
+.hi-numero:hover { border-color: var(--adm-blue-line); }
 
 .hi-notizia { display: grid; grid-template-columns: 4rem minmax(0, 1fr); align-items: center; gap: .85rem; padding: .7rem 1.15rem; }
 .hi-notizia-foto {

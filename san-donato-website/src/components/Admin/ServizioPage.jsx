@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { FaArrowLeft, FaSave, FaTimes, FaExclamationCircle, FaPencilAlt } from "react-icons/fa";
+import { FaWallet, FaArrowLeft, FaSave, FaTimes, FaExclamationCircle, FaPencilAlt } from "react-icons/fa";
 import { listSpese, listCategorieServizi, creaServizio, modificaServizio, AuthError } from "../../api/adminApi";
 import { useAuth } from "../../context/auth";
 import { useArea } from "../../context/area";
@@ -9,6 +9,7 @@ import { versoCampo, daCampo } from "../../utils/soldi";
 import Tendina from "./Tendina";
 import CampoData from "./CampoData";
 import GestioneCategorieServizi from "./GestioneCategorieServizi";
+import TestaPagina from "../Interna/TestaPagina";
 import "../../css/Admin.css";
 import "../../css/admin/Spese.css";
 
@@ -185,12 +186,11 @@ export default function ServizioPage() {
   return (
     <div className="adm-page spe-pagina">
       {indietro}
-      <div className="adm-page-head">
+      <TestaPagina icona={FaWallet} campo="Pallavolo">
         <div className="adm-head-left">
-          <p className="adm-occhiello">Spese sito</p>
           <h1 className="adm-page-title">{nuovo ? "Nuovo servizio" : `Modifica "${m.nome}"`}</h1>
         </div>
-      </div>
+      </TestaPagina>
 
       <form className="adm-panel spe-modulo" onSubmit={salva}>
         <div className="spe-griglia">

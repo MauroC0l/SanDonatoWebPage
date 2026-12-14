@@ -200,29 +200,13 @@
   .prs-linguetta { transition: none; }
 }
 
-/* L'occhiello sopra al titolo, su una riga sua: .adm-head-left mette i
-   figli in fila, e "PERSONE" finiva accanto ad "Atleti" */
-.prs-pagina .adm-head-left > .adm-occhiello { flex-basis: 100%; margin-bottom: 0; }
-/* Sul telefono la testata va in colonna, e la base di 20rem del blocco
-   del titolo diventava un'altezza: tre righe sparse su mezzo schermo */
-@media (max-width: 900px) {
-  .prs-pagina .adm-head-left { flex-basis: auto; }
-}
-
 /* =====================================================
    La scheda di un atleta
    ===================================================== */
 
 .prs-indietro { margin-bottom: 1rem; }
 
-.prs-testata {
-  display: flex;
-  align-items: center;
-  gap: 1rem 1.25rem;
-  margin-bottom: 1.25rem;
-}
 .prs-testata-chi { display: grid; gap: .3rem; min-width: 0; }
-.prs-testata-chi .adm-occhiello { margin: 0; }
 .prs-testata-chi .adm-page-title { font-size: clamp(1.6rem, 3.4vw, 2.3rem); }
 
 .prs-testata-dati {
@@ -242,7 +226,9 @@
   display: inline-block;
   color: var(--adm-line-strong);
 }
-.prs-testata-nota { color: var(--adm-muted); font-size: .84rem; }
+.prs-testata-sport { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .3rem .45rem; }
+.prs-testata-dati > .prs-testata-nota { flex-basis: 100%; color: var(--adm-muted); font-size: .84rem; }
+.prs-testata-dati > .prs-testata-nota::before { content: none; }
 
 /* ---------- Le due domande: può giocare? ha pagato? ---------- */
 .prs-stati {
@@ -390,7 +376,6 @@
 .prs-ancora:focus { outline: none; }
 .prs-ancora:focus-visible { outline: 3px solid var(--adm-arancio); outline-offset: 2px; }
 
-.prs-campi-cert { display: grid; gap: .1rem; margin-top: .5rem; }
 
 /* ---------- Contatti ---------- */
 .prs-contatti-griglia {

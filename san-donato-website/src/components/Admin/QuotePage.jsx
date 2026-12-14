@@ -10,6 +10,7 @@ import {
 import { useAuth } from "../../context/auth";
 import { useDialoghi } from "../../context/dialoghi";
 import { euro, daCampo, versoCampo } from "../../utils/soldi";
+import TestaPagina from "../Interna/TestaPagina";
 import "../../css/Admin.css";
 import "../../css/admin/Persone.css";
 
@@ -384,9 +385,8 @@ export default function QuotePage() {
 
   return (
     <div className="adm-page prs-pagina">
-      <div className="adm-page-head">
+      <TestaPagina icona={FaEuroSign} campo="Basket">
         <div className="adm-head-left">
-          <p className="adm-occhiello">Soldi</p>
           <h1 className="adm-page-title">Quote</h1>
           <p className="adm-page-sub">
             Le tariffe della stagione. Chi assegna una quota sceglie fra
@@ -405,7 +405,7 @@ export default function QuotePage() {
             </button>
           </div>
         )}
-      </div>
+      </TestaPagina>
 
       {errore && (
         <div className="adm-alert adm-alert-error" role="alert">

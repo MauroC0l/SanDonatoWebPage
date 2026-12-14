@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
-  FaArrowLeft, FaSave, FaTimes, FaEye, FaExclamationCircle, FaImage, FaUpload, FaImages,
+  FaBullhorn, FaArrowLeft, FaSave, FaTimes, FaEye, FaExclamationCircle, FaImage, FaUpload, FaImages,
   FaTrashAlt, FaNewspaper, FaRegCalendarAlt, FaInfoCircle
 } from "react-icons/fa";
 import { getAvviso, creaAvviso, modificaAvviso, listPosts, uploadMedia, AuthError } from "../../api/adminApi";
@@ -14,6 +14,7 @@ import Tendina from "./Tendina";
 import CampoData from "./CampoData";
 import SceltaDallaLibreria from "./SceltaDallaLibreria";
 import AvvisoPopup from "../AvvisoPopup";
+import TestaPagina from "../Interna/TestaPagina";
 import "../../css/Admin.css";
 import "../../css/admin/Avvisi.css";
 
@@ -236,15 +237,14 @@ export default function AvvisoPage() {
   return (
     <div className="adm-page avv-pagina">
       {indietro}
-      <div className="adm-page-head">
+      <TestaPagina icona={FaBullhorn} campo="Basket">
         <div className="adm-head-left">
-          <p className="adm-occhiello">Pop up</p>
           <h1 className="adm-page-title">{titoloPagina}</h1>
           {rimetti && (
             <p className="adm-page-sub">Il periodo di prima è finito: scegli i giorni nuovi in cui si apre.</p>
           )}
         </div>
-      </div>
+      </TestaPagina>
 
       <form className="avv-modulo" onSubmit={salva}>
         {/* ---------- Cosa mostra ---------- */}

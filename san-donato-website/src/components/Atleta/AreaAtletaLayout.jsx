@@ -5,11 +5,13 @@ import {
 } from "react-icons/fa";
 import { useAuth } from "../../context/auth";
 import { areaDi, AREA_ATLETA } from "../../utils/percorsi";
+import NovitaProvider from "../../context/NovitaProvider";
 import NavigazioneMobile from "../Admin/NavigazioneMobile";
 import Ritratto from "../Admin/Ritratto";
 import { MARCHIO } from "../AllPages/marchio";
 
 import "../../css/Admin.css";
+import "../../css/Interna.css";
 import "../../css/Ritratto.css";
 
 /**
@@ -91,6 +93,7 @@ export default function AreaAtletaLayout() {
   };
 
   return (
+    <NovitaProvider>
     <div className="adm-shell">
       <header className="adm-topbar">
         <div className="adm-topbar-alta">
@@ -165,5 +168,6 @@ export default function AreaAtletaLayout() {
         onEsci={handleLogout}
       />
     </div>
+    </NovitaProvider>
   );
 }

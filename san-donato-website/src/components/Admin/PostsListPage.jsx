@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   FaPlus, FaSearch, FaPencilAlt, FaTrashAlt, FaExternalLinkAlt,
-  FaExclamationCircle, FaImage, FaThLarge, FaBars, FaUndo, FaDumpster,
+  FaExclamationCircle, FaThLarge, FaBars, FaUndo, FaDumpster,
   FaNewspaper, FaRegClock, FaRegEdit, FaCheckCircle, FaLayerGroup
 } from "react-icons/fa";
 import {
@@ -15,6 +15,9 @@ import { useDialoghi } from "../../context/dialoghi";
 import { useVista } from "../../hooks/useVista";
 import Tendina from "./Tendina";
 import ScambiaVista from "./ScambiaVista";
+import ChipSport from "../Interna/ChipSport";
+import SenzaFoto from "../Interna/SenzaFoto";
+import TestaPagina from "../Interna/TestaPagina";
 import "../../css/Admin.css";
 import "../../css/admin/Notizie.css";
 
@@ -248,9 +251,8 @@ export default function PostsListPage() {
 
   return (
     <div className="adm-page ntz-pagina">
-      <header className="adm-page-head ntz-testa">
-        <div>
-          <p className="adm-occhiello">Comunicazione</p>
+      <TestaPagina icona={FaNewspaper} campo="Basket">
+        <div className="adm-head-left">
           <h1 className="adm-page-title">Notizie</h1>
           <p className="adm-page-sub">
             {loading
@@ -263,10 +265,12 @@ export default function PostsListPage() {
         {/* "Nuova notizia" c'è sempre, anche nel cestino: è il gesto per cui
             si entra qui nove volte su dieci. Svuotare il cestino sta dentro
             al cestino, accanto alla spiegazione dei trenta giorni. */}
-        <Link to={`${area}/notizie/nuova`} className="adm-btn adm-btn-primary ntz-nuova">
-          <FaPlus /> Nuova notizia
-        </Link>
-      </header>
+        <div className="adm-head-actions">
+          <Link to={`${area}/notizie/nuova`} className="adm-btn adm-btn-primary">
+            <FaPlus /> Nuova notizia
+          </Link>
+        </div>
+      </TestaPagina>
 
       {/* Gli stati come linguette su una riga sola: sul telefono scorrono
           di lato invece di andare a capo su tre righe. Il cestino in fondo
@@ -388,7 +392,7 @@ export default function PostsListPage() {
               <div className="adm-post-thumb">
                 {post.image
                   ? <img src={post.image} alt="" loading="lazy" />
-                  : <span className="adm-thumb-empty"><FaImage /></span>}
+                  : <SenzaFoto />}
               </div>
 
               <div className="adm-post-main">
@@ -407,7 +411,7 @@ export default function PostsListPage() {
                       {STATUS_LABEL[post.status] || post.status}
                     </span>
                   )}
-                  <span className="adm-sport-tag">{post.sport}</span>
+                  <ChipSport sport={post.sport} />
                   {(post.etichette ?? []).map((e) => (
                     <span className="adm-categoria-tag" key={e.id}>{e.nome}</span>
                   ))}

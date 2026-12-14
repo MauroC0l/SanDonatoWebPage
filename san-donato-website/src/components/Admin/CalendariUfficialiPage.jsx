@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
-  FaPlus, FaSyncAlt, FaPencilAlt, FaSave, FaExternalLinkAlt, FaExclamationCircle,
+  FaCalendarCheck, FaPlus, FaSyncAlt, FaPencilAlt, FaSave, FaExternalLinkAlt, FaExclamationCircle,
   FaExclamationTriangle, FaCheckCircle, FaFolderOpen, FaTimes, FaChevronDown
 } from "react-icons/fa";
 import {
@@ -12,6 +12,7 @@ import { useAuth } from "../../context/auth";
 import { useArea } from "../../context/area";
 import { useDialoghi } from "../../context/dialoghi";
 import Tendina from "./Tendina";
+import TestaPagina from "../Interna/TestaPagina";
 import "../../css/Admin.css";
 import "../../css/admin/Partite.css";
 import "../../css/CalendariUfficiali.css";
@@ -585,18 +586,17 @@ export default function CalendariUfficialiPage() {
 
   return (
     <div className="adm-page">
-      <header className="ev-testa">
-        <div className="ev-testa-testo">
-          <p className="adm-occhiello">Dalle federazioni</p>
+      <TestaPagina icona={FaCalendarCheck} campo="Calcio">
+        <div className="adm-head-left">
           <h1 className="adm-page-title">Calendari ufficiali</h1>
-          <p className="ev-testa-sotto">
+          <p className="adm-page-sub">
             I tornei delle federazioni, con i gironi in cui gioca una nostra squadra. Orari e
             risultati si aggiornano da soli ogni notte. Ogni girone si assegna alla sua squadra
             aprendo il torneo qui sotto, oppure dalla pagina <Link to={`${area}/squadre`}>Squadre</Link>.
           </p>
         </div>
 
-        <div className="ev-testa-azioni">
+        <div className="adm-head-actions">
           <button
             type="button" className="adm-btn adm-btn-ghost"
             onClick={() => leggi(null)} disabled={letturaInCorso || !dati.fonti.some((f) => f.attiva)}
@@ -608,7 +608,7 @@ export default function CalendariUfficialiPage() {
             <FaPlus /> Nuovo torneo
           </button>
         </div>
-      </header>
+      </TestaPagina>
 
       {errore && (
         <div className="adm-alert adm-alert-error" role="alert">

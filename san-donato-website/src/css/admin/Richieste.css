@@ -18,6 +18,9 @@
 }
 .ric-come em { font-style: normal; font-weight: 700; color: var(--adm-navy); }
 
+.ric .adm-toolbar { justify-content: flex-start; }
+.ric .adm-search { flex: 1 1 16rem; }
+
 .ric-elenco {
   list-style: none;
   display: grid;
@@ -47,21 +50,6 @@
   gap: .9rem;
   min-width: 0;
 }
-
-.ric-iniziali {
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 8px;
-  background: var(--adm-navy);
-  color: #fff;
-  font-size: 1rem;
-  font-weight: 800;
-  letter-spacing: .02em;
-}
-.ric-iniziali.is-spenta { background: var(--adm-line-soft); color: var(--adm-ink-2); }
 
 .ric-chi-testo { flex: 1; min-width: 0; display: grid; gap: .3rem; }
 
@@ -131,6 +119,24 @@
 }
 
 /* ---------- La decisione ---------- */
+
+/* Sul computer chi è a sinistra e la decisione accanto: in uno schermo ci
+   stanno tre richieste invece di una e mezza */
+@media (min-width: 1000px) {
+  .ric-scheda:not(.ric-decisa) {
+    grid-template-columns: minmax(17rem, 5fr) minmax(0, 7fr);
+    align-items: center;
+    gap: .9rem 1.75rem;
+  }
+  .ric-scheda:not(.ric-decisa) .ric-decisione {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 0 0 0 1.75rem;
+    border-top: 0;
+    border-left: 1px solid var(--adm-line-soft);
+  }
+  .ric-scheda .ric-nota { grid-column: 1 / -1; }
+}
 
 .ric-decisione {
   display: grid;
@@ -224,7 +230,6 @@
   box-shadow: var(--adm-shadow-s);
 }
 .ric-decisa .ric-nome { font-size: 1.02rem; }
-.ric-decisa .ric-iniziali { width: 40px; height: 40px; border-radius: 8px; font-size: .85rem; }
 .ric-riapri { flex-shrink: 0; align-self: center; }
 
 /* ---------- Attesa ---------- */
@@ -236,7 +241,6 @@
 
 @media (max-width: 760px) {
   .ric-scheda { padding: 1rem; }
-  .ric-iniziali { width: 42px; height: 42px; border-radius: 8px; font-size: .9rem; }
 
   /* Una squadra per riga se i nomi sono lunghi: il tocco resta largo */
   .ric-squadra { flex: 1 1 auto; }

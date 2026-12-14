@@ -87,11 +87,9 @@ describe("l'allenatore e le quote", () => {
 });
 
 describe("la segreteria", () => {
-  it("tiene i conti e registra il certificato medico", () => {
-    // L'eccezione concordata: il certificato arriva spesso su carta, e
-    // qualcuno lo deve pur registrare.
+  it("tiene i conti e controlla i certificati", () => {
     expect(puo(utente("segreteria"), "quote.gestisci")).toBe(true);
-    expect(puo(utente("segreteria"), "certificato.registra")).toBe(true);
+    expect(puo(utente("segreteria"), "certificato.controlla")).toBe(true);
   });
 
   it("non amministra gli account né le squadre", () => {

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useArea } from "../../context/area";
 import {
-  FaPlus, FaPencilAlt, FaTrashAlt, FaExternalLinkAlt,
+  FaWallet, FaPlus, FaPencilAlt, FaTrashAlt, FaExternalLinkAlt,
   FaExclamationCircle, FaExclamationTriangle, FaCheckCircle, FaPowerOff,
   FaDatabase, FaCloud, FaServer, FaEnvelope, FaGlobe, FaCalendarCheck,
   FaCodeBranch, FaPuzzlePiece, FaPlug
@@ -12,6 +12,7 @@ import { useAuth } from "../../context/auth";
 import { useDialoghi } from "../../context/dialoghi";
 import { euro } from "../../utils/soldi";
 import { byteLeggibili } from "../../utils/byte";
+import TestaPagina from "../Interna/TestaPagina";
 import "../../css/Admin.css";
 import "../../css/admin/Spese.css";
 
@@ -222,9 +223,8 @@ export default function SpesePage() {
 
   return (
     <div className="adm-page spe-pagina">
-      <div className="adm-page-head">
+      <TestaPagina icona={FaWallet} campo="Pallavolo">
         <div className="adm-head-left">
-          <p className="adm-occhiello">Sistema</p>
           <h1 className="adm-page-title">Spese sito</h1>
           <p className="adm-page-sub">
             I servizi esterni su cui si regge il sito: a cosa servono, con quale
@@ -238,7 +238,7 @@ export default function SpesePage() {
             <FaPlus aria-hidden="true" /> Aggiungi un servizio
           </button>
         </div>
-      </div>
+      </TestaPagina>
 
       {/* ---------- I conti ---------- */}
       <section className="spe-cifre" aria-label="Riepilogo delle spese">

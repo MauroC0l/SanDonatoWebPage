@@ -18,6 +18,8 @@ import Tendina from "./Tendina";
 import SceltaLuogo from "./SceltaLuogo";
 import CampoData from "./CampoData";
 import { esitoDi } from "./esitoPerSport";
+import ChipSport from "../Interna/ChipSport";
+import "../../css/Interna.css";
 import "../../css/Admin.css";
 import "../../css/admin/Partite.css";
 
@@ -487,7 +489,7 @@ export default function EventoEditorPage({ genere = "partite" }) {
     >
       <h2 className="adm-panel-title" id="ev-esito-titolo">
         <FaTrophy aria-hidden="true" /> {!eUnaPartita ? "Diretta" : esitoInCima ? "Com'è finita?" : "Risultato e diretta"}
-        {sportInVigore && eUnaPartita && <span className="adm-sport-tag">{sportInVigore}</span>}
+        {sportInVigore && eUnaPartita && <ChipSport sport={sportInVigore} />}
       </h2>
 
       {/* Un allenamento non ha un risultato: i campi restano in archivio

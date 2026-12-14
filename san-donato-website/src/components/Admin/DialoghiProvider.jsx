@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { Link } from "react-router-dom";
 import {
   FaCheckCircle, FaExclamationCircle, FaInfoCircle, FaTimes,
-  FaExclamationTriangle
+  FaExclamationTriangle, FaBell
 } from "react-icons/fa";
 import { DialoghiContext } from "../../context/dialoghi";
 import "../../css/Dialoghi.css";
@@ -20,6 +21,7 @@ import "../../css/Dialoghi.css";
  *
  *   avvisa(testo, tipo)   riquadro temporaneo in alto a destra
  *   avvisa(testo, tipo, { permanente: true })  resta finché non lo si chiude
+ *   avvisa(testo, tipo, { durata, azione: { testo, a } })  con un collegamento
  *   conferma({...})       finestra sì/no, restituisce una promessa booleana
  *   confermaConSpunta()   come sopra ma con una casella: { ok, spuntato }
  *   chiediTesto({...})    finestra con un campo, restituisce testo o null
@@ -39,7 +41,9 @@ const DURATA = {
 const ICONA = {
   ok: FaCheckCircle,
   errore: FaExclamationCircle,
-  info: FaInfoCircle
+  info: FaInfoCircle,
+  // È arrivato qualcosa mentre la pagina era aperta (NovitaProvider)
+  novita: FaBell
 };
 
 function Avviso({ avviso, chiudi }) {
@@ -53,6 +57,11 @@ function Avviso({ avviso, chiudi }) {
     >
       <Icona className="dlg-avviso-icona" aria-hidden="true" />
       <span className="dlg-avviso-testo">{avviso.testo}</span>
+      {avviso.azione && (
+        <Link to={avviso.azione.a} className="dlg-avviso-azione" onClick={() => chiudi(avviso.id)}>
+          {avviso.azione.testo}
+        </Link>
+      )}
       <button
         type="button"
         className="dlg-avviso-chiudi"
@@ -221,7 +230,7 @@ export function DialoghiProvider({ children }) {
    * una password provvisoria appena impostata. Quattro secondi non bastano
    * per leggerla, girarsi e dettarla, e sparita non si recupera più.
    */
-  const avvisa = useCallback((testo, tipo = "ok", { permanente = false } = {}) => {
+  const avvisa = useCallback((testo, tipo = "ok", { permanente = false, durata = null, azione = null } = {}) => {
     if (!testo) return undefined;
 
     const id = ++contatore.current;
@@ -232,11 +241,11 @@ export function DialoghiProvider({ children }) {
       // sarebbe il modo peggiore di perdere una password.
       const restano = prima.filter((a) => a.permanente);
       const passeggeri = prima.filter((a) => !a.permanente).slice(-2);
-      return [...restano, ...passeggeri, { id, testo: String(testo), tipo, permanente }];
+      return [...restano, ...passeggeri, { id, testo: String(testo), tipo, permanente, azione }];
     });
 
     if (!permanente) {
-      timer.current.set(id, setTimeout(() => chiudi(id), DURATA[tipo] ?? DURATA.info));
+      timer.current.set(id, setTimeout(() => chiudi(id), durata ?? DURATA[tipo] ?? DURATA.info));
     }
     return id;
   }, [chiudi]);

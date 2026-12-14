@@ -1619,15 +1619,6 @@ textarea.adm-input { min-height: 6rem; }
 }
 .adm-post-thumb img { width: 100%; height: 100%; object-fit: cover; }
 
-.adm-thumb-empty {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #9aa7ba;
-}
-
 .adm-post-main { flex: 1; min-width: 0; }
 
 .adm-post-title {
@@ -2989,34 +2980,20 @@ svg.adm-empty-icon {
 
 /* ---------- Calendario dell'atleta (scope: atl-) ---------- */
 
-.atl-eventi { list-style: none; display: grid; gap: 0.5rem; margin: 0; padding: 0; }
+.atl-eventi { list-style: none; display: grid; margin: 0; padding: 0; }
 
 .atl-evento {
   display: grid;
   /* Quando a sinistra, cosa a destra: si scorre la colonna delle date
      cercando "domenica", che è il modo in cui la domanda si pone. */
-  grid-template-columns: 9.5rem minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
   gap: 0.25rem 1rem;
 
-  padding: 0.7rem 0.85rem;
-  background: var(--adm-line-soft);
-  border-radius: 6px;
+  padding: 0.6rem 0;
 }
+.atl-evento + .atl-evento { border-top: 1px solid var(--adm-line-soft); }
 .atl-evento.is-passato { opacity: .72; }
-
-.atl-evento-quando { display: grid; gap: 1px; }
-
-.atl-evento-giorno {
-  font-size: 0.82rem;
-  font-weight: 700;
-  text-transform: capitalize;
-}
-.atl-evento-ora {
-  font-size: 0.95rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  color: var(--adm-blue);
-}
 
 .atl-evento-cosa { min-width: 0; display: grid; gap: 0.3rem; }
 .atl-evento-titolo { font-weight: 600; font-size: 0.95rem; overflow-wrap: anywhere; }
@@ -3037,16 +3014,6 @@ svg.adm-empty-icon {
   line-height: 1.45;
   color: var(--adm-muted);
   white-space: pre-line;
-}
-
-@media (max-width: 560px) {
-  .atl-evento { grid-template-columns: 1fr; }
-  .atl-evento-quando {
-    grid-auto-flow: column;
-    justify-content: start;
-    gap: 0.5rem;
-    align-items: baseline;
-  }
 }
 
 /* ---------- Modifiche non salvate ---------- */
@@ -4421,7 +4388,6 @@ a.hom-tessera:hover { border-color: var(--adm-blue); background: #fbfcfe; }
 .adm-stg-var.is-su { color: var(--adm-ok); }
 .adm-stg-var.is-giu { color: var(--adm-danger); }
 .adm-stg-sport { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.7rem 0 0; padding: 0; }
-.adm-stg-sport li { padding: 0.15rem 0.6rem; border-radius: 6px; background: var(--adm-blue-soft); color: var(--adm-blue-dark); font-size: 0.82rem; }
 .adm-stg-barra { height: 0.55rem; border-radius: 2px; background: var(--adm-line-soft); overflow: hidden; margin: 0.8rem 0 0.35rem; }
 .adm-stg-barra > span { display: block; height: 100%; background: var(--adm-ok); }
 
@@ -4645,8 +4611,28 @@ a.hom-tessera:hover { border-color: var(--adm-blue); background: #fbfcfe; }
 .adm-badge-conta.is-attenzione { background: #b86200; }
 .adm-badge-conta.is-ok { background: var(--adm-ok); }
 .adm-badge-conta.is-neutro { background: var(--adm-line-soft); color: var(--adm-ink-2); }
-.adm-nav-link .adm-badge-conta { min-width: 1.3rem; height: 1.3rem; font-size: .7rem; background: var(--adm-danger); }
-.adm-nav-link.is-active .adm-badge-conta { background: #fff; color: #c2410c; }
+.adm-nav-link .adm-badge-conta { min-width: 1.3rem; height: 1.3rem; padding: 0 .35rem; font-size: .72rem; background: var(--adm-arancio); color: var(--adm-notte); }
+.adm-nav-link.is-active .adm-badge-conta { background: #fff; color: #a83a00; }
+/* Nella colonna i numeri stanno incolonnati contro il bordo */
+.adm-shell.is-laterale .adm-nav-link .adm-badge-conta { margin-left: auto; }
+/* Sul telefono, sull'angolo dell'icona */
+.adm-barra-voce,
+.adm-menu-voce { position: relative; }
+.adm-barra-voce .adm-badge-conta,
+.adm-menu-voce .adm-badge-conta {
+  position: absolute;
+  top: .2rem;
+  left: calc(50% + .35rem);
+  min-width: 1.2rem;
+  height: 1.2rem;
+  padding: 0 .3rem;
+  overflow: visible;
+  border: 2px solid var(--adm-surface);
+  background: var(--adm-danger);
+  color: #fff;
+  font-size: .68rem;
+  box-sizing: content-box;
+}
 
 /* ---------- Passi numerati ----------
    <ol class="adm-passi">
@@ -4743,12 +4729,37 @@ a.hom-tessera:hover { border-color: var(--adm-blue); background: #fbfcfe; }
   padding: clamp(2rem, 6vw, 3.25rem) 1.5rem;
   border: 1px solid rgba(0, 43, 92, .08);
   border-radius: var(--adm-r-xl);
-  background:
-    radial-gradient(60% 80% at 50% 0%, var(--adm-arancio-soft), transparent 70%),
-    var(--adm-surface);
-  box-shadow: var(--adm-shadow);
+  background: var(--adm-surface);
+  box-shadow: var(--adm-shadow-s);
   text-align: center;
 }
+/* La lunetta dell'area dietro all'icona, con la sua linea: il campo è pronto,
+   manca chi gioca */
+.adm-vuoto-amico::before,
+.adm-vuoto-amico::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+.adm-vuoto-amico::before {
+  top: calc(clamp(2rem, 6vw, 3.25rem) + 34px);
+  left: 50%;
+  width: 9rem;
+  height: 9rem;
+  border: 1.5px solid var(--adm-blue-line);
+  border-radius: 50%;
+  opacity: .7;
+  translate: -50% -50%;
+  /* Solo la metà sopra alla riga: sotto passerebbe sul titolo */
+  clip-path: inset(0 0 50% 0);
+}
+.adm-vuoto-amico::after {
+  top: calc(clamp(2rem, 6vw, 3.25rem) + 34px);
+  inset-inline: 0;
+  border-top: 1.5px solid var(--adm-blue-line);
+  opacity: .7;
+}
+.adm-vuoto-amico > * { position: relative; z-index: 1; }
 .adm-vuoto-amico .adm-vuoto-icona {
   display: grid;
   place-items: center;

@@ -1,7 +1,11 @@
 import { Link } from "react-router-dom";
-import { FaArrowRight, FaCheck, FaCheckCircle, FaMapMarkerAlt, FaNewspaper } from "react-icons/fa";
+import { FaArrowRight, FaCheck, FaCheckCircle, FaMapMarkerAlt } from "react-icons/fa";
 import { linkMappa } from "../../utils/linkMappa";
+import { fraQuanto } from "../../utils/fraQuanto";
+import DataGrande from "../Interna/DataGrande";
+import SenzaFoto from "../Interna/SenzaFoto";
 import "../../css/Admin.css";
+import "../../css/Interna.css";
 import "../../css/HomeInterna.css";
 
 /**
@@ -169,18 +173,16 @@ export function Appuntamenti({ eventi, linkDi, adesso }) {
   return (
     <ul className="hi-elenco">
       {eventi.map((e) => {
-        const d = new Date(e.inizio);
+        const fra = fraQuanto(e.inizio, adesso);
         const nonSulSito = e.visibileDal && new Date(e.visibileDal) > adesso;
         const corpo = (
           <>
-            <span className="hi-evento-data" style={{ "--hi-colore": e.colore || "#8a97aa" }}>
-              <span>{d.toLocaleDateString("it-IT", { weekday: "short" })}</span>
-              <strong>{d.getDate()}</strong>
-              <span>{d.toLocaleDateString("it-IT", { month: "short" })}</span>
-            </span>
+            <DataGrande quando={e.inizio} colore={e.colore} />
             <span className="hi-evento-corpo">
               <span className="hi-evento-titolo">{e.titolo}</span>
               <span className="hi-evento-dettagli">
+                {fra && <strong className={fra === "Oggi" || fra === "Domani" ? "is-vicino" : ""}>{fra}</strong>}
+                {fra && " · "}
                 {[
                   !e.tuttoIlGiorno && `ore ${ora(e.inizio)}`,
                   NOME_TIPO[e.tipo] ?? "Evento",
@@ -219,7 +221,7 @@ export function Notizie({ notizie, linkDi, adesso }) {
           <li key={n.id}>
             <Link to={linkDi(n)} className="hi-notizia">
               <span className="hi-notizia-foto" aria-hidden="true">
-                {n.copertina ? <img src={n.copertina} alt="" loading="lazy" decoding="async" /> : <FaNewspaper />}
+                {n.copertina ? <img src={n.copertina} alt="" loading="lazy" decoding="async" /> : <SenzaFoto />}
               </span>
               <span className="hi-notizia-corpo">
                 <span className="hi-notizia-titolo">{n.titolo}</span>

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
-  FaPlus, FaPencilAlt, FaTrashAlt, FaExclamationCircle,
+  FaFutbol, FaPlus, FaPencilAlt, FaTrashAlt, FaExclamationCircle,
   FaCalendarAlt, FaMapMarkerAlt, FaTrophy, FaThLarge, FaBars, FaRegCalendarAlt,
   FaClock, FaRunning, FaFlagCheckered
 } from "react-icons/fa";
@@ -17,6 +17,7 @@ import RisultatoVeloce from "./RisultatoVeloce";
 import { daCompletare } from "./esitoPerSport";
 import { usePaginazione } from "../../hooks/usePaginazione";
 import { useVista } from "../../hooks/useVista";
+import TestaPagina from "../Interna/TestaPagina";
 import "../../css/Admin.css";
 import "../../css/admin/Partite.css";
 
@@ -337,13 +338,10 @@ export default function EventiListPage({ genere = "partite" }) {
     <div className="adm-page ev-pagina">
       {/* La testata: il titolo e, ben visibile, la cosa che si viene a
           fare più spesso — aggiungere una partita. */}
-      <header className="ev-testa">
-        <div className="ev-testa-testo">
-          <p className="adm-occhiello">
-            {perProvenienza ? (ePartite ? "Dalle federazioni" : "Calendario della società") : "Le tue squadre"}
-          </p>
+      <TestaPagina icona={ePartite ? FaFutbol : FaCalendarAlt} campo="Calcio">
+        <div className="adm-head-left">
           <h1 className="adm-page-title">{ePartite ? "Partite" : "Eventi"}</h1>
-          <p className="ev-testa-sotto">
+          <p className="adm-page-sub">
             {ePartite && perProvenienza
               ? "Le partite ufficiali, dai calendari delle federazioni: orari e risultati si aggiornano da soli ogni notte. Qui si aggiungono marcatori, diretta e foto."
               : ePartite
@@ -352,16 +350,16 @@ export default function EventiListPage({ genere = "partite" }) {
           </p>
         </div>
 
-        <div className="ev-testa-azioni">
+        <div className="adm-head-actions">
           {siCrea ? (
             <>
-              <Link to={indirizzoNuovo} className="adm-btn adm-btn-arancio ev-btn-grande">
+              <Link to={indirizzoNuovo} className="adm-btn adm-btn-arancio">
                 <FaPlus aria-hidden="true" /> {ePartite ? "Aggiungi una partita" : "Nuovo evento"}
               </Link>
               {/* L'altro impegno di ogni settimana, a un tocco: arriva nel
                   modulo con il tipo già scelto */}
               {ePartite && (
-                <Link to={`${indirizzoNuovo}?tipo=allenamento`} className="adm-btn adm-btn-ghost ev-btn-grande">
+                <Link to={`${indirizzoNuovo}?tipo=allenamento`} className="adm-btn adm-btn-ghost">
                   <FaRunning aria-hidden="true" /> Allenamento
                 </Link>
               )}
@@ -372,7 +370,7 @@ export default function EventiListPage({ genere = "partite" }) {
             </Link>
           )}
         </div>
-      </header>
+      </TestaPagina>
 
       {/* Le partite che la federazione non elenca più: dal sito sono già
           sparite, qui si decide se toglierle anche dal pannello. */}

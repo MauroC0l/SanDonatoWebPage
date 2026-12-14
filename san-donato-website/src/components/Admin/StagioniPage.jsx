@@ -9,6 +9,8 @@ import { useArea } from "../../context/area";
 import { useDialoghi } from "../../context/dialoghi";
 import { useStagione } from "../../context/stagione";
 import { euro } from "../../utils/soldi";
+import ChipSport from "../Interna/ChipSport";
+import TestaPagina from "../Interna/TestaPagina";
 import "../../css/Admin.css";
 import "../../css/admin/Persone.css";
 
@@ -78,7 +80,7 @@ function SchedaStagione({ s, prima, onApri }) {
           {s.perSport.length > 0 && (
             <ul className="adm-stg-sport">
               {s.perSport.map((p) => (
-                <li key={p.sport}><strong>{p.quanti}</strong> {p.sport}</li>
+                <li key={p.sport}><ChipSport sport={p.sport} conta={p.quanti} /></li>
               ))}
             </ul>
           )}
@@ -185,15 +187,14 @@ export default function StagioniPage() {
 
   return (
     <div className="adm-page prs-pagina">
-      <div className="adm-page-head">
+      <TestaPagina icona={FaLayerGroup} campo="Basket">
         <div className="adm-head-left">
-          <p className="adm-occhiello">Numeri</p>
           <h1 className="adm-page-title">Stagioni</h1>
           <p className="adm-page-sub">
             Dal 1° luglio al 30 giugno. Iscritti e quote di ogni stagione, com&apos;erano allora.
           </p>
         </div>
-      </div>
+      </TestaPagina>
 
       {errore && (
         <div className="adm-alert adm-alert-error" role="alert">

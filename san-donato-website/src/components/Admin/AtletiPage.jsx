@@ -11,6 +11,7 @@ import { useAuth } from "../../context/auth";
 import { useArea } from "../../context/area";
 import { useDialoghi } from "../../context/dialoghi";
 import { useStagione } from "../../context/stagione";
+import { useNovita } from "../../context/novita";
 import { euro } from "../../utils/soldi";
 import { statoCertificato, quantoManca } from "../../utils/certificato";
 import Tendina from "./Tendina";
@@ -18,6 +19,7 @@ import Paginazione from "./Paginazione";
 import Ritratto from "./Ritratto";
 import LinguetteFiltro from "./LinguetteFiltro";
 import { usePaginazione } from "../../hooks/usePaginazione";
+import TestaPagina from "../Interna/TestaPagina";
 import "../../css/Admin.css";
 import "../../css/Ritratto.css";
 import "../../css/admin/Persone.css";
@@ -103,10 +105,11 @@ export default function AtletiPage() {
   const { user, sessionExpired } = useAuth();
 
   // Chi controlla i certificati: segreteria e amministratori.
-  const puoValidare = (user?.capabilities ?? []).includes("certificato.registra");
+  const puoValidare = (user?.capabilities ?? []).includes("certificato.controlla");
   const area = useArea();
   const { avvisa } = useDialoghi();
   const { stagioneId, stagione: stagioneScelta, scegli: scegliStagione } = useStagione();
+  const { versione } = useNovita();
   const passata = Boolean(stagioneScelta && !stagioneScelta.inCorso);
 
   const [atleti, setAtleti] = useState([]);
@@ -178,7 +181,7 @@ export default function AtletiPage() {
       });
 
     return () => { attivo = false; };
-  }, [gestisciErrore, stagioneId]);
+  }, [gestisciErrore, stagioneId, versione]);
 
   /* Un allenatore vede nel filtro solo le proprie squadre: le altre gli
      tornerebbero sempre vuote. */
@@ -364,9 +367,8 @@ export default function AtletiPage() {
 
   return (
     <div className="adm-page prs-pagina">
-      <div className="adm-page-head">
+      <TestaPagina icona={FaRunning} campo="Pallavolo">
         <div className="adm-head-left">
-          <p className="adm-occhiello">Persone</p>
           <h1 className="adm-page-title">Atleti</h1>
           <p className="adm-page-sub">
             {atleti.length === 0
@@ -376,7 +378,7 @@ export default function AtletiPage() {
             {stagioneScelta && ` Stagione ${stagioneScelta.nome}.`}
           </p>
         </div>
-      </div>
+      </TestaPagina>
 
       {/* Una stagione passata: chi c'era allora e nelle squadre di allora */}
       {passata && (

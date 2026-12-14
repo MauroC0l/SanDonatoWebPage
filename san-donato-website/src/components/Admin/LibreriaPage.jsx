@@ -15,6 +15,7 @@ import { useAuth } from "../../context/auth";
 import { useDialoghi } from "../../context/dialoghi";
 import Tendina from "./Tendina";
 import Paginazione from "./Paginazione";
+import TestaPagina from "../Interna/TestaPagina";
 import "../../css/Admin.css";
 import "../../css/Libreria.css";
 
@@ -507,9 +508,8 @@ export default function LibreriaPage() {
 
   return (
     <div className="adm-page lib-pagina">
-      <div className="adm-page-head">
-        <div className="lib-testa">
-          <p className="adm-occhiello">Comunicazione</p>
+      <TestaPagina icona={FaImages} campo="Basket">
+        <div className="adm-head-left">
           <h1 className="adm-page-title">
             {soloMie ? "La tua libreria" : "Libreria"}
           </h1>
@@ -546,7 +546,7 @@ export default function LibreriaPage() {
             hidden
           />
         </div>
-      </div>
+      </TestaPagina>
 
       {errore && (
         <div className="adm-alert adm-alert-error" role="alert">

@@ -105,7 +105,7 @@ export default conGestioneErrori(richiedeAccesso(async (req, res) => {
     permesso = scheda
       ? await vedeAtleta(req.utente, scheda.utenteId)
       // Un certificato non più collegato (sostituito da uno nuovo): solo la segreteria
-      : puo(req.utente, "certificato.registra");
+      : puo(req.utente, "certificato.controlla");
   }
 
   if (!permesso) return nonTrovato();

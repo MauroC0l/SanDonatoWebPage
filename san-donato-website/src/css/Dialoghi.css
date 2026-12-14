@@ -74,8 +74,9 @@
 
 .dlg-pila {
   position: fixed;
-  /* Sotto la barra in alto, che è alta circa 3.4rem e sta a z-index 50 */
-  top: 4.25rem;
+  /* Sotto all'intestazione e alle sue sezioni: un avviso che copre il menu
+     copre proprio il posto dove si andrebbe a guardare */
+  top: 8.2rem;
   right: 1.25rem;
   z-index: 200;
 
@@ -92,6 +93,11 @@
      contenuto. I singoli avvisi se lo riprendono. */
   pointer-events: none;
   max-width: min(24rem, calc(100vw - 2.5rem));
+}
+
+/* Con le sezioni nella colonna di lato l'intestazione è una riga sola */
+@media (min-width: 1100px) {
+  body:has(.adm-shell.is-laterale) .dlg-pila { top: 4.75rem; }
 }
 
 .dlg-avviso {
@@ -162,6 +168,24 @@
 .dlg-avviso-errore  .dlg-avviso-icona { color: var(--dlg-errore); }
 .dlg-avviso-info    { border-left-color: var(--dlg-info);   background: var(--dlg-info-bg); }
 .dlg-avviso-info    .dlg-avviso-icona { color: var(--dlg-info); }
+/* Appena arrivato: sul blu della società, perché non è la risposta a
+   qualcosa che si è fatto e si deve distinguere da un "Salvato" */
+.dlg-avviso-novita  { align-items: center; border-color: var(--adm-navy); border-left-color: var(--adm-arancio); background: var(--adm-navy); color: #fff; font-weight: 600; }
+.dlg-avviso-novita  .dlg-avviso-icona { margin: 0; color: var(--adm-arancio); }
+.dlg-avviso-novita  .dlg-avviso-chiudi { margin-block: 0; color: #fff; }
+.dlg-avviso-azione {
+  flex-shrink: 0;
+  padding: .35rem .8rem;
+  border-radius: 6px;
+  background: var(--adm-navy);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.dlg-avviso-azione:hover { background: var(--adm-navy-deep); color: #fff; }
+.dlg-avviso-novita .dlg-avviso-azione { background: #fff; color: var(--adm-navy); }
+.dlg-avviso-novita .dlg-avviso-azione:hover { background: #e8f0fb; color: var(--adm-navy); }
+.dlg-avviso-azione:focus-visible { outline: 3px solid var(--adm-arancio); outline-offset: 2px; }
 
 @keyframes dlg-entra {
   from { opacity: 0; transform: translateX(1.5rem) scale(.97); }
@@ -274,8 +298,9 @@
   .dlg-pila {
     top: auto;
     /* In basso: in alto sul telefono la pila coprirebbe la barra e i suoi
-       pulsanti, che sono la prima cosa che si tocca. */
-    bottom: 1rem;
+       pulsanti, che sono la prima cosa che si tocca. Sopra alla barra delle
+       sezioni, che sta in fondo e deve restare libera. */
+    bottom: 4.75rem;
     left: 0.75rem;
     right: 0.75rem;
     max-width: none;

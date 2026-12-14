@@ -1,0 +1,237 @@
+/* =========================================
+   PEZZI COMUNI DELLE PAGINE INTERNE (scope: int-)
+
+   Vedi components/Interna. Colori e misure vengono dai token di Admin.css.
+
+   Il filo è il campo: dietro alle testate ci sono le linee vere del calcio,
+   della pallavolo e del basket, e ogni sport ha la sua icona e il suo colore
+   ovunque lo si nomini. Le linee stanno ferme e restano in secondo piano:
+   la società ha chiesto un aspetto sobrio, e qui ci si lavora.
+   ========================================= */
+
+/* ---------- Le linee del campo ---------- */
+
+.int-campo { overflow: visible; pointer-events: none; }
+.int-campo * { vector-effect: non-scaling-stroke; }
+
+/* ---------- La testata di una pagina ---------- */
+
+.int-testa {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .75rem 1.15rem;
+  margin-bottom: 1.25rem;
+  padding: 1.15rem 1.35rem;
+  border: 1px solid var(--adm-line);
+  border-radius: var(--adm-r-l);
+  background: var(--adm-surface);
+  box-shadow: var(--adm-shadow-s);
+}
+
+/* Il campo intero, un po' di traverso, che esce dai bordi e sfuma verso il
+   testo. Conta l'altezza: così si riconosce anche in una testata bassa. */
+.int-testa > .int-campo {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  right: 1rem;
+  height: 11.5rem;
+  translate: 0 -50%;
+  rotate: -14deg;
+  color: var(--adm-blue);
+  opacity: .24;
+  stroke-width: 1.5;
+  -webkit-mask-image: linear-gradient(to left, #000 45%, transparent);
+  mask-image: linear-gradient(to left, #000 45%, transparent);
+}
+
+/* Il campo da pallavolo è tutto righe dritte: si capisce solo vedendone il
+   bordo e la rete */
+.int-testa > .int-campo.is-pallavolo { right: 1.75rem; height: 7.5rem; }
+
+/* La stessa icona del menu. L'angolo arancio è quello dello stemma. */
+.int-testa-icona {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: var(--adm-r-l);
+  background: var(--adm-navy);
+  color: #fff;
+  font-size: 1.35rem;
+}
+.int-testa-icona::after {
+  content: "";
+  position: absolute;
+  right: -1.15rem;
+  bottom: -1.15rem;
+  width: 2.1rem;
+  height: 2.1rem;
+  border: .32rem solid var(--adm-arancio);
+  border-radius: 50%;
+}
+
+.int-testa .adm-head-left { display: block; }
+.int-testa .adm-page-title { font-size: clamp(1.5rem, 2.6vw, 1.95rem); }
+.int-testa .adm-page-sub { max-width: 68ch; margin-top: .3rem; text-wrap: pretty; }
+.int-testa .adm-page-sub a { color: var(--adm-blue); font-weight: 700; }
+.int-testa .adm-head-actions { justify-content: flex-end; }
+
+@media (max-width: 760px) {
+  /* Icona e titolo in riga, e sotto il resto a tutta larghezza */
+  .int-testa { grid-template-columns: auto minmax(0, 1fr); gap: .6rem .85rem; margin-bottom: 1rem; padding: .95rem 1rem 1rem; }
+  .int-testa .adm-head-left { display: contents; }
+  .int-testa .adm-page-sub,
+  .int-testa .adm-head-actions { grid-column: 1 / -1; margin: 0; }
+  .int-testa .adm-page-sub { font-size: .93rem; }
+  .int-testa-icona { width: 2.75rem; height: 2.75rem; border-radius: var(--adm-r-m); font-size: 1.1rem; }
+  .int-testa > .int-campo { top: -1.25rem; right: -6rem; height: 9.5rem; translate: none; opacity: .16; }
+}
+
+/* ---------- Lo sport ---------- */
+
+.int-sport {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .22rem .6rem;
+  border-radius: var(--adm-r-s);
+  font-size: .84rem;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.int-sport svg { flex-shrink: 0; font-size: .95em; }
+
+/* ---------- La data, come su un calendario da muro ---------- */
+
+.int-data {
+  display: grid;
+  justify-items: center;
+  width: 3.1rem;
+  padding: .3rem 0 .35rem;
+  border-top: 3px solid var(--int-colore, var(--adm-line-strong));
+  border-radius: 4px;
+  background: var(--adm-surface-2);
+  color: var(--adm-muted);
+  font-size: .74rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.int-data strong {
+  color: var(--adm-navy);
+  font-size: 1.28rem;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- L'anello: quanto manca, a colpo d'occhio ---------- */
+
+.int-anello { flex-shrink: 0; display: grid; place-items: center; width: 6.25rem; height: 6.25rem; }
+.int-anello svg { grid-area: 1 / 1; width: 100%; height: 100%; rotate: -90deg; }
+.int-anello circle { fill: none; stroke-width: 9; }
+.int-anello-fondo { stroke: var(--adm-line-soft); }
+.int-anello-pieno { stroke: var(--adm-arancio); stroke-linecap: round; transition: stroke-dashoffset .6s var(--adm-curva); }
+.int-anello.is-piena .int-anello-pieno { stroke: var(--adm-ok); }
+.int-anello strong { grid-area: 1 / 1; color: var(--adm-ink); font-size: 1.3rem; font-weight: 900; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.int-anello.is-piena strong { color: var(--adm-ok); }
+
+/* ---------- La testata della squadra ---------- */
+
+.int-squadra {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  gap: 1.1rem;
+  margin-bottom: 1.25rem;
+  padding: 1.4rem 1.6rem 1.5rem;
+  border-radius: var(--adm-r-l);
+  background: var(--adm-navy);
+  color: #fff;
+}
+.int-squadra > .int-campo {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  right: -2rem;
+  height: 20rem;
+  translate: 0 -50%;
+  rotate: -14deg;
+  color: #fff;
+  opacity: .26;
+  stroke-width: 2;
+  -webkit-mask-image: linear-gradient(to left, #000 50%, transparent);
+  mask-image: linear-gradient(to left, #000 50%, transparent);
+}
+.int-squadra-chi { display: grid; justify-items: start; gap: .5rem; }
+.int-squadra .adm-page-title { color: #fff; font-size: clamp(1.7rem, 4vw, 2.5rem); }
+
+.int-prossimo { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .9rem 1.1rem; }
+.int-prossimo .int-data { width: 4.2rem; padding: .45rem 0 .5rem; background: #fff; font-size: .85rem; }
+.int-prossimo .int-data strong { font-size: 1.85rem; }
+.int-prossimo-testi { display: grid; justify-items: start; gap: .15rem; min-width: 0; }
+.int-prossimo-fra {
+  padding: .1rem .55rem;
+  border-radius: var(--adm-r-s);
+  background: var(--adm-arancio);
+  color: var(--adm-notte);
+  font-size: .84rem;
+  font-weight: 800;
+}
+.int-prossimo-titolo { margin: .2rem 0 0; font-size: 1.12rem; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.int-prossimo-dettagli { display: flex; flex-wrap: wrap; gap: .25rem 1rem; color: rgba(232, 238, 252, .92); font-size: .93rem; }
+.int-prossimo-dettagli > * { min-width: 0; overflow-wrap: anywhere; }
+.int-prossimo-dettagli a { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.int-prossimo-dettagli svg { margin-right: .15rem; font-size: .85em; opacity: .8; }
+
+@media (max-width: 760px) {
+  .int-squadra { padding: 1.15rem 1.1rem 1.25rem; }
+  .int-squadra > .int-campo { top: -1.5rem; right: -10rem; height: 15rem; translate: none; opacity: .2; }
+}
+
+/* ---------- Una cosa appena arrivata ----------
+   Si accende quando compare da sola mentre si guarda la pagina, poi resta
+   solo la pastiglia. Vedi NovitaProvider. */
+
+.int-nuova {
+  padding: .12rem .5rem;
+  border-radius: var(--adm-r-s);
+  background: var(--adm-arancio);
+  color: var(--adm-notte);
+  font-size: .78rem;
+  font-weight: 800;
+}
+.is-appena-arrivata { animation: int-arrivata 2.4s var(--adm-curva) 1; }
+@keyframes int-arrivata {
+  0% { opacity: 0; translate: 0 -.75rem; }
+  18% { opacity: 1; translate: none; }
+  18%, 55% { border-color: var(--adm-arancio); box-shadow: 0 0 0 3px rgba(255, 102, 0, .28); }
+}
+
+/* ---------- Notizie senza foto ---------- */
+
+.int-senza-foto {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: var(--adm-navy);
+  color: #fff;
+}
+.int-senza-foto .int-campo { position: absolute; width: 130%; rotate: -14deg; opacity: .4; stroke-width: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .int-anello-pieno { transition: none; }
+  .is-appena-arrivata { animation: none; }
+}

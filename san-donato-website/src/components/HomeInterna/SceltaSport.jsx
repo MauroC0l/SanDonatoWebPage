@@ -1,12 +1,8 @@
 import { useState } from "react";
-import { FaFutbol, FaVolleyballBall, FaBasketballBall } from "react-icons/fa";
 import { scegliSport } from "../../api/adminApi";
+import { SPORT } from "../../utils/sport";
 
-const SPORT = [
-  { nome: "Calcio", Icona: FaFutbol },
-  { nome: "Pallavolo", Icona: FaVolleyballBall },
-  { nome: "Basket", Icona: FaBasketballBall }
-];
+const DA_SCEGLIERE = [SPORT.Calcio, SPORT.Pallavolo, SPORT.Basket];
 
 /**
  * Lo sport per cui ci si iscrive, scelto dalla home.
@@ -46,7 +42,7 @@ export default function SceltaSport({ scelto = null, aperta = false, onFatto }) 
   return (
     <div className="hi-sport">
       <div className="hi-sport-scelte" role="group" aria-label="Scegli lo sport">
-        {SPORT.map(({ nome, Icona }) => (
+        {DA_SCEGLIERE.map(({ nome, Icona, colore }) => (
           <button
             key={nome}
             type="button"
@@ -55,7 +51,7 @@ export default function SceltaSport({ scelto = null, aperta = false, onFatto }) 
             disabled={invio !== null}
             onClick={() => manda(nome)}
           >
-            <Icona aria-hidden="true" /> {invio === nome ? "Un momento…" : nome}
+            <Icona aria-hidden="true" style={nome === scelto ? undefined : { color: colore }} /> {invio === nome ? "Un momento…" : nome}
           </button>
         ))}
       </div>

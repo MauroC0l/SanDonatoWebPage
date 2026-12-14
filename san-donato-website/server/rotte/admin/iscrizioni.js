@@ -99,7 +99,7 @@ async function elenco(req, res) {
   }
 
   const squadreProponibili = await db
-    .select({ id: squadre.id, nome: squadre.nome, sport: squadre.sport })
+    .select({ id: squadre.id, nome: squadre.nome, sport: squadre.sport, colore: squadre.colore })
     .from(squadre)
     .where(and(...condizioniSquadre))
     .orderBy(asc(squadre.ordine));

@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { FaEuroSign, FaCheckCircle, FaCreditCard, FaReceipt, FaTimes } from "react-icons/fa";
+import { FaEuroSign, FaCheck, FaCheckCircle, FaCreditCard, FaReceipt, FaTimes } from "react-icons/fa";
 import { euro } from "../../utils/soldi";
 import { quandoSiPaga } from "../../utils/scadenzeQuota";
 import { raggruppaPerAnno } from "../../utils/versamenti";
+import Anello from "../Interna/Anello";
 import SchermataPagamento from "./SchermataPagamento";
+import "../../css/Interna.css";
 import "../../css/Quota.css";
 import "../../css/AreaAtleta.css";
 
@@ -36,6 +38,19 @@ function giorno(iso) {
   return new Date(iso).toLocaleDateString("it-IT", {
     day: "2-digit", month: "long", year: "numeric"
   });
+}
+
+/** Un pezzo della quota: quant'è, entro quando, e se è già stato versato. */
+function Tappa({ fatta, cosa, importo, quando }) {
+  return (
+    <li className={fatta ? "is-fatta" : ""}>
+      <span className="qta-tappa-segno" aria-hidden="true">{fatta && <FaCheck />}</span>
+      <span>
+        <strong>{cosa} {euro(importo)}</strong>
+        <span>{fatta ? "versato" : quando}</span>
+      </span>
+    </li>
+  );
 }
 
 /*
@@ -113,33 +128,28 @@ export default function RiquadroQuota({ iscrizione, conStorico = true, apriSubit
               {quando && <span className="qta-sotto">{quando.testo}</span>}
             </>
           )}
+          {iscrizione?.iscrittoDal && (
+            <span className="qta-sotto">
+              Iscritto dal {giorno(iscrizione.iscrittoDal)}, il giorno del primo versamento.
+            </span>
+          )}
         </div>
 
-        {/* A che punto si è */}
+        {/* A che punto si è: quanto è fatto, e le due scadenze */}
         {quota != null && (
           <div className="qta-avanzamento">
-            <div
-              className="qta-barra"
-              role="img"
-              aria-label={`Versati ${euro(versato)} su ${euro(dovuto)}`}
-            >
-              <span
-                className={`qta-barra-piena ${saldata ? "is-saldata" : ""}`}
-                style={{ width: `${percentuale}%` }}
-              />
-            </div>
+            <Anello percento={percentuale} etichetta={`Versati ${euro(versato)} su ${euro(dovuto)}`} />
 
-            <div className="qta-numeri">
-              <span><strong>{euro(versato)}</strong> versati</span>
-              <span className="qta-percento">{percentuale}%</span>
-            </div>
-
-            {iscrizione?.iscrittoDal && (
-              <span className="qta-dal">
-                Iscritto dal <strong>{giorno(iscrizione.iscrittoDal)}</strong>,
-                cioè dal primo versamento.
-              </span>
-            )}
+            <ul className="qta-tappe">
+              {conto.secondaDovuta && dovuto > conto.acconto ? (
+                <>
+                  <Tappa fatta={versato >= conto.acconto} cosa="Acconto" importo={conto.acconto} quando="all'iscrizione" />
+                  <Tappa fatta={saldata} cosa="Saldo" importo={dovuto - conto.acconto} quando={`entro il ${giorno(stagione.scadenzaSaldo)}`} />
+                </>
+              ) : (
+                <Tappa fatta={saldata} cosa="Quota" importo={dovuto} quando="in una volta" />
+              )}
+            </ul>
           </div>
         )}
 

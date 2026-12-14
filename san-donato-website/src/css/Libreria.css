@@ -805,13 +805,6 @@
    Ritocchi del nuovo aspetto (vedi la Guida rapida in Admin.css)
    ===================================================== */
 
-/* La testata: un <div> semplice e non .adm-head-left, la cui base di
-   20rem sul telefono (testata in colonna) diventava un'altezza vuota */
-.lib-testa { flex: 1 1 18rem; min-width: 0; }
-@media (max-width: 760px) {
-  .lib-testa { flex-basis: auto; }
-}
-
 /* Le cartelle in un riquadro bianco come il resto delle schede, fermo
    sotto alla barra in alto e non sotto al bordo della finestra */
 @media (min-width: 701px) {

@@ -21,8 +21,8 @@
  */
 .qta-riga {
   display: grid;
-  grid-template-columns: minmax(210px, auto) minmax(0, 1fr) minmax(200px, auto);
-  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 1.5rem 2.25rem;
   align-items: center;
 }
 
@@ -75,45 +75,24 @@
 
 /* ---------- L'avanzamento ---------- */
 
-.qta-avanzamento { min-width: 0; }
+.qta-avanzamento { display: flex; align-items: center; justify-content: center; gap: 1.25rem; min-width: 0; }
 
-.qta-barra {
-  height: 10px;
-  background: var(--adm-line-soft);
-  border-radius: 2px;
-  overflow: hidden;
+.qta-tappe { display: grid; gap: .6rem; margin: 0; padding: 0; list-style: none; }
+.qta-tappe li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .6rem; }
+.qta-tappe li > span:last-child { display: grid; color: var(--adm-muted); font-size: .84rem; line-height: 1.4; }
+.qta-tappe strong { color: var(--adm-ink); font-size: .95rem; font-variant-numeric: tabular-nums; }
+.qta-tappa-segno {
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: .1rem;
+  border: 2px solid var(--adm-line-strong);
+  border-radius: 50%;
+  color: #fff;
+  font-size: .6rem;
 }
-
-.qta-barra-piena {
-  display: block;
-  height: 100%;
-  background: var(--adm-blue);
-  border-radius: 2px;
-  /* Si riempie all'apertura: senza, appare già piena e non si legge come
-     un progresso. */
-  transition: width .5s ease;
-}
-
-.qta-barra-piena.is-saldata { background: var(--adm-ok); }
-
-.qta-numeri {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-top: .35rem;
-  font-size: .82rem;
-  color: var(--adm-muted);
-}
-
-.qta-percento { font-variant-numeric: tabular-nums; }
-
-.qta-dal {
-  display: block;
-  margin-top: .3rem;
-  font-size: .76rem;
-  color: var(--adm-muted);
-}
+.qta-tappe .is-fatta .qta-tappa-segno { border-color: var(--adm-ok); background: var(--adm-ok); }
 
 /* ---------- Azioni ---------- */
 
@@ -132,6 +111,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
   }
+  .qta-avanzamento { justify-content: flex-start; }
 }
 
 /* ---------- Ultimo versamento e storico ---------- */
