@@ -6,6 +6,7 @@ import {
 } from "react-icons/fa";
 import { listAvvisi, togliAvviso, eliminaAvvisoPerSempre, AuthError } from "../../api/adminApi";
 import { useAuth } from "../../context/auth";
+import { useNovita } from "../../context/novita";
 import { useArea } from "../../context/area";
 import { useDialoghi } from "../../context/dialoghi";
 import AvvisoPopup from "../AvvisoPopup";
@@ -33,6 +34,7 @@ export default function AvvisiPage() {
   const navigate = useNavigate();
   const area = useArea();
   const { sessionExpired } = useAuth();
+  const { versione } = useNovita();
   const { avvisa, conferma } = useDialoghi();
 
   const [dati, setDati] = useState(null);
@@ -57,7 +59,7 @@ export default function AvvisiPage() {
       else setErrore(err.message || "I pop up non si sono caricati.");
     }), [gestisciErrore]);
 
-  useEffect(() => { ricarica(); }, [ricarica]);
+  useEffect(() => { ricarica(); }, [ricarica, versione]);
 
   const esegui = async (azione, messaggio) => {
     setOccupato(true);

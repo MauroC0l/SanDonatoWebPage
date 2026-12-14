@@ -7,6 +7,7 @@ import {
 } from "react-icons/fa";
 import { registrati } from "../../api/adminApi";
 import { useAuth } from "../../context/auth";
+import { CONSENSI } from "../../data/consensi";
 import "../../css/Admin.css";
 
 const LOGO = "/logo-polisportiva.png";
@@ -102,8 +103,8 @@ export default function RegistrazionePage() {
             </p>
             <p className="adm-hint">
               Adesso l&apos;allenatore o la segreteria ti mettono in una
-              squadra. Intanto nella tua area trovi a che punto sei e cosa
-              conviene preparare.
+              squadra. Intanto rispondi alle domande sulla privacy: poi nella
+              tua area trovi a che punto sei e cosa conviene preparare.
             </p>
 
             <button
@@ -257,8 +258,9 @@ export default function RegistrazionePage() {
 
               <span className="adm-hint">
                 La squadra te la assegna la società: dipende dall&apos;età e
-                dal campionato. Se alleni o lavori in segreteria scegli
-                comunque uno sport: il ruolo te lo dà poi l&apos;amministratore.
+                dal campionato. Se alleni, lavori in segreteria o sei un socio che
+                non gioca, scegli comunque uno sport: il ruolo te lo dà poi la
+                società.
               </span>
             </fieldset>
 
@@ -267,6 +269,14 @@ export default function RegistrazionePage() {
                 <FaExclamationCircle /> <span>{errore}</span>
               </div>
             )}
+
+            <p className="adm-hint">
+              Per un minorenne si registra un genitore, con il nome del ragazzo.
+              I dati servono a gestire l&apos;iscrizione:{" "}
+              <a href={CONSENSI.informativa.url} target="_blank" rel="noreferrer" className="adm-inline-link">
+                come li usiamo
+              </a>.
+            </p>
 
             <button type="submit" className="alg-submit" disabled={invio}>
               {invio ? (

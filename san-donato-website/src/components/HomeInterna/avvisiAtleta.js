@@ -103,6 +103,21 @@ function dellaQuota(iscrizione, oggi) {
 
   if (resto <= 0) return { tono: "fatto", fatto: versato > 0 ? `Quota pagata: ${euro(versato)}` : "Nessuna quota da pagare" };
 
+  /* L'ultima ricevuta mandata conta più della scadenza: chi ha già pagato non
+     deve leggere "restano da pagare" e pagare due volte. */
+  const [ultima] = iscrizione.ricevute ?? [];
+  if (ultima?.stato === "da_controllare") {
+    return { tono: "attesa", testo: "Hai caricato la ricevuta: la segreteria la sta controllando. Non devi fare niente." };
+  }
+  if (ultima?.stato === "respinta") {
+    return {
+      tono: "allarme",
+      testo: `La ricevuta è stata respinta: ${ultima.motivo.replace(/\.$/, "")}. Caricane un'altra.`,
+      azione: "Vai alla quota",
+      a: "/area-riservata/quota"
+    };
+  }
+
   const quando = quandoSiPaga({ conto, versato, stagione: iscrizione.stagione }, oggi);
 
   return {

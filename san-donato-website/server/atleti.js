@@ -19,6 +19,10 @@ import {
   utenti, squadre, richiesteIscrizione, schedeAtleta, pagamenti, media, iscrizioniStagione
 } from "../db/schema.js";
 import { urlFile, urlLettura } from "./file.js";
+import { minorenne } from "./eta.js";
+import { consensiInBreve } from "./consensi.js";
+import { importiPossibili, ricevuteDi } from "./ricevute.js";
+import { ruoliDi } from "./ruoli.js";
 import { legamiPerSegreteria, conParentelaDaControllare } from "./legami.js";
 import {
   quotePerUtenti, quotaDi, versamentiDi, storicoStagioni, stagioneCorrente
@@ -32,25 +36,6 @@ import { manutenzioneStagioni } from "./manutenzione-stagioni.js";
  * bisogno di due nomi diversi per distinguerle.
  */
 const immagineProfilo = alias(media, "immagine_profilo");
-
-/**
- * Se è minorenne, adesso.
- *
- * Non "meno di diciotto anni compiuti oggi" ma proprio quello: chi compie
- * diciotto anni domani è minorenne stasera, e stasera in palestra qualcuno
- * deve poter chiamare un adulto.
- */
-export function minorenne(dataNascita) {
-  if (!dataNascita) return false;
-
-  const nato = new Date(`${dataNascita}T00:00:00`);
-  if (isNaN(nato.getTime())) return false;
-
-  const maggiorenneDal = new Date(nato);
-  maggiorenneDal.setFullYear(maggiorenneDal.getFullYear() + 18);
-
-  return Date.now() < maggiorenneDal.getTime();
-}
 
 /**
  * Cosa manca perché l'iscrizione si possa dire completa.
@@ -342,6 +327,7 @@ export async function trovaAtleta(utenteId, { squadreAmmesse = null, conQuote = 
       nome: utenti.nome,
       cognome: utenti.cognome,
       ruolo: utenti.ruolo,
+      altriRuoli: utenti.altriRuoli,
       stato: utenti.stato,
       ultimoAccesso: utenti.ultimoAccesso,
       creatoIl: utenti.creatoIl,
@@ -410,13 +396,26 @@ export async function trovaAtleta(utenteId, { squadreAmmesse = null, conQuote = 
     .where(eq(pagamenti.utenteId, id)) : [];
   const iscrittoDal = primo?.pagatoIl ?? null;
 
+  const ruoli = ruoliDi(anagrafica);
+  const certificatoRichiesto = ruoli.includes("atleta") || squadreSue.length > 0;
+
+  // Se si possono pubblicare le sue foto: lo deve sapere anche chi lo allena
+  const privacy = await consensiInBreve(id);
+  const nomeCompleto = [anagrafica.nome, anagrafica.cognome].filter(Boolean).join(" ") || anagrafica.email;
+  // Con quello che serve per controllarle dalla scheda, come dalla pagina Ricevute
+  const ricevute = conQuote ? (await ricevuteDi(id, stagione.stagione.id)).map((r) => ({
+    ...r, utenteId: id, nomeCompleto, dovutoCentesimi: stagione.dovutoCentesimi, importi: importiPossibili(stagione.conto)
+  })) : [];
+
   return {
     utenteId: anagrafica.utenteId,
     email: anagrafica.email,
     nome: anagrafica.nome,
     cognome: anagrafica.cognome,
-    nomeCompleto: [anagrafica.nome, anagrafica.cognome].filter(Boolean).join(" ") || anagrafica.email,
+    nomeCompleto,
     ruolo: anagrafica.ruolo,
+    ruoli,
+    privacy,
     stato: anagrafica.stato,
     ultimoAccesso: anagrafica.ultimoAccesso,
     creatoIl: anagrafica.creatoIl,
@@ -425,8 +424,10 @@ export async function trovaAtleta(utenteId, { squadreAmmesse = null, conQuote = 
     haScheda: anagrafica.schedaId != null,
 
     /* Cosa manca, calcolato una volta sola dal server: la segreteria lo
-       vede sulla scheda, l'atleta nella sua area, ed è lo stesso elenco. */
-    manca: cosaManca(anagrafica),
+       vede sulla scheda, l'atleta nella sua area, ed è lo stesso elenco. A chi
+       non gioca — allenatori e soci — il certificato non si chiede. */
+    certificatoRichiesto,
+    manca: cosaManca(anagrafica, { certificatoRichiesto }),
     minorenne: minorenne(anagrafica.dataNascita),
 
     dataNascita: anagrafica.dataNascita,
@@ -480,6 +481,7 @@ export async function trovaAtleta(utenteId, { squadreAmmesse = null, conQuote = 
       conto: stagione.conto,
       motivoRitiro: stagione.motivoRitiro,
       pagamenti: versamenti,
+      ricevute,
       iscrittoDal,
 
       /* I fratelli dichiarati stanno con le quote e non con l'anagrafica,

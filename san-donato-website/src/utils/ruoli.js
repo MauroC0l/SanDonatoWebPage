@@ -30,8 +30,28 @@ export const RUOLI = [
     valore: "atleta",
     etichetta: "Atleta",
     spiegazione: "I propri dati e il calendario della squadra."
+  },
+  {
+    valore: "socio",
+    etichetta: "Socio",
+    spiegazione: "Iscritto che non gioca: i propri dati e la propria quota."
   }
 ];
+
+/** I ruoli che può dare chi non è amministratore: quelli di chi si iscrive. */
+export const RUOLI_ISCRITTI = ["atleta", "coach", "socio"];
+
+/**
+ * Accende o spegne un ruolo fra quelli scelti.
+ *
+ * Atleta e socio si escludono: chi gioca è già socio, e la sua quota comprende
+ * quella associativa.
+ */
+export function cambiaRuolo(scelti, valore) {
+  if (scelti.includes(valore)) return scelti.filter((r) => r !== valore);
+  const altro = { atleta: "socio", socio: "atleta" }[valore];
+  return [...scelti.filter((r) => r !== altro), valore];
+}
 
 const NOME = Object.fromEntries(RUOLI.map((r) => [r.valore, r.etichetta]));
 

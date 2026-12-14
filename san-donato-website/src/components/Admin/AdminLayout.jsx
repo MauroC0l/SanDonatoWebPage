@@ -11,7 +11,10 @@ import {
   FaLayerGroup,
   FaFileAlt,
   FaWallet,
-  FaBullhorn
+  FaBullhorn,
+  FaIdCard,
+  FaPhoneAlt,
+  FaReceipt
 } from "react-icons/fa";
 import { useAuth } from "../../context/auth";
 import { useArea } from "../../context/area";
@@ -61,9 +64,12 @@ const SEZIONI = [
   { a: "richieste", etichetta: "Richieste", gruppo: "Persone", Icona: FaUserCheck, capacita: ["iscrizioni.decidi_tutte", "iscrizioni.decidi_proprie"], novita: ["richieste"] },
   { a: "atleti", etichetta: "Atleti", gruppo: "Persone", Icona: FaRunning, capacita: ["atleti.leggi"], novita: ["certificati", "fratelli"] },
   { a: "squadre", etichetta: "Squadre", gruppo: "Attività", Icona: FaSitemap, capacita: ["squadre.gestisci"] },
+  // I pagamenti che le persone dicono di aver fatto: confermarne uno lo scrive nei conti
+  { a: "ricevute", etichetta: "Ricevute", gruppo: "Quote e stagioni", Icona: FaReceipt, capacita: ["quote.gestisci"], novita: ["ricevute"] },
   { a: "quote", etichetta: "Quote", gruppo: "Quote e stagioni", Icona: FaEuroSign, capacita: ["quote.gestisci"] },
-  // Chi allena e la sua quota: nell'elenco Atleti non compare, qui sì
+  // Chi allena e chi è socio senza giocare: nell'elenco Atleti non ci sono, qui sì
   { a: "allenatori", etichetta: "Allenatori", gruppo: "Persone", Icona: FaChalkboardTeacher, capacita: ["quote.gestisci"] },
+  { a: "soci", etichetta: "Soci", gruppo: "Persone", Icona: FaIdCard, capacita: ["quote.gestisci"] },
   // I numeri di ogni stagione, quella in corso e le passate
   { a: "stagioni", etichetta: "Stagioni", gruppo: "Quote e stagioni", Icona: FaLayerGroup, capacita: ["quote.gestisci"] },
   { a: "utenti", etichetta: "Utenti", gruppo: "Persone", Icona: FaUsers, capacita: ["utenti.gestisci"] },
@@ -76,11 +82,13 @@ const SEZIONI = [
   { a: "spese", etichetta: "Spese sito", gruppo: "Sistema", Icona: FaWallet, capacita: ["spese.gestisci"] },
   { a: "registro", etichetta: "Registro", gruppo: "Sistema", Icona: FaHistory, capacita: ["registro.leggi"] },
 
-  /* In fondo, dopo tutto quello che si amministra, perché è l'unica voce
-     che non riguarda gli altri: è la propria iscrizione alla società e la
-     propria quota. Oggi la vede chi allena — anche un allenatore è un
-     iscritto che versa la sua quota — e chiunque altro la capacità dica. */
-  { a: "iscrizione", etichetta: "Iscrizione", gruppo: "Per te", Icona: FaClipboardCheck, capacita: ["iscrizione.propria"] }
+  /* In fondo, dopo tutto quello che si amministra, perché non riguardano gli
+     altri: i propri dati, i propri recapiti, la propria quota. Le vedono chi
+     allena e chi è socio: anche loro sono iscritti. Sono le stesse pagine
+     dell'area dell'atleta. */
+  { a: "iscrizione", etichetta: "Iscrizione", gruppo: "Per te", Icona: FaClipboardCheck, capacita: ["iscrizione.propria"] },
+  { a: "contatti", etichetta: "Contatti", gruppo: "Per te", Icona: FaPhoneAlt, capacita: ["iscrizione.propria"] },
+  { a: "quota", etichetta: "Quota", gruppo: "Per te", Icona: FaEuroSign, capacita: ["iscrizione.propria"] }
 ];
 
 /**
@@ -105,12 +113,12 @@ const SOGLIA_GRUPPI = 8;
  * quattro di questo elenco che quel ruolo può aprire. Ne esce la barra
  * giusta per tutti senza scriverla ruolo per ruolo — all'amministratore
  * Home, Partite, Richieste, Atleti; alla segreteria Home, Richieste,
- * Atleti, Quote; a chi scrive le notizie Home, Partite, Notizie, Libreria.
+ * Atleti, Ricevute; a chi scrive le notizie Home, Partite, Notizie, Libreria.
  * Il resto sta nel menu, a un tocco.
  */
 const PRIORITA_MOBILE = [
-  "", "partite", "richieste", "atleti", "notizie", "quote", "libreria",
-  "avvisi", "eventi", "iscrizione", "allenatori", "stagioni", "squadre", "calendari", "documenti", "spese", "utenti", "registro"
+  "", "partite", "richieste", "atleti", "ricevute", "notizie", "quote", "libreria",
+  "avvisi", "eventi", "quota", "iscrizione", "contatti", "allenatori", "soci", "stagioni", "squadre", "calendari", "documenti", "spese", "utenti", "registro"
 ];
 
 /**
@@ -171,6 +179,9 @@ export default function AdminLayout() {
    * così non lo si aggira aprendo una sezione diversa.
    */
   if (deveCambiarePassword) return <Navigate to="/select-password" replace />;
+
+  // Le risposte sulla privacy vengono prima di tutto il resto (/consensi)
+  if (user.consensiDaDare.length > 0) return <Navigate to="/consensi" replace />;
 
   const capacita = user?.capabilities ?? [];
 

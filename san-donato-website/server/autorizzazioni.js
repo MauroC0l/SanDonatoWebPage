@@ -26,6 +26,7 @@ const CAPACITA = {
     "eventi.gestisci_tutte",
     "squadre.gestisci",
     "utenti.gestisci",
+    "utenti.crea",
     "iscritti.leggi",
     "iscrizioni.decidi_tutte",
     "atleti.leggi",
@@ -72,6 +73,11 @@ const CAPACITA = {
   segreteria: [
     "iscritti.leggi",
     "iscrizioni.decidi_tutte",
+
+    /* Creare un account e consegnarne le credenziali, solo per chi si iscrive:
+       atleti, allenatori e soci (14 dicembre 2026). I ruoli di chi c'è già
+       restano cosa dell'amministratore. */
+    "utenti.crea",
     "media.carica",
     // Il mestiere della segreteria: sapere di ogni atleta se ha pagato,
     // quanto, e se il certificato medico è valido. Su tutte le squadre,
@@ -139,8 +145,19 @@ const CAPACITA = {
     // La libreria dei file non la vede: quella sfoglia il materiale di
     // tutti, e si apre a chi scrive le notizie. Un atleta carica il
     // proprio certificato e basta.
-  ]
+  ],
+
+  /**
+   * Un socio che non gioca: dirigente, accompagnatore, sostenitore.
+   *
+   * È iscritto alla società come gli altri e versa la sua quota: compila i
+   * suoi dati e carica la ricevuta. Niente squadra, certificato o calendario.
+   */
+  socio: ["media.carica", "iscrizione.propria"]
 };
+
+/** I ruoli di un account creato da chi non è amministratore. */
+export const RUOLI_ISCRITTI = ["atleta", "coach", "socio"];
 
 /**
  * Se è un amministratore.

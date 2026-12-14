@@ -10,6 +10,7 @@ import {
   listEtichette, AuthError
 } from "../../api/adminApi";
 import { useAuth } from "../../context/auth";
+import { useNovita } from "../../context/novita";
 import { useArea } from "../../context/area";
 import { useDialoghi } from "../../context/dialoghi";
 import { useVista } from "../../hooks/useVista";
@@ -93,6 +94,7 @@ const formatDateOra = (iso) => {
 
 export default function PostsListPage() {
   const { user, sessionExpired } = useAuth();
+  const { versione } = useNovita();
   /* Cancellare per sempre prima dei 30 giorni: solo l'amministratore (28
      settembre 2026). Gli altri ripristinano e aspettano. */
   const puoEliminare = (user?.capabilities ?? []).includes("notizie.elimina");
@@ -146,9 +148,9 @@ export default function PostsListPage() {
       });
 
     return () => { mounted = false; };
-  }, [requestKey, search, status, etichetta, page, sessionExpired, navigate]);
+  }, [requestKey, search, status, etichetta, page, versione, sessionExpired, navigate]);
 
-  // Le etichette per il filtro: una lettura sola, all'apertura
+  // Le etichette per il filtro
   useEffect(() => {
     listEtichette()
       .then((elenco) => setOpzioniEtichette([
@@ -156,7 +158,7 @@ export default function PostsListPage() {
         ...elenco.map((e) => ({ valore: String(e.id), etichetta: e.nome }))
       ]))
       .catch(() => {});
-  }, []);
+  }, [versione]);
 
   const reload = useCallback(() => setReloadToken(t => t + 1), []);
 

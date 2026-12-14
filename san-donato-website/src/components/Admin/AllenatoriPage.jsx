@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   FaSearch, FaChalkboardTeacher, FaExclamationCircle, FaEuroSign,
-  FaArrowRight, FaCheckCircle, FaUserClock
+  FaArrowRight, FaCheckCircle, FaUserClock, FaIdCard
 } from "react-icons/fa";
-import { listAllenatori, AuthError } from "../../api/adminApi";
+import { listConQuotaFissa, AuthError } from "../../api/adminApi";
 import { useAuth } from "../../context/auth";
+import { useArea } from "../../context/area";
 import { useDialoghi } from "../../context/dialoghi";
+import { useNovita } from "../../context/novita";
 import { useStagione } from "../../context/stagione";
 import { euro } from "../../utils/soldi";
 import Ritratto from "./Ritratto";
@@ -17,15 +19,42 @@ import "../../css/Ritratto.css";
 import "../../css/admin/Persone.css";
 
 /**
- * Gli allenatori, tutti e solo loro, con la loro quota.
+ * Gli allenatori, oppure i soci che non giocano: tutti e solo loro, con la
+ * loro quota.
  *
- * Anche chi allena è un iscritto e versa la quota degli allenatori, ma
- * nell'elenco degli atleti non compare: quello nasce dalle squadre in cui
- * si gioca. Qui la segreteria vede chi allena cosa e chi ha già versato.
+ * Sono iscritti come gli altri, ma nell'elenco degli atleti non compaiono:
+ * quello nasce dalle squadre in cui si gioca. Qui la segreteria li vede e sa chi
+ * ha già versato. Due voci di menu e una pagina sola, perché la domanda è la
+ * stessa: cambiano i nomi e una colonna.
  *
- * Chi non ha mai aperto il sito una quota non ce l'aveva: gliela assegna
- * il server aprendo questa pagina, con la tariffa degli allenatori.
+ * La quota, che è fissa, gliela assegna il server aprendo questa pagina: vale
+ * anche per chi nel sito non è mai entrato.
  */
+
+const TESTI = {
+  allenatori: {
+    Icona: FaChalkboardTeacher,
+    titolo: "Allenatori",
+    uno: "allenatore",
+    molti: "allenatori",
+    cosa: "con le squadre che seguono e la loro quota",
+    nessuno: "Nessun account ha il ruolo di allenatore",
+    cerca: "Cerca per nome, email o squadra…",
+    vuotoTitolo: "Ancora nessun allenatore",
+    vuotoTesto: "Un account diventa allenatore dalla sezione Utenti: da lì gli si dà il ruolo e le squadre."
+  },
+  soci: {
+    Icona: FaIdCard,
+    titolo: "Soci",
+    uno: "socio che non gioca",
+    molti: "soci che non giocano",
+    cosa: "con i recapiti e la loro quota",
+    nessuno: "Nessuno è segnato come socio che non gioca",
+    cerca: "Cerca per nome o email…",
+    vuotoTitolo: "Ancora nessun socio",
+    vuotoTesto: "Dirigenti, accompagnatori e sostenitori si registrano come tutti: da Richieste si tocca \"Non gioca\", e compaiono qui. Oppure si crea l'account da lì."
+  }
+};
 
 const FILTRI = [
   { chiave: "", etichetta: "Tutti" },
@@ -38,13 +67,16 @@ function residuo(a) {
   return a.dovutoCentesimi - a.versatoCentesimi;
 }
 
-export default function AllenatoriPage() {
+export default function AllenatoriPage({ chi = "allenatori" }) {
   const navigate = useNavigate();
+  const area = useArea();
+  const t = TESTI[chi];
   const { sessionExpired } = useAuth();
   const { avvisa } = useDialoghi();
   const { stagioneId } = useStagione();
+  const { versione } = useNovita();
 
-  const [allenatori, setAllenatori] = useState([]);
+  const [persone, setPersone] = useState([]);
   const [stagione, setStagione] = useState(null);
   const [caricamento, setCaricamento] = useState(true);
   const [errore, setErrore] = useState("");
@@ -65,10 +97,10 @@ export default function AllenatoriPage() {
 
   useEffect(() => {
     let attivo = true;
-    listAllenatori({ stagioneId })
-      .then(({ allenatori: elenco, stagione: s }) => {
+    listConQuotaFissa(chi, { stagioneId })
+      .then(({ persone: elenco, stagione: s }) => {
         if (!attivo) return;
-        setAllenatori(elenco);
+        setPersone(elenco);
         setStagione(s);
         setCaricamento(false);
       })
@@ -78,11 +110,11 @@ export default function AllenatoriPage() {
         setCaricamento(false);
       });
     return () => { attivo = false; };
-  }, [gestisciErrore, stagioneId]);
+  }, [chi, gestisciErrore, stagioneId, versione]);
 
   const conConto = useMemo(
-    () => allenatori.map((a) => ({ ...a, manca: residuo(a) })),
-    [allenatori]
+    () => persone.map((a) => ({ ...a, manca: residuo(a) })),
+    [persone]
   );
 
   const visibili = useMemo(() => {
@@ -104,7 +136,7 @@ export default function AllenatoriPage() {
 
   if (caricamento) {
     return (
-      <div className="adm-page" aria-busy="true" aria-label="Caricamento degli allenatori">
+      <div className="adm-page" aria-busy="true" aria-label={`Caricamento: ${t.titolo}`}>
         <span className="adm-sagoma adm-sagoma-titolo" />
         <span className="adm-sagoma adm-sagoma-riga" style={{ width: "40%" }} />
         <span className="adm-sagoma adm-sagoma-scheda" />
@@ -115,7 +147,7 @@ export default function AllenatoriPage() {
 
   const voci = FILTRI.map((f) => ({
     ...f,
-    conta: f.chiave === "" ? allenatori.length
+    conta: f.chiave === "" ? persone.length
       : f.chiave === "da_versare" ? riepilogo.daVersare
         : riepilogo.maiEntrati,
     tono: f.chiave === "" ? undefined : "attenzione"
@@ -125,13 +157,11 @@ export default function AllenatoriPage() {
 
   return (
     <div className="adm-page prs-pagina">
-      <TestaPagina icona={FaChalkboardTeacher} campo="Pallavolo">
+      <TestaPagina icona={t.Icona} campo="Pallavolo">
         <div className="adm-head-left">
-          <h1 className="adm-page-title">Allenatori</h1>
+          <h1 className="adm-page-title">{t.titolo}</h1>
           <p className="adm-page-sub">
-            {allenatori.length === 0
-              ? "Nessun account ha il ruolo di allenatore."
-              : `${allenatori.length} ${allenatori.length === 1 ? "allenatore" : "allenatori"}, con le squadre che seguono e la loro quota`}
+            {persone.length === 0 ? t.nessuno : `${persone.length} ${persone.length === 1 ? t.uno : t.molti}, ${t.cosa}`}
             {stagione && ` · stagione ${stagione.nome}`}.
           </p>
         </div>
@@ -148,11 +178,11 @@ export default function AllenatoriPage() {
           c'è qualcosa: chi deve ancora versare, e chi non ha mai aperto il
           sito — quello va avvisato di persona, il sito da solo non lo
           raggiunge. */}
-      {allenatori.length > 0 && (riepilogo.daVersare > 0 || riepilogo.maiEntrati > 0) ? (
-        <section className="adm-sezione prs-da-fare" aria-labelledby="allenatori-da-fare">
+      {persone.length > 0 && (riepilogo.daVersare > 0 || riepilogo.maiEntrati > 0) ? (
+        <section className="adm-sezione prs-da-fare" aria-labelledby="persone-da-fare">
           <div className="adm-sezione-testa">
             <div>
-              <h2 className="adm-sezione-titolo" id="allenatori-da-fare">Da sistemare</h2>
+              <h2 className="adm-sezione-titolo" id="persone-da-fare">Da sistemare</h2>
               <p className="adm-sezione-sotto">Tocca una voce per vedere solo quelle persone.</p>
             </div>
           </div>
@@ -189,20 +219,20 @@ export default function AllenatoriPage() {
             )}
           </div>
         </section>
-      ) : allenatori.length > 0 && (
+      ) : persone.length > 0 && (
         <p className="prs-tutto-ok" role="status">
           <FaCheckCircle aria-hidden="true" />
-          <span><strong>Tutto in ordine.</strong> Ogni allenatore ha versato la sua quota ed è entrato nel sito.</span>
+          <span><strong>Tutto in ordine.</strong> Hanno versato tutti la loro quota, e sono entrati nel sito.</span>
         </p>
       )}
 
-      {allenatori.length > 0 && (
+      {persone.length > 0 && (
         <div className="prs-filtri">
           <LinguetteFiltro
             voci={voci}
             attiva={filtro}
             onCambia={setFiltro}
-            etichetta="Quali allenatori mostrare"
+            etichetta="Chi mostrare"
           />
           <div className="prs-cerca">
             <div className="adm-search">
@@ -212,8 +242,8 @@ export default function AllenatoriPage() {
                 className="adm-input"
                 value={ricerca}
                 onChange={(e) => setRicerca(e.target.value)}
-                placeholder="Cerca per nome, email o squadra…"
-                aria-label="Cerca fra gli allenatori"
+                placeholder={t.cerca}
+                aria-label={t.cerca}
               />
             </div>
           </div>
@@ -221,11 +251,11 @@ export default function AllenatoriPage() {
       )}
 
       {visibili.length === 0 ? (
-        allenatori.length === 0 ? (
+        persone.length === 0 ? (
           <div className="adm-vuoto-amico">
-            <span className="adm-vuoto-icona"><FaChalkboardTeacher aria-hidden="true" /></span>
-            <h2>Ancora nessun allenatore</h2>
-            <p>Un account diventa allenatore dalla sezione Utenti: da lì gli si dà il ruolo e le squadre.</p>
+            <span className="adm-vuoto-icona"><t.Icona aria-hidden="true" /></span>
+            <h2>{t.vuotoTitolo}</h2>
+            <p>{t.vuotoTesto}</p>
           </div>
         ) : (
           <div className="adm-vuoto-amico">
@@ -243,7 +273,7 @@ export default function AllenatoriPage() {
                 : "Prova a cercare in un altro modo, o togli i filtri."}
             </p>
             <button type="button" className="adm-btn adm-btn-primary" onClick={azzera}>
-              Mostra tutti gli allenatori
+              Mostra tutti
             </button>
           </div>
         )
@@ -251,8 +281,6 @@ export default function AllenatoriPage() {
         <ul className="adm-atleti prs-elenco">
           {visibili.map((a) => (
             <li key={a.utenteId}>
-              {/* Non porta a una scheda: la scheda è dell'atleta, e chi
-                  allena senza giocare non ne ha una. */}
               <div
                 className={`adm-atleta-riga adm-allenatore-riga prs-riga ${
                   a.quotaCentesimi == null || !a.ultimoAccesso ? "is-attenzione" : ""
@@ -261,7 +289,9 @@ export default function AllenatoriPage() {
                 <Ritratto nome={a.nomeCompleto} url={a.immagineUrl} dimensione="m" />
 
                 <div className="adm-atleta-chi">
-                  <span className="adm-atleta-nome">{a.nomeCompleto}</span>
+                  {/* La scheda è la stessa degli atleti, senza il certificato:
+                      da lì si legge l'anagrafica e si cambia la quota */}
+                  <Link to={`${area}/atleti/${a.utenteId}`} className="adm-atleta-nome prs-nome-link">{a.nomeCompleto}</Link>
                   <span className="adm-atleta-sotto">
                     <a href={`mailto:${a.email}`} className="adm-email">{a.email}</a>
                   </span>
@@ -273,12 +303,23 @@ export default function AllenatoriPage() {
                 </div>
 
                 <div className="adm-atleta-cert prs-stato">
-                  <span className="prs-stato-cosa">Allena</span>
-                  <span className="prs-allena">
-                    {a.allena.length ? a.allena.map((s) => s.nome).join(", ") : "Nessuna squadra affidata"}
-                  </span>
-                  {a.gioca.length > 0 && (
-                    <span className="adm-atleta-nota">gioca in {a.gioca.join(", ")}</span>
+                  {chi === "soci" ? (
+                    <>
+                      <span className="prs-stato-cosa">Telefono</span>
+                      {a.telefono
+                        ? <a href={`tel:${a.telefono}`} className="prs-allena">{a.telefono}</a>
+                        : <span className="prs-allena">Non l&apos;ha ancora scritto</span>}
+                    </>
+                  ) : (
+                    <>
+                      <span className="prs-stato-cosa">Allena</span>
+                      <span className="prs-allena">
+                        {a.allena.length ? a.allena.map((s) => s.nome).join(", ") : "Nessuna squadra affidata"}
+                      </span>
+                      {a.gioca.length > 0 && (
+                        <span className="adm-atleta-nota">gioca in {a.gioca.join(", ")}</span>
+                      )}
+                    </>
                   )}
                 </div>
 

@@ -1,7 +1,7 @@
 /**
  * GET /api/file/:id — apre un file dell'archivio riservato.
  *
- * Oggi sono i certificati medici. Nessuno di questi file ha un indirizzo
+ * I certificati medici e le ricevute dei pagamenti. Nessuno di questi file ha un indirizzo
  * pubblico: il browser chiede qui, noi controlliamo chi è, e solo allora lo
  * mandiamo al file con un link firmato che vale due minuti. Un link copiato
  * dalla barra e mandato in una chat, dopo due minuti, non apre niente; e
@@ -14,6 +14,9 @@
  *   - chi ha caricato il file (anche prima di collegarlo alla scheda);
  *   - segreteria e amministrazione, che vedono tutti gli atleti;
  *   - l'allenatore, solo se l'atleta sta in una delle sue squadre.
+ *
+ * Chi può aprire una ricevuta: chi l'ha caricata e chi tiene i conti
+ * (quote.gestisci). Un allenatore no: i soldi non lo riguardano.
  *
  * Un file pubblico chiesto da qui non dà errore: si rimanda al suo
  * indirizzo, così chi costruisce un link non deve sapere dove sta il file.
@@ -92,9 +95,10 @@ export default conGestioneErrori(richiedeAccesso(async (req, res) => {
     return res.end();
   }
 
-  let permesso = file.caricatoDa === req.utente.id;
+  const ricevuta = file.chiave.startsWith("ricevute/");
+  let permesso = file.caricatoDa === req.utente.id || (ricevuta && puo(req.utente, "quote.gestisci"));
 
-  if (!permesso) {
+  if (!permesso && !ricevuta) {
     // Di chi è: la scheda che lo indica come certificato
     const [scheda] = await db
       .select({ utenteId: schedeAtleta.utenteId })
@@ -110,7 +114,7 @@ export default conGestioneErrori(richiedeAccesso(async (req, res) => {
 
   if (!permesso) return nonTrovato();
 
-  const nomeFile = `certificato-${file.id}.${ESTENSIONE[file.mime] ?? "bin"}`;
+  const nomeFile = `${ricevuta ? "ricevuta" : "certificato"}-${file.id}.${ESTENSIONE[file.mime] ?? "bin"}`;
   res.setHeader("Cache-Control", "private, no-store");
 
   if (archivioLocale()) {

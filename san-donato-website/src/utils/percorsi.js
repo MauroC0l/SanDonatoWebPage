@@ -4,7 +4,8 @@
  * L'indirizzo dice chi sei: /segreteria/atleti, /coach/eventi,
  * /editor/notizie, /admin/utenti. Un atleta sta sotto /area-riservata, che si
  * chiama con parole sue — "atleta" nell'indirizzo suonerebbe come
- * un'etichetta appiccicata addosso, e la sua area non amministra nulla.
+ * un'etichetta appiccicata addosso, e la sua area non amministra nulla. Chi è
+ * socio senza giocare sta sotto /socio: il pannello, con le sole voci sue.
  *
  * Per chi ha più ruoli è anche il modo in cui si sceglie con quale guardare:
  * la pillola nella barra porta da /coach a /area-riservata, e tutto il resto
@@ -28,11 +29,12 @@ const AREE = {
   segreteria: "/segreteria",
   editor: "/editor",
   coach: "/coach",
-  atleta: AREA_ATLETA
+  atleta: AREA_ATLETA,
+  socio: "/socio"
 };
 
 /** I prefissi che portano al pannello, atleti esclusi. */
-export const PREFISSI_STAFF = ["/admin", "/segreteria", "/editor", "/coach"];
+export const PREFISSI_STAFF = ["/admin", "/segreteria", "/editor", "/coach", "/socio"];
 
 /** L'area di questo ruolo. */
 export function areaDi(ruolo) {

@@ -21,6 +21,7 @@ import rotta_admin_atleti_index from "./rotte/admin/atleti/index.js";
 import rotta_admin_calendari_index from "./rotte/admin/calendari/index.js";
 import rotta_admin_calendari_lettura from "./rotte/admin/calendari/lettura.js";
 import rotta_admin_carica_file from "./rotte/admin/carica-file.js";
+import rotta_admin_copie from "./rotte/admin/copie.js";
 import rotta_admin_documenti_index from "./rotte/admin/documenti/index.js";
 import rotta_admin_documenti_ordine from "./rotte/admin/documenti/ordine.js";
 import rotta_admin_documenti_id from "./rotte/admin/documenti/[id].js";
@@ -41,7 +42,10 @@ import rotta_admin_registro from "./rotte/admin/registro.js";
 import rotta_admin_squadre_index from "./rotte/admin/squadre/index.js";
 import rotta_admin_stagioni from "./rotte/admin/stagioni.js";
 import rotta_admin_utenti from "./rotte/admin/utenti.js";
+import rotta_admin_ricevute_index from "./rotte/admin/ricevute/index.js";
+import rotta_admin_ricevute_id from "./rotte/admin/ricevute/[id].js";
 import rotta_cambia_password from "./rotte/cambia-password.js";
+import rotta_consensi from "./rotte/consensi.js";
 import rotta_cron_calendari from "./rotte/cron/calendari.js";
 import rotta_cron_stagioni from "./rotte/cron/stagioni.js";
 import rotta_cruscotto from "./rotte/cruscotto.js";
@@ -50,6 +54,7 @@ import rotta_eventi_risultati from "./rotte/eventi/risultati.js";
 import rotta_io from "./rotte/io.js";
 import rotta_iscrizione from "./rotte/iscrizione.js";
 import rotta_iscrizione_fratelli from "./rotte/iscrizione/fratelli.js";
+import rotta_iscrizione_ricevute from "./rotte/iscrizione/ricevute.js";
 import rotta_iscrizione_sport from "./rotte/iscrizione/sport.js";
 import rotta_newsletter from "./rotte/newsletter.js";
 import rotta_notizie_index from "./rotte/notizie/index.js";
@@ -91,6 +96,7 @@ const TABELLA = [
   ["admin/calendari",                rotta_admin_calendari_index],
   ["admin/calendari/lettura",        rotta_admin_calendari_lettura],
   ["admin/carica-file",              rotta_admin_carica_file],
+  ["admin/copie",                    rotta_admin_copie],
   ["admin/documenti",                rotta_admin_documenti_index],
   ["admin/documenti/ordine",         rotta_admin_documenti_ordine],
   ["admin/spese",                    rotta_admin_spese_index],
@@ -103,11 +109,13 @@ const TABELLA = [
   ["admin/notizie",                  rotta_admin_notizie_index],
   ["admin/quote",                    rotta_admin_quote_index],
   ["admin/registro",                 rotta_admin_registro],
+  ["admin/ricevute",                 rotta_admin_ricevute_index],
   ["admin/squadre",                  rotta_admin_squadre_index],
   ["admin/stagioni",                 rotta_admin_stagioni],
   ["admin/utenti",                   rotta_admin_utenti],
   ["avviso",                         rotta_avviso],
   ["cambia-password",                rotta_cambia_password],
+  ["consensi",                       rotta_consensi],
   ["cron/calendari",                 rotta_cron_calendari],
   ["cron/stagioni",                  rotta_cron_stagioni],
   ["cruscotto",                      rotta_cruscotto],
@@ -117,6 +125,7 @@ const TABELLA = [
   ["io",                             rotta_io],
   ["iscrizione",                     rotta_iscrizione],
   ["iscrizione/fratelli",            rotta_iscrizione_fratelli],
+  ["iscrizione/ricevute",            rotta_iscrizione_ricevute],
   ["iscrizione/sport",               rotta_iscrizione_sport],
   ["newsletter",                     rotta_newsletter],
   ["notizie",                        rotta_notizie_index],
@@ -145,6 +154,7 @@ const TABELLA = [
   ["admin/media/cartelle/[id]",      rotta_admin_media_cartelle_id],
   ["admin/notizie/[id]",             rotta_admin_notizie_id],
   ["admin/quote/[id]",               rotta_admin_quote_id],
+  ["admin/ricevute/[id]",            rotta_admin_ricevute_id],
   ["admin/squadre/[id]",             rotta_admin_squadre_id],
   ["calendario/[squadra]",           rotta_calendario_squadra],
   ["file/[id]",                      rotta_file_id],

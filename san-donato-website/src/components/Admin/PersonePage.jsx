@@ -5,13 +5,15 @@ import {
   FaTimes, FaPlus, FaSearch, FaPencilAlt, FaKey, FaSave, FaChevronDown, FaUndo
 } from "react-icons/fa";
 import {
-  listUtenti, createUtente, updateUtente, listSquadre,
+  listUtenti, updateUtente, listSquadre,
   associaSquadra, dissociaSquadra, riapriRichiesta, AuthError
 } from "../../api/adminApi";
 import { useAuth } from "../../context/auth";
+import { useNovita } from "../../context/novita";
 import { useDialoghi } from "../../context/dialoghi";
-import { RUOLI, elencoRuoli, nomeRuolo } from "../../utils/ruoli";
+import { RUOLI, RUOLI_ISCRITTI, elencoRuoli, nomeRuolo } from "../../utils/ruoli";
 import SceltaRuoli from "./SceltaRuoli";
+import NuovoAccount from "./NuovoAccount";
 import Tendina from "./Tendina";
 import Paginazione from "./Paginazione";
 import { usePaginazione } from "../../hooks/usePaginazione";
@@ -26,14 +28,11 @@ import "../../css/Ritratto.css";
 const GESTISCE_SQUADRE = ["admin", "editor", "coach"];
 
 /*
- * Chi ha una scheda da iscritto: atleti e allenatori, che versano la quota
- * anche loro (vedi IscrizionePage).
- *
- * I loro dati, nome ed email compresi, li scrive solo la persona dalla
- * propria area: qui non si toccano (lo rifiuta anche il server). Allo staff
- * resta la password provvisoria. Ribadito dalla società il 28 settembre 2026.
+ * Chi è iscritto (RUOLI_ISCRITTI: atleti, allenatori, soci) scrive i propri
+ * dati da sé, nome ed email compresi: qui non si toccano, e lo rifiuta anche il
+ * server. Allo staff resta la password provvisoria. Ribadito dalla società il
+ * 28 settembre 2026.
  */
-const HA_SCHEDA = ["atleta", "coach"];
 
 function quandoAccesso(iso) {
   if (!iso) return { testo: "Mai entrato", allarme: true };
@@ -113,6 +112,7 @@ function Dato({ etichetta, children }) {
 export default function PersonePage() {
   const navigate = useNavigate();
   const { user, sessionExpired } = useAuth();
+  const { versione } = useNovita();
 
   // Segreteria e amministratori: sono i due ruoli con "iscrizioni.decidi_tutte".
   const decideIscrizioni = (user?.capabilities ?? []).includes("iscrizioni.decidi_tutte");
@@ -122,7 +122,7 @@ export default function PersonePage() {
   const [squadre, setSquadre] = useState([]);
   const [caricamento, setCaricamento] = useState(true);
   const [errore, setErrore] = useState("");
-  const [nuovo, setNuovo] = useState(null);
+  const [nuovo, setNuovo] = useState(false);
 
   /** L'account che si sta modificando, con i campi in corso di scrittura. */
   // Quale scheda e aperta: una sola per volta, perche aprirle tutte
@@ -166,7 +166,7 @@ export default function PersonePage() {
 
   // L'effetto non tocca lo stato in modo sincrono: gli aggiornamenti
   // avvengono solo quando le richieste tornano.
-  useEffect(() => { ricarica(); }, [ricarica]);
+  useEffect(() => { ricarica(); }, [ricarica, versione]);
 
   /* ---------- Modifica dei dati ---------- */
 
@@ -339,32 +339,6 @@ export default function PersonePage() {
     }
   };
 
-  const creaPersona = async (evento) => {
-    evento.preventDefault();
-    setErrore("");
-
-    try {
-      await createUtente({
-        email: nuovo.email.trim().toLowerCase(),
-        ruoli: nuovo.ruoli,
-        nome: nuovo.nome.trim() || undefined,
-        cognome: nuovo.cognome.trim() || undefined,
-        password: nuovo.password
-      });
-
-      avvisa(
-        `Account creato per ${nuovo.email}, password "${nuovo.password}". ` +
-        "Comunicagliela a voce o su un canale sicuro: il sito non la manda.",
-        "ok",
-        { permanente: true }
-      );
-      setNuovo(null);
-      await ricarica();
-    } catch (err) {
-      gestisciErrore(err);
-    }
-  };
-
   /**
    * Rimette in coda la richiesta di chi è stato respinto.
    *
@@ -454,7 +428,8 @@ export default function PersonePage() {
           <button
             type="button"
             className="adm-btn adm-btn-primary"
-            onClick={() => setNuovo({ email: "", ruoli: ["coach"], nome: "", cognome: "", password: "" })}
+            onClick={() => setNuovo(true)}
+            disabled={nuovo}
           >
             <FaUserPlus /> Nuovo account
           </button>
@@ -468,77 +443,12 @@ export default function PersonePage() {
       )}
 
       {nuovo && (
-        <form className="adm-panel adm-nuovo-utente" onSubmit={creaPersona}>
-          <h2 className="adm-panel-title">Nuovo account</h2>
-
-          <label className="adm-field">
-            <span className="adm-label">Email</span>
-            <input
-              type="email"
-              className="adm-input"
-              value={nuovo.email}
-              onChange={(e) => setNuovo({ ...nuovo, email: e.target.value })}
-              required
-              autoFocus
-            />
-          </label>
-
-          <div className="adm-field">
-            <span className="adm-label">Ruoli</span>
-            <SceltaRuoli
-              scelti={nuovo.ruoli}
-              onChange={(ruoli) => setNuovo({ ...nuovo, ruoli })}
-              nome="questo account"
-            />
-          </div>
-
-          <div className="adm-due-colonne">
-            <label className="adm-field">
-              <span className="adm-label">Nome</span>
-              <input
-                type="text"
-                className="adm-input"
-                value={nuovo.nome}
-                onChange={(e) => setNuovo({ ...nuovo, nome: e.target.value })}
-              />
-            </label>
-
-            <label className="adm-field">
-              <span className="adm-label">Cognome</span>
-              <input
-                type="text"
-                className="adm-input"
-                value={nuovo.cognome}
-                onChange={(e) => setNuovo({ ...nuovo, cognome: e.target.value })}
-              />
-            </label>
-          </div>
-
-          <label className="adm-field">
-            <span className="adm-label">Password provvisoria</span>
-            <input
-              type="text"
-              className="adm-input"
-              value={nuovo.password}
-              onChange={(e) => setNuovo({ ...nuovo, password: e.target.value })}
-              minLength={10}
-              required
-            />
-            <span className="adm-hint">
-              Almeno 10 caratteri. È in chiaro apposta: va copiata e consegnata,
-              e la persona potrà farsela cambiare.
-            </span>
-          </label>
-
-          <div className="adm-head-actions">
-            <button type="button" className="adm-btn adm-btn-ghost" onClick={() => setNuovo(null)}>
-              Annulla
-            </button>
-            <button type="submit" className="adm-btn adm-btn-primary" disabled={nuovo.ruoli.length === 0}>
-              <FaPlus /> Crea
-            </button>
-          </div>
-        </form>
+        <NuovoAccount
+          ruoliIniziali={["coach"]}
+          onFatto={async () => { setNuovo(false); await ricarica(); }}
+          onAnnulla={() => setNuovo(false)}
+          onErrore={gestisciErrore}
+        />
       )}
 
       {/* Con centocinquanta righe, trovare una persona scorrendo è una
@@ -842,7 +752,6 @@ export default function PersonePage() {
                                       }))}
                                     segnaposto="+ squadra…"
                                     vuoto="Già in tutte le squadre."
-                                    sovrapposta
                                     etichettaAria={`Aggiungi una squadra a ${persona.nomeCompleto}`}
                                   />
                                 </div>
@@ -855,7 +764,7 @@ export default function PersonePage() {
                               <div className="adm-scheda-azioni">
                                 {/* Solo per gli account dello staff: i dati
                                     di atleti e allenatori sono loro. */}
-                                {!persona.ruoli.some((r) => HA_SCHEDA.includes(r)) && (
+                                {!persona.ruoli.some((r) => RUOLI_ISCRITTI.includes(r)) && (
                                   <button
                                     type="button"
                                     className="adm-btn adm-btn-secondary"

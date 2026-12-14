@@ -7,6 +7,7 @@ import {
 } from "react-icons/fa";
 import { listEventi, listSquadre, deleteEvento, getCalendariUfficiali, AuthError } from "../../api/adminApi";
 import { useAuth } from "../../context/auth";
+import { useNovita } from "../../context/novita";
 import { useArea } from "../../context/area";
 import { useDialoghi } from "../../context/dialoghi";
 import Tendina from "./Tendina";
@@ -113,6 +114,7 @@ export default function EventiListPage({ genere = "partite" }) {
   const sezione = ePartite ? "partite" : "eventi";
   const navigate = useNavigate();
   const { user, sessionExpired } = useAuth();
+  const { versione } = useNovita();
   const area = useArea();
 
   /* Chi amministra divide per PROVENIENZA: in Partite quelle ufficiali,
@@ -204,7 +206,7 @@ export default function EventiListPage({ genere = "partite" }) {
       });
 
     return () => { attivo = false; };
-  }, [periodo, squadraId, vista, mese, gestisciErrore]);
+  }, [periodo, squadraId, vista, mese, versione, gestisciErrore]);
 
   /* Le partite giocate e senza risultato si cercano per conto loro, a
      prescindere dal periodo scelto: chi apre "Partite" il lunedì mattina
@@ -221,7 +223,7 @@ export default function EventiListPage({ genere = "partite" }) {
       // Non è l'elenco principale: se non arriva, la pagina resta usabile
       .catch(() => {});
     return () => { attivo = false; };
-  }, [adesso, squadraId]);
+  }, [adesso, squadraId, versione]);
 
   /* Un coach vede nel filtro solo le proprie squadre: proporgli le altre
      significherebbe offrirgli un elenco che tornerà sempre vuoto. */

@@ -28,10 +28,15 @@ import { utenti } from "../db/schema.js";
  * dice la vista: un certificato aperto in una scheda nuova (/api/file/:id) è
  * un collegamento, e i collegamenti non portano intestazioni.
  */
-export const RUOLI = ["admin", "segreteria", "coach", "editor", "atleta"];
+export const RUOLI = ["admin", "segreteria", "coach", "editor", "atleta", "socio"];
 
-/** Nell'ordine qui sopra e senza doppioni. */
-export const ordinaRuoli = (ruoli) => RUOLI.filter((r) => ruoli.includes(r));
+/**
+ * Nell'ordine qui sopra e senza doppioni.
+ *
+ * Atleta e socio insieme non hanno senso: chi gioca è già socio, e la sua
+ * quota comprende quella associativa. Resta atleta.
+ */
+export const ordinaRuoli = (ruoli) => RUOLI.filter((r) => ruoli.includes(r) && !(r === "socio" && ruoli.includes("atleta")));
 
 /** Tutti i ruoli di un account: vale per req.utente e per una riga di utenti. */
 export function ruoliDi(account) {

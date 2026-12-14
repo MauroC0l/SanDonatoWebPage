@@ -5,6 +5,7 @@ import {
 } from "react-icons/fa";
 import { listAttivita, AuthError } from "../../api/adminApi";
 import { useAuth } from "../../context/auth";
+import { useNovita } from "../../context/novita";
 import Tendina from "./Tendina";
 import CampoData from "./CampoData";
 import Paginazione from "./Paginazione";
@@ -100,6 +101,7 @@ function perGiorno(righe) {
 export default function RegistroPage() {
   const navigate = useNavigate();
   const { sessionExpired } = useAuth();
+  const { versione } = useNovita();
 
   const [autori, setAutori] = useState([]);
   const [errore, setErrore] = useState("");
@@ -163,7 +165,7 @@ export default function RegistroPage() {
       });
 
     return () => { attivo = false; };
-  }, [chiave, pagina, tipo, utenteId, cerca, da, a, gestisciErrore]);
+  }, [chiave, pagina, tipo, utenteId, cerca, da, a, versione, gestisciErrore]);
 
   const opzioniAutore = useMemo(() => [
     { valore: "", etichetta: "Tutte le persone" },

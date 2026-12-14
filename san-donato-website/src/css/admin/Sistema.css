@@ -138,3 +138,8 @@
 .adm-dettaglio-parte:has(> .srl) { grid-column: 1 / -1; }
 /* Sulla riga aperta il fondo è dello stesso azzurro delle etichette */
 .adm-riga.is-aperta .adm-role-tag { background: var(--adm-surface); }
+
+/* Un campo con il suo pulsante accanto (la password provvisoria) */
+.adm-campo-azione { display: flex; gap: 8px; }
+.adm-campo-azione .adm-input { flex: 1; min-width: 0; }
+.adm-campo-azione .adm-btn { flex: 0 0 auto; }

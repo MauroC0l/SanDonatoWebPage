@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
-  FaCheck, FaChevronDown, FaUserShield, FaFolderOpen, FaChalkboardTeacher, FaPenNib, FaRunning
+  FaCheck, FaChevronDown, FaUserShield, FaFolderOpen, FaChalkboardTeacher, FaPenNib, FaRunning, FaIdCard
 } from "react-icons/fa";
 import { useAuth } from "../../context/auth";
 import { areaDi } from "../../utils/percorsi";
@@ -12,7 +12,8 @@ const ICONE = {
   segreteria: FaFolderOpen,
   coach: FaChalkboardTeacher,
   editor: FaPenNib,
-  atleta: FaRunning
+  atleta: FaRunning,
+  socio: FaIdCard
 };
 
 /**

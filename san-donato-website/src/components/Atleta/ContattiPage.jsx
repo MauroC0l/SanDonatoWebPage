@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   FaPhoneAlt, FaSave, FaExclamationCircle, FaPlus, FaTimes, FaInfoCircle
 } from "react-icons/fa";
 import { getIscrizione, salvaIscrizione, AuthError } from "../../api/adminApi";
 import { useAuth } from "../../context/auth";
+import { useNovita } from "../../context/novita";
+import { fondiModulo } from "../../utils/modulo";
 import { useDialoghi } from "../../context/dialoghi";
 import { minorenne } from "../../utils/eta";
 import Tendina from "../Admin/Tendina";
@@ -103,10 +105,13 @@ function daIscrizione(i) {
 export default function ContattiPage() {
   const navigate = useNavigate();
   const { user, sessionExpired } = useAuth();
+  const { versione } = useNovita();
   const { avvisa } = useDialoghi();
 
   const [iscrizione, setIscrizione] = useState(null);
   const [form, setForm] = useState(VUOTO);
+  // I campi come sono arrivati dal server, per riconoscere quelli toccati
+  const arrivato = useRef(VUOTO);
   const [caricamento, setCaricamento] = useState(true);
   const [salvataggio, setSalvataggio] = useState(false);
   const [errore, setErrore] = useState("");
@@ -128,8 +133,10 @@ export default function ContattiPage() {
   const carica = useCallback(() => {
     return getIscrizione()
       .then((i) => {
+        const prima = arrivato.current;
+        arrivato.current = daIscrizione(i);
         setIscrizione(i);
-        setForm(daIscrizione(i));
+        setForm((f) => fondiModulo(f, prima, arrivato.current));
         setCaricamento(false);
       })
       .catch((err) => {
@@ -138,7 +145,7 @@ export default function ContattiPage() {
       });
   }, [gestisciErrore]);
 
-  useEffect(() => { carica(); }, [carica]);
+  useEffect(() => { carica(); }, [carica, versione]);
 
   const salva = async (evento) => {
     evento.preventDefault();
@@ -148,7 +155,8 @@ export default function ContattiPage() {
     try {
       const aggiornata = await salvaIscrizione({ ...form });
       setIscrizione(aggiornata);
-      setForm(daIscrizione(aggiornata));
+      arrivato.current = daIscrizione(aggiornata);
+      setForm(arrivato.current);
       avvisa("Contatti salvati.");
     } catch (err) {
       gestisciErrore(err);

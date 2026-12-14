@@ -18,6 +18,7 @@ import { eventi, media, mediaEvento } from "../../../../../db/schema.js";
 import { mediaDiEvento } from "../../../../eventi.js";
 import { puoGestireSquadra } from "../../../../autorizzazioni.js";
 import { richiedeAccesso } from "../../../../autenticazione.js";
+import { annota } from "../../../../registro.js";
 import { json, errore, conGestioneErrori, ErroreHttp } from "../../../../risposte.js";
 import { leggiCorpo, parametri } from "../../../../richiesta.js";
 
@@ -26,7 +27,7 @@ async function eventoGestibile(req) {
   if (!Number.isInteger(id) || id <= 0) throw new ErroreHttp(400, "Identificativo non valido.");
 
   const [riga] = await getDb()
-    .select({ id: eventi.id, squadraId: eventi.squadraId })
+    .select({ id: eventi.id, squadraId: eventi.squadraId, titolo: eventi.titolo })
     .from(eventi)
     .where(eq(eventi.id, id))
     .limit(1);
@@ -35,12 +36,20 @@ async function eventoGestibile(req) {
   if (!await puoGestireSquadra(req.utente, riga.squadraId)) {
     throw new ErroreHttp(403, "Non gestisci la squadra di questo evento.");
   }
-  return riga.id;
+  return riga;
 }
+
+const racconta = (req, evento, cosa) => annota(req.utente, {
+  azione: "eventi.foto",
+  tipo: "evento",
+  id: evento.id,
+  descrizione: `${cosa} "${evento.titolo}"`
+});
 
 export default conGestioneErrori(
   richiedeAccesso(async (req, res) => {
-    const eventoId = await eventoGestibile(req);
+    const evento = await eventoGestibile(req);
+    const eventoId = evento.id;
 
     if (req.method === "GET") {
       res.setHeader("Cache-Control", "no-store");
@@ -66,6 +75,7 @@ export default conGestioneErrori(
       await db.insert(mediaEvento)
         .values({ eventoId, mediaId, ordine: Number(corpo.ordine) || 0 })
         .onConflictDoNothing();
+      await racconta(req, evento, "Ha aggiunto un file a");
 
       return json(res, { media: await mediaDiEvento(eventoId) }, 201);
     }
@@ -80,6 +90,7 @@ export default conGestioneErrori(
         eq(mediaEvento.eventoId, eventoId),
         eq(mediaEvento.mediaId, mediaId)
       ));
+      await racconta(req, evento, "Ha tolto un file da");
 
       return json(res, { media: await mediaDiEvento(eventoId) });
     }

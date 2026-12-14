@@ -27,7 +27,8 @@ export const ruoloUtente = pgEnum("ruolo_utente", [
   "segreteria", // vede gli iscritti e i loro dati, approva le iscrizioni
   "editor",     // notizie, più gli eventi della squadra a cui è associato
   "coach",      // eventi e materiale delle proprie squadre
-  "atleta"      // i propri dati, il proprio calendario
+  "atleta",     // i propri dati, il proprio calendario
+  "socio"       // iscritto che non gioca: i propri dati e la propria quota
 ]);
 
 /**
@@ -966,10 +967,6 @@ export const statoCertificato = pgEnum("stato_certificato", [
  * accordi presi con le famiglie, e riscriverli tutti insieme perché il
  * listino è cambiato a gennaio sarebbe un guaio, non una comodità.
  */
-export const tipoTariffaAutomatica = pgEnum("tipo_tariffa_automatica", [
-  "prima_iscrizione", "rinnovo", "famiglia"
-]);
-
 export const tipiQuota = pgTable("tipi_quota", {
   id: serial("id").primaryKey(),
 
@@ -1010,12 +1007,18 @@ export const tipiQuota = pgTable("tipi_quota", {
    * Le tariffe che il sistema assegna da solo, deciso dalla società il 28
    * settembre 2026: "prima_iscrizione" a chi la stagione prima non c'era,
    * "rinnovo" a chi c'era, "famiglia" a chi ha un fratello o una sorella
-   * confermati dalla segreteria. Ci sono sempre — la migrazione le crea —
-   * e non si cancellano: si rinominano e se ne cambia l'importo.
+   * confermati dalla segreteria. Dal 14 dicembre 2026 anche
+   * "famiglia_rinnovo", per chi ha il fratello e c'era già (il vademecum la
+   * fa pagare meno), e "socio" per chi è iscritto e non gioca. Ci sono
+   * sempre — le migrazioni le creano — e non si cancellano: si rinominano e
+   * se ne cambia l'importo.
    *
    * Una colonna e non il nome, per la stessa ragione di "perAllenatori".
+   * Testo e non un elenco di Postgres: i valori ammessi sono in
+   * server/quote.js (AUTOMATICHE), e aggiungerne uno a un tipo di Postgres
+   * non si può fare e usare nella stessa migrazione.
    */
-  automatica: tipoTariffaAutomatica("automatica"),
+  automatica: text("automatica"),
 
   creataDa: integer("creata_da").references(() => utenti.id, { onDelete: "set null" }),
   creataIl: timestamp("creata_il", { withTimezone: true }).notNull().defaultNow()
@@ -1025,7 +1028,7 @@ export const tipiQuota = pgTable("tipi_quota", {
 ]);
 
 export const metodoPagamento = pgEnum("metodo_pagamento", [
-  "contanti", "bonifico", "pos", "altro"
+  "contanti", "bonifico", "pos", "altro", "satispay"
 ]);
 
 /**
@@ -1182,6 +1185,108 @@ export const pagamenti = pgTable("pagamenti", {
 }, (t) => [
   index("idx_pagamenti_utente").on(t.utenteId, t.pagatoIl),
   index("idx_pagamenti_stagione").on(t.stagioneId, t.utenteId)
+]);
+
+/* =====================================================
+   Ricevute — come un versamento entra nei conti
+   ===================================================== */
+
+export const statoRicevuta = pgEnum("stato_ricevuta", [
+  "da_controllare", "confermata", "respinta"
+]);
+
+/**
+ * La ricevuta di un pagamento, caricata da chi ha pagato.
+ *
+ * Deciso dalla società il 14 dicembre 2026: ognuno paga per conto suo, con la
+ * propria banca, e qui carica la ricevuta. Segreteria e amministrazione la
+ * controllano; solo la conferma scrive una riga in "pagamenti". Nessun altro
+ * gesto del sito ne scrive: un importo battuto a mano non ha riscontro.
+ *
+ * L'IMPORTO NON C'È, ed è voluto: chi carica non lo scrive e chi controlla non
+ * lo batte. Deve corrispondere alla quota assegnata, quindi è l'acconto o
+ * quello che manca, e lo calcola il sito al momento della conferma. Una
+ * ricevuta con un'altra cifra si respinge dicendo perché.
+ *
+ * Il file sta nell'archivio riservato, come i certificati (server/file.js).
+ */
+export const ricevute = pgTable("ricevute", {
+  id: serial("id").primaryKey(),
+
+  utenteId: integer("utente_id").notNull()
+    .references(() => utenti.id, { onDelete: "cascade" }),
+  stagioneId: integer("stagione_id").notNull()
+    .references(() => stagioni.id, { onDelete: "restrict" }),
+  mediaId: integer("media_id").references(() => media.id, { onDelete: "set null" }),
+
+  stato: statoRicevuta("stato").notNull().default("da_controllare"),
+  // Perché è stata respinta: "respinta" e basta obbliga a telefonare
+  motivo: text("motivo"),
+
+  // Il versamento che la conferma ha scritto: annullandola si toglie quello
+  pagamentoId: integer("pagamento_id").references(() => pagamenti.id, { onDelete: "set null" }),
+
+  caricataIl: timestamp("caricata_il", { withTimezone: true }).notNull().defaultNow(),
+  controllataDa: integer("controllata_da").references(() => utenti.id, { onDelete: "set null" }),
+  controllataIl: timestamp("controllata_il", { withTimezone: true })
+}, (t) => [
+  index("idx_ricevute_stato").on(t.stato, t.caricataIl),
+  index("idx_ricevute_utente").on(t.utenteId, t.stagioneId)
+]);
+
+/* =====================================================
+   Consensi — chi ha accettato cosa, e quando
+   ===================================================== */
+
+/**
+ * Una riga per ogni risposta data, e nessuna si cambia o si cancella.
+ *
+ * Vale l'ultima di ogni tipo: ritirare un consenso è una riga nuova con
+ * "accettato" falso, così resta scritto anche da quando a quando valeva. La
+ * VERSIONE dice quale testo si è letto: cambiato il testo cambia la versione,
+ * e il sito lo richiede a tutti.
+ *
+ * I tipi e i testi stanno in src/data/consensi.js, letto sia dal sito sia dal
+ * server. Per un minorenne firma un genitore, e qui c'è scritto chi.
+ */
+export const consensi = pgTable("consensi", {
+  id: serial("id").primaryKey(),
+
+  utenteId: integer("utente_id").notNull()
+    .references(() => utenti.id, { onDelete: "cascade" }),
+
+  tipo: text("tipo").notNull(),
+  versione: text("versione").notNull(),
+  accettato: boolean("accettato").notNull(),
+
+  // Vuoti se ha risposto l'interessato, maggiorenne
+  genitoreNome: text("genitore_nome"),
+  genitoreParentela: text("genitore_parentela"),
+
+  quando: timestamp("quando", { withTimezone: true }).notNull().defaultNow()
+}, (t) => [
+  index("idx_consensi_utente").on(t.utenteId, t.tipo, t.id)
+]);
+
+/* =====================================================
+   Copie di sicurezza
+   ===================================================== */
+
+/**
+ * Le copie del database fatte dal sito (server/copie.js): quando, quanto
+ * grande, com'è andata. Il contenuto sta nell'archivio riservato, cifrato.
+ */
+export const copieDatabase = pgTable("copie_database", {
+  id: serial("id").primaryKey(),
+  quando: timestamp("quando", { withTimezone: true }).notNull().defaultNow(),
+  // "ok" o "errore"
+  esito: text("esito").notNull(),
+  chiave: text("chiave"),
+  byte: integer("byte"),
+  righe: integer("righe"),
+  errore: text("errore")
+}, (t) => [
+  index("idx_copie_quando").on(t.quando)
 ]);
 
 /* =====================================================

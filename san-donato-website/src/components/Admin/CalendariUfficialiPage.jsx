@@ -9,6 +9,7 @@ import {
   aggiornaGironeCalendario, leggiCalendariOra, AuthError
 } from "../../api/adminApi";
 import { useAuth } from "../../context/auth";
+import { useNovita } from "../../context/novita";
 import { useArea } from "../../context/area";
 import { useDialoghi } from "../../context/dialoghi";
 import Tendina from "./Tendina";
@@ -222,7 +223,6 @@ function Girone({ g, squadre, gironi, occupato, onRinomina, onIgnora, onCollega,
   const sceltaSquadra = (
     <Tendina
       className="tnd-mini"
-      sovrapposta
       valore={g.squadraId ? String(g.squadraId) : ""}
       onChange={(v) => { if (v && Number(v) !== g.squadraId) onCollega(g, Number(v)); }}
       opzioni={opzioni}
@@ -318,6 +318,7 @@ export default function CalendariUfficialiPage() {
   const navigate = useNavigate();
   const area = useArea();
   const { sessionExpired } = useAuth();
+  const { versione } = useNovita();
   const { avvisa, conferma } = useDialoghi();
 
   const [dati, setDati] = useState(null);
@@ -350,7 +351,7 @@ export default function CalendariUfficialiPage() {
       .catch(gestisciErrore);
   }, [gestisciErrore]);
 
-  useEffect(() => { ricarica(); }, [ricarica]);
+  useEffect(() => { ricarica(); }, [ricarica, versione]);
 
   const segnaOccupato = (id, si) => setOccupati((prima) => {
     const dopo = new Set(prima);

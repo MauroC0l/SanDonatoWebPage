@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { Routes, Route, Outlet, useLocation } from "react-router-dom";
 import MyNavbar from "./components/AllPages/MyNavbar";
 import Hero from "./components/AllPages/Hero";
@@ -8,43 +8,45 @@ import HomePage from "./components/Home/HomePage";
 import { usePublishedHeight } from "./hooks/usePublishedHeight";
 import FasciaDimostrativa from "./components/AllPages/FasciaDimostrativa";
 import SagomaAccesso from "./components/AllPages/SagomaAccesso";
+import ErrorePagina from "./components/ErrorePagina";
 import { precaricaQuandoLibero } from "./utils/precarica";
+import { pigra } from "./utils/pigra";
 import { avviaMovimento } from "./utils/movimento";
 import "./css/Movimento.css";
 
 // La home resta nel bundle principale: è la pagina d'ingresso.
 // Tutte le altre vengono scaricate solo quando servono davvero.
 const importaNews = () => import("./components/News/NewsPage");
-const News = lazy(importaNews);
+const News = pigra(importaNews);
 const importaNewsDetailPage = () => import("./components/News/NewsDetail");
-const NewsDetailPage = lazy(importaNewsDetailPage);
+const NewsDetailPage = pigra(importaNewsDetailPage);
 const importaChiSiamoPage = () => import("./components/ChiSiamoPage");
-const ChiSiamoPage = lazy(importaChiSiamoPage);
+const ChiSiamoPage = pigra(importaChiSiamoPage);
 const importaSubscriptionPage = () => import("./components/SubscriptionPage");
-const SubscriptionPage = lazy(importaSubscriptionPage);
+const SubscriptionPage = pigra(importaSubscriptionPage);
 const importaCalendarPage = () => import("./components/CalendarPage");
-const CalendarPage = lazy(importaCalendarPage);
+const CalendarPage = pigra(importaCalendarPage);
 const importaContactPage = () => import("./components/Contatti");
-const ContactPage = lazy(importaContactPage);
+const ContactPage = pigra(importaContactPage);
 const importaPrivacyPage = () => import("./components/PrivacyPage");
-const PrivacyPage = lazy(importaPrivacyPage);
+const PrivacyPage = pigra(importaPrivacyPage);
 const importaTutelaMinoriPage = () => import("./components/TutelaMinoriPage");
-const TutelaMinoriPage = lazy(importaTutelaMinoriPage);
+const TutelaMinoriPage = pigra(importaTutelaMinoriPage);
 const importaContributiPage = () => import("./components/ContributiPage");
-const ContributiPage = lazy(importaContributiPage);
+const ContributiPage = pigra(importaContributiPage);
 const importaCinquePerMillePage = () => import("./components/CinquePerMillePage");
-const CinquePerMillePage = lazy(importaCinquePerMillePage);
+const CinquePerMillePage = pigra(importaCinquePerMillePage);
 const importaSponsorPage = () => import("./components/SponsorPage");
-const SponsorPage = lazy(importaSponsorPage);
+const SponsorPage = pigra(importaSponsorPage);
 const importaSportPage = () => import("./components/SportPage");
-const SportPage = lazy(importaSportPage);
+const SportPage = pigra(importaSportPage);
 const importaGalleriaPage = () => import("./components/Galleria/GalleriaPage");
-const GalleriaPage = lazy(importaGalleriaPage);
+const GalleriaPage = pigra(importaGalleriaPage);
 const importaNotFoundPage = () => import("./components/NotFoundPage");
-const NotFoundPage = lazy(importaNotFoundPage);
+const NotFoundPage = pigra(importaNotFoundPage);
 
 // Area riservata: nessun visitatore ne scarica una riga
-const AdminRoot = lazy(() => import("./components/Admin/AdminRoot"));
+const AdminRoot = pigra(() => import("./components/Admin/AdminRoot"));
 
 // Cambiando pagina si riparte dall'alto, non dallo scroll di quella precedente
 function ScrollToTop() {
@@ -118,6 +120,7 @@ const PAGINE_PUBBLICHE = [
 ];
 
 export default function App() {
+  const { pathname } = useLocation();
   useEffect(() => { precaricaQuandoLibero(PAGINE_PUBBLICHE); }, []);
   // Comparse, parallasse e inclinazioni del sito pubblico (utils/movimento.js)
   useEffect(() => { avviaMovimento(); }, []);
@@ -130,6 +133,7 @@ export default function App() {
           cioè sul progetto della dimostrazione. */}
       <FasciaDimostrativa />
 
+      <ErrorePagina percorso={pathname}>
       <Suspense fallback={<RouteFallback />}>
         <Routes>
 
@@ -189,13 +193,17 @@ export default function App() {
               la sta aiutando, o ritrovarla nella cronologia. */}
           <Route path="/select-password" element={<AdminRoot section="scelta-password" />} />
 
-          {/* Il pannello, sotto quattro prefissi: l'indirizzo dice con che
+          {/* I consensi: ci si passa una volta, e di nuovo se cambiano i testi */}
+          <Route path="/consensi" element={<AdminRoot section="consensi" />} />
+
+          {/* Il pannello, sotto cinque prefissi: l'indirizzo dice con che
               ruolo ci si sta dentro. Le schermate sono le stesse, e quali
               siano raggiungibili lo decidono le capacità, non il prefisso. */}
           <Route path="/admin/*" element={<AdminRoot section="staff" />} />
           <Route path="/segreteria/*" element={<AdminRoot section="staff" />} />
           <Route path="/editor/*" element={<AdminRoot section="staff" />} />
           <Route path="/coach/*" element={<AdminRoot section="staff" />} />
+          <Route path="/socio/*" element={<AdminRoot section="staff" />} />
 
           {/* L'area dell'atleta: stesso bundle e stessa sessione del pannello,
               schermate diverse. Si chiama con parole sue perché è sua. */}
@@ -203,6 +211,7 @@ export default function App() {
 
         </Routes>
       </Suspense>
+      </ErrorePagina>
     </>
   );
 }

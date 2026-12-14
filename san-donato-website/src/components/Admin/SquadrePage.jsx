@@ -12,6 +12,7 @@ import {
 } from "../../api/adminApi";
 
 import { useAuth } from "../../context/auth";
+import { useNovita } from "../../context/novita";
 import { useDialoghi } from "../../context/dialoghi";
 import Tendina from "./Tendina";
 import ScambiaVista from "./ScambiaVista";
@@ -72,6 +73,7 @@ const GESTISCE = ["coach", "editor", "admin"];
 export default function SquadrePage() {
   const navigate = useNavigate();
   const { user, sessionExpired } = useAuth();
+  const { versione } = useNovita();
   const { avvisa, conferma } = useDialoghi();
 
   // I calendari ufficiali stanno qui, sulle squadre, per chi li può gestire
@@ -119,7 +121,7 @@ export default function SquadrePage() {
       });
   }, [gestisciErrore, conCalendari]);
 
-  useEffect(() => { ricarica(); }, [ricarica]);
+  useEffect(() => { ricarica(); }, [ricarica, versione]);
 
   /* ---------- Calendari ufficiali ---------- */
 
@@ -684,12 +686,9 @@ export default function SquadrePage() {
                           </span>
                         ))}
 
-                        {/* Sovrapposta come quella del calendario: dentro la
-                            scheda il pannello restava sotto al riquadro dopo */}
                         {s.attiva && (
                           <Tendina
                             className="tnd-mini"
-                            sovrapposta
                             valore=""
                             onChange={(v) => affida(s.id, v)}
                             opzioni={persone
@@ -744,7 +743,6 @@ export default function SquadrePage() {
                           {s.attiva && (
                             <Tendina
                               className="tnd-mini"
-                              sovrapposta
                               valore=""
                               onChange={(v) => {
                                 const girone = calendari.gironi.find((g) => String(g.id) === v);

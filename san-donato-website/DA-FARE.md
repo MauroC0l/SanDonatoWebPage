@@ -9,38 +9,148 @@ che è stato lasciato lì per una ragione scritta qui sotto.
 ## Da dove si riparte
 
 Fermi al 14 dicembre 2026. La demo è pronta per i tester: migrazioni fino alla
-0036, amministratore vero al posto di quello di prova, nessun dato finto.
+0037, amministratore vero al posto di quello di prova, nessun dato finto.
 
 **Gli account se li fanno i tester**, dalla pagina Iscriviti come farebbe
 chiunque, e tutto il resto si gestisce dal sito:
 
-1. ognuno si registra e sceglie uno sport: entra subito, e la sua home gli dice
-   che aspetta una squadra;
+1. ognuno si registra, sceglie uno sport e risponde alle domande sulla privacy:
+   entra subito, e la sua home gli dice che aspetta una squadra;
 2. a chi allena o sta in segreteria l'amministratore dà il ruolo da
-   **Utenti**, anche più di uno. A chi non gioca va tolto "Atleta", o resta in
-   coda ad aspettare una squadra. All'allenatore affida anche le squadre: la Volley Mista e la
-   Volley Mista Light;
+   **Utenti**, anche più di uno. All'allenatore affida anche le squadre: la
+   Volley Mista e la Volley Mista Light;
 3. l'allenatore o la segreteria mettono gli altri in squadra da **Richieste**.
+   Chi è socio o dirigente e non gioca si segna da lì con **Non gioca**;
+4. la segreteria può anche creare l'account lei, sempre da Richieste, e
+   consegnare le credenziali.
 
-I tester usano **dati inventati** finché non ci sono consensi e backup. Non
-funzionano ancora, e va detto prima: caricare file (certificati compresi),
-caricare la ricevuta di un pagamento, recuperare la password, ricevere email,
-iscriversi alla newsletter.
+I tester usano **dati inventati** finché i testi dei consensi non sono quelli
+della società e le copie del database non partono. Non funzionano ancora, e va
+detto prima: caricare file (certificati e ricevute compresi), recuperare la
+password, ricevere email, iscriversi alla newsletter. Si accendono con gli
+account della tabella "Gli accessi che servono": il codice è pronto.
 
 **La scadenza: il sito completo al 100% entro giugno 2027.** Il 1° luglio
 comincia la stagione nuova e i rinnovi partono da soli, quindi è anche l'ultimo
 momento utile per i dati del portale attuale.
 
-**Il prossimo lavoro** sono due cose che hanno bisogno della stessa migrazione:
-le ricevute dei pagamenti (vedi "Ricevute dei pagamenti") e i soci che non
-giocano (vedi "Soci che non giocano"). Per provare online le ricevute serve
-l'archivio dei file, cioè l'account Cloudflare.
+**Il prossimo lavoro** dipende dagli altri: le risposte qui sotto, gli account,
+la copia del database del portale.
 
 ---
 
-## Domande per il coach
+## Domande da fare al coach
 
-Prima tornata di risposte il 14 dicembre 2026:
+Cioè alla polisportiva: quelle che il coach non sa le gira a chi le sa — la
+segreteria, il direttivo, chi segue la privacy, chi gestisce il portale attuale.
+Sono scritte per essere copiate e mandate così. Finché non c'è la risposta, qui
+non si decide niente da soli.
+
+I numeri non cambiano: quelli che mancano hanno già avuto risposta (vedi
+"Risposte già avute", più sotto).
+
+### Quote e pagamenti
+
+1. **Chi si iscrive a stagione iniziata.** Il vademecum dice 190 € "da metà anno"
+   e 150 € "gli ultimi 3 mesi". Da che giorno valgono? Valgono uguali anche per
+   scuola calcio, minivolley, rinnovi e fratelli?
+2. **Chi si iscrive dopo novembre** entro quando deve saldare?
+3. **Chi smette prima di gennaio** deve solo metà quota, come deciso a settembre?
+   Con il saldo entro novembre qualcuno avrà già pagato tutto: gli si rimborsa
+   l'altra metà? Lo statuto (articolo 4) dice che la quota non è rimborsabile.
+6. **I contanti.** Si può pagare anche così? Dove e a chi? Adesso nel sito un
+   versamento entra solo da una ricevuta: a chi paga in contanti se ne dà una?
+24. **Chi allena e gioca** paga la quota da atleta, quella da allenatore (10 €) o
+    tutte e due?
+26. **In quante volte si può pagare?** Il sito accetta l'acconto di 50 € e poi
+    tutto il resto insieme, come dice il vademecum. Una ricevuta con un'altra
+    cifra va respinta. Capita che qualcuno paghi in tre volte?
+27. **I solleciti a chi non ha pagato.** Li manda il portale attuale: a chi
+    arrivano, quanti giorni dopo la scadenza, e cosa c'è scritto? Li deve mandare
+    il sito da solo, o dopo che la segreteria ha guardato l'elenco?
+28. **I pagamenti che non sono quote**: soggiorni, raccolte fondi, abbigliamento.
+    Quali ci sono in un anno, chi li paga, e devono passare dal sito? Se sì, serve
+    solo un elenco di chi ha pagato o anche la ricevuta?
+8. **L'assicurazione integrativa** da 30 €. Il vademecum dice che con la FIGC non
+   c'è: quali squadre giocano in FIGC? La si sceglie all'iscrizione dal sito, o si
+   continua a chiederla in segreteria? Si può aggiungere a stagione iniziata?
+
+### Iscrizioni e documenti
+
+4. **Le squadre che mancano sul sito.** Nella pagina Sport ci sono Scuola Calcio,
+   Pulcini e Primi Calci, Esordienti e Pulcini; nel vademecum c'è il Minivolley.
+   Fra le squadre, sotto l'Under 13, c'è solo Calcio U12. Quali vanno create?
+   E quale è giusto, il volantino di settembre o la pagina Sport? Under 21:
+   volantino alle 21, sito alle 20. Scuola Calcio: volantino annate 2019-2020,
+   sito 2018-2019.
+9. **Il numero di tessera.** Il portale ne mostra due: uno lungo ("socio con numero
+   tessera") e uno della stagione. Cosa sono? Chi li assegna e con quale regola?
+   Sono della Polisportiva o dell'ente (UISP, CSI, US ACLI, FIGC)? Serve una
+   tessera da mostrare sul telefono o da stampare?
+10. **Il modulo di ammissione firmato e il documento d'identità** servono ancora?
+    Lo statuto chiede una domanda scritta, controfirmata dai genitori per i
+    minorenni, e accettata dal Consiglio Direttivo. Se l'iscrizione dal sito vale
+    come domanda, chi la accetta e quando?
+29. **Il libro soci.** Lo tiene il portale attuale? Chi ci va scritto, e serve
+    poterlo stampare? Lo statuto dice che si è soci dal 1° settembre al 31 agosto,
+    il sito conta la stagione dal 1° luglio al 30 giugno: va bene?
+12. **I documenti che oggi escono dal portale: deve farli il sito?** Quando il
+    portale si spegnerà, qualcuno dovrà continuare a farli: il sito, o la
+    segreteria a mano.
+    - **La ricevuta dei pagamenti.** Lo sport dei figli dai 5 ai 18 anni si
+      detrae al 19%, su una spesa massima di 210 € l'anno a figlio: sono circa 40
+      € che tornano alla famiglia, ma ci vuole una ricevuta. Il sito sa già chi ha
+      pagato, quanto e quando.
+    - **La richiesta per la visita medica.** In Piemonte la visita agonistica è
+      gratuita per i minorenni, ma la deve chiedere la società con un suo modulo.
+      I dati del ragazzo sul sito ci sono già: si compilerebbe da solo.
+    - **L'elenco degli incassi per il commercialista**, diviso fra attività
+      istituzionale e commerciale.
+
+    Per ciascuno: chi lo fa oggi? Si può avere un esempio di quello attuale? Lo
+    si vuole nel sito, o va bene farlo a mano?
+25. **Chi lavora in segreteria e gioca** può accettare il proprio certificato, o
+    deve farlo un'altra persona? Oggi il sito glielo lascia fare. La propria
+    ricevuta invece no: la controlla sempre qualcun altro.
+
+### Dati e privacy
+
+13. **I dati del portale attuale** li può esportare solo il suo amministratore.
+    **Quando?** Servono la struttura, una copia del database e i file dei
+    documenti, prima di luglio.
+14. **I testi dei consensi e l'informativa aggiornata**: chi li scrive? Sul sito ci
+    sono testi provvisori, e l'informativa pubblicata è del 2023/24. Si chiede:
+    di aver letto l'informativa; il consenso a conservare il certificato medico;
+    le foto sul sito e nelle bacheche; le foto sui social; le comunicazioni su
+    iniziative e raccolte fondi. Manca qualcosa?
+15. **Dopo quanti anni** si cancellano i dati di chi non torna? L'informativa dice
+    dieci anni per quelli anagrafici. Vale anche per certificati e ricevute?
+16. **Tutela minori**: dopo l'assemblea del 27 novembre è cambiata la
+    responsabile? La notizia dell'11 dicembre dà il nuovo direttivo e l'ufficio di
+    presidenza, ma di questo non parla. Modello organizzativo e codice di
+    condotta, del 2024, valgono ancora?
+
+### Contenuti e calendari
+
+5. **Due gironi senza squadra**: Under 14 femminile e torneo adulti femminile
+   (girone B). A quale nostra squadra corrispondono?
+17. **Le cartelle UISP nuove**: i tornei d'autunno delle giovanili sono finiti il 7
+    novembre. Dove sono i campionati che seguono?
+18. **Calcio e basket**: da quali pagine o file si leggono le partite?
+19. **Il calendario Google "collettore"**: chi lo riempie? Va avvisato prima di
+    spegnerlo.
+20. **Il progetto educativo** 2023-2026: c'è quello nuovo?
+
+**A che punto sono.** Già chieste, si aspetta: 1, 2, 3, 6, 8, 9, 10, 13, 14, 15,
+16. Se ne parla più avanti, l'ha detto il coach: 4, 5, 17, 18, 19, 20. **Da
+chiedere: 12, 24, 25, 26, 27, 28, 29**, e di nuovo 8 e 9, che adesso chiedono di
+più.
+
+---
+
+## Risposte già avute
+
+Prima tornata, il 14 dicembre 2026:
 
 - quote, acconto, scadenza e assicurazione: **si fa come dice il vademecum
   2026-2027** (vedi "Le quote del vademecum");
@@ -51,106 +161,25 @@ Prima tornata di risposte il 14 dicembre 2026:
 
 Seconda tornata, lo stesso giorno:
 
-- **si paga online per conto proprio** seguendo le indicazioni del sito, poi si
-  carica la ricevuta (6). Sui contanti ha chiesto: dove e a chi;
 - **dirigenti e soci si iscrivono dal sito come atleti**, poi l'amministratore o
   la segreteria sistemano l'account; oppure l'account lo creano loro e passano
   le credenziali (7). Vedi "Soci che non giocano";
-- **il certificato lo carica sempre l'atleta** (11). Fatto: la segreteria lo
-  accetta o lo respinge, non lo carica più;
+- **il certificato lo carica sempre l'atleta** (11): la segreteria lo accetta o lo
+  respinge, non lo carica;
 - **i dati del portale li può esportare solo il suo amministratore** (13);
-- **il sito va completato entro giugno 2027** (23);
-- squadre, gironi, calendari e progetto educativo (4, 5, 17, 18, 19, 20): se ne
-  parla più avanti.
+- **il sito va completato entro giugno 2027** (23).
 
 Terza tornata, la sera dello stesso giorno:
 
-- **i soci che non giocano vanno fatti** (7): confermato, vedi "Soci che non
-  giocano";
+- **i soci che non giocano vanno fatti** (7);
 - **il pop up si apre ogni volta che si entra nel sito**, per tutto il periodo
   scelto (21). È già così;
 - **agli accessi ci pensa chi sviluppa** (22): vedi "Gli accessi che servono".
 
-Quelle che restano. Finché non risponde, qui non si decide niente da soli.
-Quelle che non sa lui le gira a chi le sa: la segreteria, il direttivo, chi
-segue la privacy, chi gestisce il portale attuale.
-
-### Quote e squadre
-
-1. **Stagione iniziata.** Il vademecum dice 190 € "da metà anno" e 150 € "gli
-   ultimi 3 mesi". Da che giorno valgono? Valgono uguali anche per scuola
-   calcio, minivolley, rinnovi e fratelli?
-2. **Chi si iscrive dopo novembre** entro quando deve saldare?
-3. **Chi smette prima di gennaio** deve solo metà quota, come deciso a
-   settembre? Con il saldo entro novembre qualcuno avrà già pagato tutto: gli si
-   rimborsa l'altra metà?
-4. **Squadre che mancano sul sito.** Nella pagina Sport ci sono Scuola Calcio,
-   Pulcini e Primi Calci, Esordienti e Pulcini; nel vademecum c'è il Minivolley.
-   Fra le squadre, sotto l'Under 13, c'è solo Calcio U12. Quali vanno create?
-   E quale è giusto, il volantino di settembre o la pagina Sport? Under 21:
-   volantino alle 21, sito alle 20. Scuola Calcio: volantino annate 2019-2020,
-   sito 2018-2019.
-5. **Gironi senza squadra**: Under 14 femminile e torneo adulti femminile
-   (girone B). A quale nostra squadra corrispondono?
-24. **Chi allena e gioca** paga la quota da atleta, quella da allenatore (10 €) o
-    tutte e due? Adesso si può avere tutti e due i ruoli. Finché non si decide,
-    una quota già assegnata resta, e a chi non ne ha si dà quella da allenatore.
-25. **Chi lavora in segreteria e gioca** può accettare il proprio certificato, o
-    deve farlo un'altra persona? Oggi il sito glielo lascia fare.
-
-### Iscrizioni e soldi
-
-6. **Contanti**: si può pagare anche così? Dove e a chi? **Chiesto, si aspetta.**
-7. *(risposto)*
-8. **Assicurazione integrativa** da 30 €: con la FIGC non c'è. Quali squadre
-   giocano in FIGC?
-9. **Numero di tessera**: il portale ne mostra due, uno lungo e uno della
-   stagione. Cosa sono, chi li assegna, serve una tessera da mostrare?
-10. **Modulo di ammissione firmato** e **documento d'identità**: servono ancora?
-11. *(risposto)*
-12. **I documenti che oggi escono dal portale: deve farli il sito?** Il portale
-    attuale produce tre documenti. Quando lo si spegnerà, qualcuno dovrà
-    continuare a farli: o il sito, o la segreteria a mano.
-    - **La ricevuta dei pagamenti.** Lo sport dei figli dai 5 ai 18 anni si
-      detrae al 19%, su una spesa massima di 210 € l'anno a figlio: sono circa 40
-      € che tornano alla famiglia, ma ci vuole una ricevuta. Il sito saprà già
-      chi ha pagato, quanto e quando.
-    - **La richiesta per la visita medica.** In Piemonte la visita agonistica è
-      gratuita per i minorenni, ma la deve chiedere la società con un suo modulo.
-      I dati del ragazzo sul sito ci sono già: si compilerebbe da solo.
-    - **L'elenco degli incassi per il commercialista**, diviso fra attività
-      istituzionale e commerciale.
-
-    Per ciascuno: chi lo fa oggi? Si può avere un esempio di quello attuale? Lo
-    si vuole nel sito, o va bene farlo a mano?
-
-### Dati e privacy
-
-13. **Dati del portale attuale**: li può esportare solo il suo amministratore.
-    Resta **quando**. Servono la struttura, una copia del database e i file dei
-    documenti.
-14. **Testi dei consensi e informativa aggiornata**: chi li scrive? Le due
-    informative in uso sono del 2021/22 e del 2023/24.
-15. **Dopo quanti anni** si cancellano i dati di chi non torna?
-16. **Tutela minori**: dopo l'assemblea del 27 novembre è cambiata la
-    responsabile? La notizia dell'11 dicembre dà il nuovo direttivo e l'ufficio di
-    presidenza, ma di questo non parla. Modello organizzativo e codice di
-    condotta, del 2024, valgono ancora?
-
-### Contenuti e calendari
-
-17. **Cartelle UISP nuove**: i tornei d'autunno delle giovanili sono finiti il 7
-    novembre. Dove sono i campionati che seguono?
-18. **Calcio e basket**: da quali pagine o file si leggono le partite?
-19. **Il calendario Google "collettore"**: chi lo riempie? Va avvisato prima di
-    spegnerlo.
-20. **Progetto educativo** 2023-2026: c'è quello nuovo?
-21. *(risposto: a ogni ingresso)*
-
-### Pubblicazione
-
-22. *(risposto: se ne occupa chi sviluppa)*
-23. *(risposto: entro giugno 2027)*
+Chi sviluppa, lo stesso giorno: **chi paga carica solo il file della ricevuta**,
+senza scrivere l'importo, che deve corrispondere alla quota assegnata; i consensi
+si accendono sulla demo con testi provvisori; per i dati del portale si aspetta
+la copia vera prima di scrivere la conversione.
 
 ---
 
@@ -176,10 +205,8 @@ Resta aperto:
 - **chi non entra mai nel sito — FATTO.** Aprire la sezione Allenatori
   assegna la tariffa degli allenatori a chi non ha ancora una quota per la
   stagione in corso. Una quota già scritta, anche zero, non si tocca;
-- **chi altro paga?** Oggi la capacità `iscrizione.propria` ce l'hanno
-  atleta e allenatore. Se anche dirigenti e segreteria versano qualcosa, è
-  una riga in `server/autorizzazioni.js` — e un test che va aggiornato
-  apposta, perché oggi dice il contrario;
+- **chi altro paga? — FATTO.** Dirigenti e soci che non giocano hanno il ruolo
+  "socio", con la loro quota (vedi "Soci che non giocano");
 - **un allenatore che gioca anche**: dal 14 dicembre 2026 ha un account solo con
   tutti e due i ruoli. La quota invece segue ancora la regola di prima: tiene
   quella da atleta se ce l'ha già, e prende quella degli allenatori solo se non
@@ -253,13 +280,14 @@ Resta aperto:
   saldare; chi aveva la quota famiglia o un'altra passa a Rinnovo e rifà la
   richiesta. Chi si era ritirato o aveva abbandonato arriva come
   "abbandonato" (server/manutenzione-stagioni.js, cron /api/cron/stagioni);
-- **abbandono automatico — SPENTO finché non ci sono i pagamenti.** Chi a
+- **abbandono automatico — SPENTO finché i pagamenti non passano dal sito.** Chi a
   fine gennaio non ha rinnovato (non ha versato la prima metà) passa ad
   "abbandonato"; se poi la versa, torna attivo da solo. Deciso dalla
   società il 28/09/2026 (`scadenzaPrimaMeta` in server/stagioni.js, il
   31 gennaio). Agli atleti non si mostra: per loro "il prima possibile".
-  Si accende con `ABBANDONI_AUTOMATICI=1` su Vercel: oggi i versamenti non si
-  registrano, e acceso segnerebbe come abbandonati tutti;
+  Si accende con `ABBANDONI_AUTOMATICI=1` su Vercel, ma solo quando le ricevute
+  si usano davvero: prima, per il sito nessuno ha versato niente e segnerebbe
+  come abbandonati tutti;
 - **ritirati e abbandonati seguono la stessa regola** (la società,
   28/09/2026): prima di gennaio non devono la seconda metà, la prima sì;
   conta la data in cui si esce. L'account resta aperto;
@@ -369,7 +397,8 @@ pubblico**: vanno nelle variabili di Vercel, e in `.env.demo` per gli script.
 
 | Cosa serve | Da dove | A cosa serve | Senza |
 |---|---|---|---|
-| Account Cloudflare con R2: due bucket e la chiave (MESSA-ONLINE.md, 3-ter) | si apre con psdsandonato@gmail.com; chiede una carta | certificati, ricevute, foto, documenti; poi i backup | nessuno carica niente |
+| Account Cloudflare con R2: due bucket e la chiave (MESSA-ONLINE.md, 3-ter) | si apre con psdsandonato@gmail.com; chiede una carta | certificati, ricevute, foto, documenti, copie del database | nessuno carica niente |
+| `BACKUP_CHIAVE`: una frase di almeno 20 caratteri, inventata | chi sviluppa; una copia in un posto sicuro della società | cifrare le copie del database. Persa quella, le copie non si aprono più | nessuna copia |
 | Account Resend e la chiave (3-quater) | si apre con la stessa email | password dimenticata, avvisi a sito chiuso | chi perde la password chiama la segreteria |
 | Area clienti di Serverplan | chi gestisce il dominio | aggiungere le righe che Resend indica nei DNS. Non si toccano quelle di Google, da cui passa la posta | le email non partono |
 | Chiave di MailerLite | account già esistente | iscrizione alla newsletter | il modulo risponde che non è attivo |
@@ -452,58 +481,50 @@ non riporta indietro i file.
 Oggi il Postgres gira in Docker sul portatile di chi sviluppa. Serve un
 servizio gestito e la relativa stringa di connessione; il codice non cambia.
 
-### Ricevute dei pagamenti
+### Ricevute dei pagamenti: FATTO, manca Cloudflare
 
 Deciso dal coach il 14 dicembre 2026: niente fornitore di pagamenti. Ognuno paga
 per conto suo e carica la ricevuta; segreteria e amministrazione la controllano.
 
-**Fatto:** la finestra "Paga quota" non finge più un pagamento con carta. Mostra
-quanto resta, entro quando, IBAN e causale da copiare, Satispay, la segreteria.
+Fatto lo stesso giorno (migrazione 0037, `server/ricevute.js`):
 
-**Da fare**, e fino ad allora **nessuno può scrivere un versamento**:
+- dalla pagina **Quota** — che ora hanno anche allenatori e soci — si carica il
+  file, e basta. L'importo non si scrive: deve essere quello della quota;
+- la segreteria la trova in **Ricevute**, o nella scheda della persona. Tocca
+  l'acconto o quello che manca (le due cifre le calcola il sito), controlla
+  giorno e modo, e conferma. Solo lì nasce una riga in `pagamenti`;
+- una che non corrisponde si respinge con il motivo, e chi l'ha mandata la rifà;
+- una conferma sbagliata si annulla: il versamento sparisce, e nel registro
+  restano tutti e due i gesti;
+- nessuno controlla la propria.
 
-1. una tabella per le ricevute (chi, stagione, importo, data, file, stato: da
-   controllare / confermata / respinta con il motivo, chi ha deciso e quando). Il
-   file va nell'archivio riservato, come i certificati: stesso giro, stesse
-   regole di chi può aprirlo;
-2. nella pagina Quota il pulsante "Carica la ricevuta", con importo e data, e lo
-   stato di quelle già mandate. Si può rimandare quella respinta;
-3. per chi tiene i conti, l'elenco di quelle da controllare, con l'avviso nella
-   home come per i certificati. **Confermare scrive la riga in `pagamenti`**,
-   respingere chiede il motivo;
-4. "versato" e "da confermare" sono due cifre diverse, e si vedono tutte e due;
-5. solo dopo si può accendere `ABBANDONI_AUTOMATICI`.
+**Sulla demo non si può ancora provare il caricamento**: il file va
+nell'archivio riservato, che nasce con l'account Cloudflare.
 
-Serve una migrazione, e online serve l'archivio dei file (Cloudflare R2). I
-contanti aspettano una risposta, ma non fermano il resto: se si potranno usare,
-chi li incassa registrerà lui il versamento.
+Aspettano una risposta i contanti (6) e chi paga in più di due volte (26).
 
 ### Chi decide su sé stesso
 
 Con più ruoli per persona (14 dicembre 2026) può succedere: chi è in segreteria e
 gioca può accettare il proprio certificato, confermare il proprio fratello e
 scegliersi la tariffa. Il registro lo scrive, ma nessuno lo impedisce. Da chiedere
-alla società (domanda 25) se va bene o se deve farlo un'altra persona; in quel caso è un
-controllo in `server/rotte/admin/atleti/[id]/`.
+alla società (domanda 25) se va bene o se deve farlo un'altra persona; in quel
+caso è un controllo in `server/rotte/admin/atleti/[id]/`, come quello che c'è già
+sulle ricevute.
 
-### Soci che non giocano
+### Soci che non giocano: FATTO (14 dicembre 2026)
 
-Deciso dal coach il 14 dicembre 2026: dirigenti e soci si registrano come atleti,
-poi l'amministratore o la segreteria sistemano l'account. Oppure l'account lo
-creano loro e consegnano le credenziali.
+Dirigenti, accompagnatori e sostenitori hanno il ruolo **socio** (migrazione
+0037). La loro area è `/socio`: i propri dati, i recapiti, la quota da 10 €, e
+quello che succede in società. Niente squadra né certificato.
 
-**Oggi non si può fare fino in fondo:**
+Ci si arriva in tre modi: si registrano come tutti e la segreteria tocca **Non
+gioca** in Richieste; l'account lo crea la segreteria o l'amministratore; oppure
+l'amministratore spunta il ruolo da Utenti. Atleta e socio non stanno insieme:
+chi gioca è già socio, e la sua quota comprende tutto.
 
-- chi si registra resta fra le Richieste finché qualcuno non gli dà una squadra,
-  e un socio non ne avrà mai una. Serve, accanto a "Metti in squadra", la voce
-  **"Non gioca"**: attiva l'account, toglie la richiesta e assegna la tariffa
-  "Socio non atleta" (10 €);
-- l'account ha bisogno di un modo per dire "è un socio", o la sua home gli
-  chiederebbe di scegliere uno sport. Meglio un ruolo nuovo (serve una
-  migrazione) che dedurlo dalla tariffa;
-- **gli account li crea solo l'amministratore** (Utenti). Alla segreteria va
-  aperta la sola creazione, e solo di atleti, allenatori e soci: non deve poter
-  creare un amministratore né cambiare i ruoli altrui.
+La segreteria li vede in **Soci**, come gli Allenatori. Può creare account solo
+di atleti, allenatori e soci, e non tocca i ruoli di quelli che ci sono già.
 
 ### Dati da uffwebsm: estrarli, poi CONVERTIRLI
 
@@ -611,12 +632,9 @@ In più: 190 € da metà anno, 150 € gli ultimi tre mesi, 10 € allenatori e
 non atleti. Acconto di 50 € all'iscrizione, saldo entro novembre: lo dicono la
 home, la pagina Quota, il profilo e la scheda dell'atleta.
 
-Il sito ne assegna da solo quattro: prima iscrizione, rinnovo, famiglia (210 €) e
-allenatori. **Le altre si scelgono dalla scheda dell'atleta.** Resta da fare:
+Il sito ne assegna da solo sei: prima iscrizione, rinnovo, famiglia (210 €),
+famiglia per chi rinnova (160 €), allenatori e soci. **Le altre si scelgono dalla scheda dell'atleta.** Resta da fare:
 
-- **fratello che rinnova**: il sito gli dà 210 € invece di 160 €. Oggi non può
-  succedere, perché per il sito tutti sono nuovi; va sistemato prima di importare
-  i dati del portale, e comunque prima di luglio 2027;
 - **scuola calcio e minivolley da soli**: serve un segno sulla squadra ("un
   allenamento a settimana"). Le due squadre sul sito ancora non ci sono;
 - **metà anno e ultimi tre mesi da soli**: manca la data da cui valgono;
@@ -649,15 +667,10 @@ Manca del tutto:
 - **Modulo di ammissione firmato**, caricato dal socio, con la sua scadenza;
 - **Documento d'identità**, con numero, comune e scadenza. Da chiedere se serve
   davvero: è un dato in più da proteggere;
-- **Ricevuta del bonifico** caricata dal socio e confermata dalla segreteria:
-  vedi "Ricevute dei pagamenti";
-- **Ricevute dei pagamenti** da scaricare, divise per anno;
-- **I tre consensi** (riprese, pubblicazione delle immagini, comunicazioni e
-  marketing), ciascuno sì o no. I testi ci sono già: vedi "Consensi";
+- **Ricevute dei pagamenti** fatte dalla società, da scaricare, divise per anno
+  (domanda 12);
 - **Le email ricevute dalla società**, rileggibili: conferma della richiesta,
   conferma dell'iscrizione;
-- **Socio non atleta** (dirigente, staff) che si iscrive e versa 10 €: qui ci
-  si registra solo come atleti;
 - **Secondo numero di telefono** del socio maggiorenne;
 - le **date entro cui si rinnova**, e la **dichiarazione per la visita medica
   convenzionata**, già firmata, in fondo al vademecum del portale.
@@ -673,7 +686,8 @@ fa anche:
 
 C'è già, uguale o meglio: anagrafica, residenza, taglia, certificato con
 scadenza e controllo, fratelli con il codice fiscale, quota calcolata, stagioni,
-cambio della password.
+cambio della password e, dal 14 dicembre 2026, ricevuta del bonifico caricata e
+controllata, consensi, soci che non giocano.
 
 ### I contenuti del vecchio sito (WordPress)
 
@@ -706,80 +720,53 @@ Ricompare a ogni ingresso, per tutto il periodo: confermato il 14 dicembre
 2026. Al passaggio a questo backend, `AvvisoHome.jsx`
 scritto a mano su `main` va tolto.
 
-### Consensi alla registrazione
+### Consensi: FATTO, con testi provvisori
 
-**I testi in uso** (letti l'8 dicembre 2026) sono nel portale attuale, alla voce
-Dati personali: riprese durante le attività, pubblicazione delle immagini su
-sito, periodico e bacheche, comunicazioni e marketing anche di partner. Sono il
-punto di partenza per la bozza. Due cose da far correggere: l'informativa del
-portale è del 2021/22 e quella del sito del 2023/24, e tutte e due dicono che
-non c'è profilazione, mentre il terzo consenso la chiede.
+Dal 14 dicembre 2026 (migrazione 0037, `server/consensi.js`) nessuno entra
+nell'area riservata senza aver risposto: appena registrati, o al primo accesso per
+chi c'è già. Le domande sono cinque, ognuna con il suo Sì e il suo No, nessuna già
+scelta:
 
+1. **presa visione dell'informativa**: obbligatoria, ma non è un consenso. A chi
+   sta solo in segreteria o in redazione si chiede solo questa;
+2. **certificato medico** (dato sulla salute): solo a chi gioca. Senza, il file
+   non si carica; ritirandolo, il certificato viene cancellato davvero;
+3. **foto e video sul sito e nelle bacheche**;
+4. **foto e video sui social**;
+5. **iniziative e raccolte fondi**. Convocazioni e scadenze arrivano comunque.
 
-Oggi chi si registra non accetta niente: né l'informativa, né il consenso
-per il certificato medico, né quello per le foto. Registriamo minorenni e
-teniamo il numero di telefono dei loro genitori, quindi non è una formalità
-rimandabile a piacere.
+Per un minorenne risponde un genitore, e si scrive chi. Se la data di nascita
+dice poi che quella persona è minorenne e aveva risposto da sé, si richiede. Ogni
+risposta resta scritta, con la versione del testo e la data; si cambiano dal
+Profilo, alla voce Privacy. Chi apre la scheda di un atleta, allenatore
+compreso, vede se si possono pubblicare le sue foto.
 
-**Prima di scrivere codice, guardare cosa c'è già.** Il sito pubblica
-documenti che qualcuno ha già preparato, e il testo delle spunte deve dire
-le stesse cose:
+**Resta da fare:**
 
-- `public/documenti/PSD_GDPR_2023_2024.pdf` — l'informativa della società.
-  Porta gli anni 2023/2024 nel nome: va verificato se è ancora quella buona;
-- `public/documenti/PSD_STATUTO.pdf` e `PSD_VADEMECUM_2026-2027.pdf`;
-- `public/documenti/FIGC_Policy-per-la-tutela-dei-minori.pdf`,
-  `Fascicolo-Policy-CSI_w.pdf`, `policy-uisp.pdf` — le policy federali sui
-  minori, che riguardano proprio i dati che raccogliamo;
-- `src/data/Privacy.json` — l'elenco che la pagina pubblica mostra.
+- **i testi veri** (domanda 14). Stanno in `src/data/consensi.js`: si cambiano,
+  si cambia "versione" e si mette `bozza: false`. Il sito li richiede da solo a
+  tutti. Da far correggere: l'informativa del portale è del 2021/22 e quella del
+  sito del 2023/24, e tutte e due dicono che non c'è profilazione, mentre il
+  consenso al marketing del portale la chiede;
+- **chi pubblica le foto non sa chi ha detto no**: la redazione non vede gli
+  atleti. Serve un elenco per lei, o un avviso quando si carica una foto;
+- **le risposte date sul portale attuale** non si importano: i testi sono altri,
+  e si richiedono.
 
-Cosa chiedere, secondo la distinzione che conta (obbligatorio per
-iscriversi / facoltativo e rifiutabile senza conseguenze):
+### Copie del database: FATTO, mancano due chiavi
 
-1. **presa visione dell'informativa** — non è un consenso, è una spunta
-   "ho letto" con il link al documento;
-2. **chi accetta per un minorenne** — la dichiarazione di esercitare la
-   responsabilità genitoriale: senza, non si sa chi ha acconsentito;
-3. **dati sanitari** (il certificato medico è categoria particolare, art. 9
-   GDPR) — consenso esplicito e separato;
-4. **foto e video** in cui l'atleta è riconoscibile — spunte distinte per
-   sito e per social, revocabili, e mai condizione per iscriversi;
-5. **comunicazioni non organizzative** (newsletter, iniziative, 5x1000) —
-   separate. Le convocazioni e le scadenze non sono marketing.
+Dal 14 dicembre 2026 (`server/copie.js`) il giro notturno fa una copia alla
+settimana di tutto il database, la cifra e la mette nell'archivio riservato.
+Tiene le ultime otto. La scheda **Spese sito** dice quando è stata fatta l'ultima,
+e cosa manca se non partono; da lì se ne può fare una subito.
 
-Come vanno fatti, che è la parte che si sbaglia:
+Partono da sole appena ci sono Cloudflare e `BACKUP_CHIAVE`. Come si rimette una
+copia: MESSA-ONLINE.md, "Copie di sicurezza". Il giro completo — copiare,
+rimettere in un database vuoto, confrontare riga per riga — lo rifà ogni volta
+`test/copie.test.js`.
 
-- spunte **separate**, mai una sola "accetto tutto";
-- **mai pre-spuntate**;
-- il consenso **si registra**: una tabella `consensi` con utente, tipo,
-  **versione del documento**, data di accettazione e data di revoca. Senza
-  la versione, il giorno che l'informativa cambia non si sa più chi ha
-  accettato cosa;
-- una schermata dove ognuno **vede e revoca** i propri, perché un consenso
-  che non si può ritirare non è un consenso.
-
-Il testo dei documenti non lo scrive chi programma: lo dà chi segue la
-privacy della società. Qui serve solo il posto dove firmarli e la memoria
-di chi ha firmato cosa.
-
-### Backup del database, una volta alla settimana
-
-Chiesto l'8 dicembre 2026. Finché i dati sono inventati non serve; **prima di
-far entrare dati veri sì**: iscrizioni, quote e certificati non stanno da
-nessun'altra parte.
-
-Neon fa copie programmate solo nei piani a pagamento; in quello gratuito si
-torna indietro di 6 ore. La strada che resta gratuita: una copia settimanale
-fatta da noi, cifrata, nel bucket riservato di Cloudflare R2, tenendo le ultime
-otto. Quindi viene dopo il collegamento di R2.
-
-- la copia va **cifrata** e mai negli allegati di GitHub Actions: il
-  repository è pubblico;
-- nel piano gratuito di Vercel i lavori programmati sono due e già usati: si
-  aggancia a uno dei due, il lunedì;
-- una copia va **riletta** una volta, su un database vuoto. Un backup mai
-  ripristinato è un file che si spera sia buono;
-- la scheda Spese sito deve dire quando è stata fatta l'ultima.
+Non ci sono i file (certificati, ricevute, foto), che stanno già su Cloudflare. Se
+un giorno si vorrà una copia anche di quelli, va fatta fuori da Cloudflare.
 
 ### Spazio di archiviazione per persona
 
@@ -832,9 +819,35 @@ Nella colonna dell'amministratore i gruppi si aprono e si chiudono cliccando il
 nome (`MenuGruppi`). In Squadre, a griglia, la modifica sta dentro alla scheda
 (`ModificaSquadraScheda`); una squadra disattivata ha il solo "Riattiva".
 
+Tutte le tendine dell'area riservata si aprono sopra la pagina (`Tendina`): dentro
+a una scheda venivano tagliate.
+
 Resta: login e registrazione, gli editor di notizie e partite, e gli elenchi con
 una scheda per riga (Documenti, Allenatori, Quote), che si leggerebbero meglio
 come righe dentro a un riquadro.
+
+### Le pagine si aggiornano da sole (14 dicembre 2026)
+
+Nell'area riservata quello che cambia un'altra persona compare entro 15 secondi,
+quello che si cambia da sé subito: elenchi, schede, menu, ruoli. I moduli che si
+stanno compilando non si toccano: si aggiornano solo i campi non ancora scritti
+(`src/utils/modulo.js`). Restano fermi gli editor di notizie, partite, pop up e
+servizi. I costi sono in MESSA-ONLINE.md, "Notifiche dal vivo": zero.
+
+Una pagina nuova si collega con `const { versione } = useNovita()`, mettendo
+`versione` fra le dipendenze dell'effetto che legge i dati. Il segnale viene dal
+registro: un'operazione che non chiama `annota()` non aggiorna nessuno.
+
+Il sito pubblico no: si rilegge quando lo si apre. Farlo anche lì vorrebbe dire
+una domanda ogni 15 secondi per ogni visitatore.
+
+### La pagina bianca dopo una pubblicazione: FATTO (14 dicembre 2026)
+
+Chi aveva il sito aperto mentre usciva una versione nuova trovava una pagina
+bianca cambiando pagina: i file vecchi non c'erano più. Adesso la pagina si
+ricarica da sola, una volta (`src/utils/pigra.js`); se non basta, un messaggio
+dice cosa fare. Chi ha aperto il sito prima di questa versione deve ricaricarlo a
+mano ancora una volta.
 
 ### Notifiche anche a sito chiuso
 
@@ -876,8 +889,8 @@ Perché non vengano riproposte fra sei mesi.
 - **Versamenti scritti a mano dalla segreteria.** C'erano, e sono stati
   tolti: un importo battuto a mano non ha un riscontro da nessuna parte —
   né ricevuta né estratto conto — e la cassa tornava solo perché qualcuno
-  aveva scritto il numero giusto. I versamenti li scriverà il fornitore del
-  pagamento online, che è l'unico a sapere se i soldi sono arrivati.
+  aveva scritto il numero giusto. I versamenti li scrive la conferma di una
+  ricevuta, e la cifra la calcola il sito dalla quota.
 - **Elenco di avvisi nella home del pannello.** C'era una riga per ogni cosa
   in sospeso sopra alle tessere che dicevano gli stessi numeri: due volte la
   stessa informazione, di cui una scritta in modo da sembrare urgente.

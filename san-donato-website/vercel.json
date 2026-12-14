@@ -9,7 +9,7 @@
       "destination": "/api/smista?percorso=$1"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!assets/).*)",
       "destination": "/index.html"
     }
   ],

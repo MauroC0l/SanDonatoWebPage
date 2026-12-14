@@ -4392,7 +4392,7 @@ a.hom-tessera:hover { border-color: var(--adm-blue); background: #fbfcfe; }
 .adm-stg.is-in-corso { border: 2px solid var(--adm-blue-soft); }
 .adm-stg-testa { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; justify-content: space-between; margin-bottom: 0.8rem; }
 .adm-stg-nome { margin: 0; font-size: 1.15rem; display: flex; gap: 0.6rem; align-items: center; }
-.adm-stg-griglia { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1.2rem; }
+.adm-stg-griglia { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1.2rem; }
 .adm-stg-titolo { margin: 0 0 0.5rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--adm-muted); }
 .adm-stg-numeri { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 0.5rem; }
 .adm-stg-numero { display: flex; flex-direction: column; padding: 0.55rem 0.7rem; background: var(--adm-line-soft); border-radius: 6px; }

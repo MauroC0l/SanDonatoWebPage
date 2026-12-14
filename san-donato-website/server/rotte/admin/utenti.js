@@ -2,16 +2,21 @@
  * /api/admin/utenti — gestione degli account.
  *
  *   GET    elenco con ruoli e ultimo accesso
- *   POST   crea un account          { email, ruoli, nome?, cognome?, password? }
+ *   POST   crea un account          { email, ruoli, nome?, cognome?, password, sport? }
  *   PATCH  modifica                 { id, ruoli?, stato?, nome?, cognome?, password? }
  *
  * I ruoli sono un elenco: chi allena e gioca ha un account solo (14 dicembre
  * 2026, server/ruoli.js). Si manda sempre quello intero, non la differenza.
  *
+ * CHI CREA. L'amministratore qualunque account; la segreteria solo quelli di chi
+ * si iscrive — atleti, allenatori, soci — e non tocca quelli che ci sono già
+ * (14 dicembre 2026). Un atleta creato con lo sport nasce "in attesa di una
+ * squadra", come chi si registra da solo, e compare fra le Richieste.
+ *
  * L'ultimo accesso era una richiesta esplicita: serve a capire chi usa
  * davvero il sito e chi ha un account fermo da mesi.
  *
- * Nome, cognome ed email di un atleta o di un allenatore non si cambiano da
+ * Nome, cognome ed email di un atleta, allenatore o socio non si cambiano da
  * qui: sono dati della persona, e li scrive lei dalla propria area (regola
  * ribadita il 28 settembre 2026). Allo staff resta la password provvisoria,
  * oltre a ruoli e sospensione, che riguardano l'accesso e non la persona.
@@ -27,18 +32,17 @@ import {
 } from "../../../db/schema.js";
 import { urlFile } from "../../file.js";
 import { creaHashPassword } from "../../password.js";
-import { richiedeCapacita } from "../../autenticazione.js";
+import { richiedeAccesso } from "../../autenticazione.js";
+import { puo, RUOLI_ISCRITTI } from "../../autorizzazioni.js";
+import { assicuraQuotaFissa } from "../../quote.js";
 import { RUOLI, haRuolo, ordinaRuoli, ruoliDi } from "../../ruoli.js";
 import { annota } from "../../registro.js";
 import { json, errore, conGestioneErrori, ErroreHttp } from "../../risposte.js";
 import { leggiCorpo } from "../../richiesta.js";
 import { z } from "zod";
-import { valida } from "../../validazione.js";
+import { SPORT_ISCRIVIBILI, valida } from "../../validazione.js";
 
 const STATI = ["in_attesa", "attivo", "sospeso"];
-// Chi ha una scheda da iscritto: i suoi dati li scrive solo lui
-const DATI_PROPRI = ["atleta", "coach"];
-
 const schemaRuoli = z.array(z.enum(RUOLI)).min(1, "Serve almeno un ruolo.").max(RUOLI.length);
 
 /** Dall'elenco alle due colonne di utenti. */
@@ -52,7 +56,9 @@ const schemaNuovo = z.object({
   ruoli: schemaRuoli,
   nome: z.string().trim().max(80).optional(),
   cognome: z.string().trim().max(80).optional(),
-  password: z.string().min(10, "La password deve avere almeno 10 caratteri.").max(200)
+  password: z.string().min(10, "La password deve avere almeno 10 caratteri.").max(200),
+  // Solo per chi gioca: con questo la richiesta parte subito
+  sport: z.enum(SPORT_ISCRIVIBILI).nullable().optional()
 });
 
 const schemaModifica = z.object({
@@ -156,6 +162,17 @@ async function elenco(req, res) {
 
 async function crea(req, res) {
   const dati = valida(schemaNuovo, await leggiCorpo(req));
+  const ruoli = ordinaRuoli(dati.ruoli);
+
+  if (!puo(req.utente, "utenti.gestisci")) {
+    if (ruoli.some((r) => !RUOLI_ISCRITTI.includes(r))) {
+      throw new ErroreHttp(403, "Da qui si creano solo atleti, allenatori e soci: gli altri account li crea l'amministratore.");
+    }
+    if (!dati.nome || !dati.cognome) throw new ErroreHttp(400, "Servono nome e cognome.");
+  }
+
+  // Chi gioca aspetta una squadra; gli altri non aspettano nessuno
+  const inCoda = ruoli.includes("atleta") && dati.sport;
 
   const db = getDb();
   const [esistente] = await db
@@ -166,22 +183,30 @@ async function crea(req, res) {
 
   if (esistente) throw new ErroreHttp(409, "Esiste già un account con questa email.");
 
-  const [creato] = await db.insert(utenti).values({
-    email: dati.email,
-    passwordHash: await creaHashPassword(dati.password),
-    ...colonneRuoli(dati.ruoli),
-    nome: dati.nome ?? null,
-    cognome: dati.cognome ?? null,
+  const passwordHash = await creaHashPassword(dati.password);
+  const creato = await db.transaction(async (tx) => {
+    const [riga] = await tx.insert(utenti).values({
+      email: dati.email,
+      passwordHash,
+      ...colonneRuoli(ruoli),
+      nome: dati.nome ?? null,
+      cognome: dati.cognome ?? null,
+      stato: inCoda ? "in_attesa" : "attivo",
 
-    // Creato da chi amministra: è già approvato, non deve aspettare nessuno
-    stato: "attivo",
+      // La password provvisoria la conosce chi l'ha creata, perché deve
+      // consegnarla. Finché resta quella, chi amministra può entrare come
+      // questa persona: il cambio al primo accesso chiude la finestra.
+      deveCambiarePassword: true
+    }).returning({ id: utenti.id, email: utenti.email });
 
-    // La password provvisoria la conosce chi l'ha creata, perché deve
-    // consegnarla. Finché resta quella, chi amministra può entrare come
-    // questa persona: il cambio al primo accesso chiude la finestra.
-    deveCambiarePassword: true
-  }).returning({ id: utenti.id, email: utenti.email });
-  const ruoli = ordinaRuoli(dati.ruoli);
+    if (inCoda) {
+      await tx.insert(richiesteIscrizione).values({ utenteId: riga.id, sport: dati.sport, squadraId: null });
+    }
+    return riga;
+  });
+
+  // Allenatori e soci hanno una quota fissa: la segreteria la vede da subito
+  await assicuraQuotaFissa({ id: creato.id, ruoli });
 
   await annota(req.utente, {
     azione: "utenti.crea",
@@ -216,7 +241,8 @@ async function modifica(req, res) {
     .limit(1);
 
   if (dati.nome !== undefined || dati.cognome !== undefined || dati.email !== undefined) {
-    if (DATI_PROPRI.some((r) => haRuolo(attuale, r))) {
+    // Chi ha una scheda da iscritto: i suoi dati li scrive solo lui
+    if (RUOLI_ISCRITTI.some((r) => haRuolo(attuale, r))) {
       throw new ErroreHttp(403, "Nome, cognome ed email di un iscritto li cambia solo lui, dalla propria area. Da qui puoi dargli una password provvisoria.");
     }
   }
@@ -306,7 +332,10 @@ async function modifica(req, res) {
 }
 
 export default conGestioneErrori(
-  richiedeCapacita("utenti.gestisci", async (req, res) => {
+  richiedeAccesso(async (req, res) => {
+    const serve = req.method === "POST" ? "utenti.crea" : "utenti.gestisci";
+    if (!puo(req.utente, serve)) throw new ErroreHttp(403, "Non hai i permessi per questa operazione.");
+
     if (req.method === "GET") return elenco(req, res);
     if (req.method === "POST") return crea(req, res);
     if (req.method === "PATCH") return modifica(req, res);

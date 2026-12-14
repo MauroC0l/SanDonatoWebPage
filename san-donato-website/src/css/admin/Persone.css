@@ -118,6 +118,9 @@
 .prs-riga.is-attenzione { --prs-tono: #d97706; }
 .prs-riga.is-spenta { background: var(--adm-surface-2); }
 .prs-riga.is-spenta .adm-atleta-nome { color: var(--adm-ink-2); }
+.prs-nome-link { color: inherit; text-decoration: none; }
+.prs-nome-link:hover { text-decoration: underline; }
+a.prs-allena { text-decoration: none; }
 
 /* Senza la colonna della quota (l'allenatore) il certificato si prende
    anche il suo posto */
@@ -630,3 +633,11 @@
 .prs-legame.ha-avviso .adm-legame-azioni { justify-content: flex-start; }
 
 .prs-anag-tutore { margin-top: .75rem; }
+
+/* I telefoni più stretti: stato e quota uno sotto l'altro, o "250,00 € da
+   versare" esce dallo schermo */
+@media (max-width: 350px) {
+  .prs-riga .adm-atleta-cert,
+  .prs-riga .adm-atleta-quota { grid-column: 1 / -1; justify-items: start; text-align: left; }
+  .prs-riga .adm-atleta-quota { grid-row: 3; }
+}

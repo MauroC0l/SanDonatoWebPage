@@ -35,11 +35,6 @@ export default function Tendina({
   etichettaAria,
   // Testo da mostrare quando la ricerca non trova nulla
   vuoto = "Nessun risultato.",
-  /* Il pannello si disegna SOPRA la pagina invece che dentro al suo
-     contenitore. Serve dove il contenitore taglia o scorre — una tabella
-     con lo scorrimento orizzontale — e dove, rimanendo dentro, il pannello
-     aprendosi deformava la tabella intera. */
-  sovrapposta = false,
   // Più voci insieme invece di una: vedi sopra
   multipla = false,
   /* Una riga in fondo al pannello, fuori dall'elenco che scorre: il posto
@@ -56,7 +51,10 @@ export default function Tendina({
   const listaRef = useRef(null);
   const pannelloRef = useRef(null);
   const [posizione, setPosizione] = useState(null);
-  const [destinazione, setDestinazione] = useState(null);
+  /* Dove si disegna: dentro al guscio dell'area riservata (e non in fondo a
+     <body>), perché i colori e i caratteri sono variabili dichiarate lì. Nelle
+     pagine pubbliche un guscio non c'è, e il pannello resta al suo posto. */
+  const [guscio, setGuscio] = useState(null);
   const idLista = useId();
 
   const conRicerca = cercabile ?? opzioni.length > 8;
@@ -115,6 +113,7 @@ export default function Tendina({
 
   const apri = useCallback(() => {
     if (disabilitato) return;
+    setGuscio(contenitore.current?.closest(".adm-shell, .alg-page, .adm-boot") ?? null);
     setAperta(true);
     // Si parte dalla voce già scelta, non dalla prima: premendo freccia giù
     // ci si aspetta di muoversi da dove si è, non di ricominciare.
@@ -125,9 +124,14 @@ export default function Tendina({
 
   /* ---------- Pannello sovrapposto ----------
 
+     Nell'area riservata il pannello si disegna sempre SOPRA la pagina, non
+     dentro al suo contenitore: schede e tabelle tagliano quello che esce, e
+     una tendina in fondo a una scheda perdeva metà delle voci. Era una
+     scelta da fare caso per caso, e ogni volta se ne dimenticava una.
+
      Agganciato al pulsante con una posizione fissa, e ricalcolato quando
      la pagina o la tabella scorrono. Si apre verso l'alto quando sotto non
-     ci sta: in fondo allo schermo, verso il basso finirebbe fuori. */
+     ci sta, e non è mai più alto dello spazio che c'è: il resto si scorre. */
 
   const calcolaPosizione = useCallback(() => {
     const riquadro = contenitore.current?.getBoundingClientRect();
@@ -138,20 +142,19 @@ export default function Tendina({
     const sinistra = Math.min(Math.max(riquadro.left, margine), window.innerWidth - larghezza - margine);
     const sotto = window.innerHeight - riquadro.bottom;
     const sopra = sotto < 300 && riquadro.top > sotto;
+    const alto = Math.max(140, (sopra ? riquadro.top : sotto) - margine - 4);
 
-    setPosizione(sopra
-      ? { left: sinistra, width: larghezza, bottom: window.innerHeight - riquadro.top + 4 }
-      : { left: sinistra, width: larghezza, top: riquadro.bottom + 4 });
+    setPosizione({
+      left: sinistra,
+      width: larghezza,
+      maxHeight: alto,
+      ...(sopra ? { bottom: window.innerHeight - riquadro.top + 4 } : { top: riquadro.bottom + 4 })
+    });
   }, []);
 
   useLayoutEffect(() => {
-    if (!aperta || !sovrapposta) return undefined;
+    if (!aperta || !guscio) return undefined;
 
-    /* Sovrapposto, il pannello va dentro al guscio del pannello (e non in
-       fondo a <body>): i colori e i caratteri sono variabili dichiarate lì,
-       e fuori il menu comparirebbe bianco su bianco. La posizione fissa lo
-       porta comunque sopra a tutto. */
-    setDestinazione(contenitore.current?.closest(".adm-shell, .alg-page, .adm-boot") ?? document.body);
     calcolaPosizione();
     // In cattura: così arrivano anche gli scorrimenti della tabella, non
     // solo quelli della pagina.
@@ -161,7 +164,7 @@ export default function Tendina({
       window.removeEventListener("scroll", calcolaPosizione, true);
       window.removeEventListener("resize", calcolaPosizione);
     };
-  }, [aperta, sovrapposta, calcolaPosizione]);
+  }, [aperta, guscio, calcolaPosizione]);
 
   // Un clic fuori chiude. Il listener si attacca solo a tendina aperta:
   // lasciarlo sempre acceso significherebbe farlo girare su ogni clic della
@@ -267,10 +270,10 @@ export default function Tendina({
   };
 
   const disegna = (pannello) => {
-    if (!sovrapposta) return pannello;
-    // Finché posizione e destinazione non sono calcolate non si mostra
-    // niente: un fotogramma dopo, non un pannello nel punto sbagliato.
-    return destinazione && posizione ? createPortal(pannello, destinazione) : null;
+    if (!guscio) return pannello;
+    // Finché la posizione non è calcolata non si mostra niente: un
+    // fotogramma dopo, non un pannello nel punto sbagliato.
+    return posizione ? createPortal(pannello, guscio) : null;
   };
 
   return (
@@ -298,8 +301,8 @@ export default function Tendina({
       {aperta && disegna(
         <div
           ref={pannelloRef}
-          className={`tnd-pannello ${sovrapposta ? "tnd-pannello-sovrapposto" : ""} ${multipla ? "tnd-pannello-multipla" : ""}`}
-          style={sovrapposta ? posizione : undefined}
+          className={`tnd-pannello ${guscio ? "tnd-pannello-sovrapposto" : ""} ${multipla ? "tnd-pannello-multipla" : ""}`}
+          style={guscio ? posizione : undefined}
         >
           {conRicerca && (
             <div className="tnd-ricerca">

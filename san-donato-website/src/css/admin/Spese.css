@@ -173,6 +173,9 @@
   gap: .75rem;
 }
 .spe-dati dt { color: var(--adm-muted); font-size: .82rem; font-weight: 700; }
+.spe-copie { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.spe-copie p { flex: 1 1 20rem; margin: 0; color: var(--adm-ink-2); line-height: 1.5; }
+
 .spe-dati dd { margin: 0; color: var(--adm-ink-2); font-size: .9rem; line-height: 1.45; overflow-wrap: anywhere; }
 .spe-dati .is-da-compilare dd { color: var(--adm-arancio-testo); font-style: italic; }
 

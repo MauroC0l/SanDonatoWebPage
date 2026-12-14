@@ -28,6 +28,8 @@ import { json, errore, conGestioneErrori, soloMetodi } from "../risposte.js";
 import { leggiCorpo, indirizzoChiamante } from "../richiesta.js";
 import { schemaRegistrazione, valida } from "../validazione.js";
 import { verificaFreno, registraFallimento } from "../freno.js";
+import { annota } from "../registro.js";
+import { consensiDaDare } from "../consensi.js";
 
 export default conGestioneErrori(async (req, res) => {
   if (!soloMetodi(req, res, ["POST"])) return;
@@ -64,7 +66,10 @@ export default conGestioneErrori(async (req, res) => {
     stato: "in_attesa",
 
     // La password se l'è scelta lui: non c'è niente da cambiare al primo giro
-    deveCambiarePassword: false
+    deveCambiarePassword: false,
+
+    // Registrandosi è già dentro: senza, risulterebbe "mai entrato nel sito"
+    ultimoAccesso: new Date()
   }).returning({
     id: utenti.id, email: utenti.email, nome: utenti.nome,
     cognome: utenti.cognome, ruolo: utenti.ruolo, stato: utenti.stato
@@ -78,6 +83,13 @@ export default conGestioneErrori(async (req, res) => {
     note: dati.note ?? null
   });
 
+  await annota(utente, {
+    azione: "utenti.registrazione",
+    tipo: "utente",
+    id: utente.id,
+    descrizione: `Si è registrato e chiede ${dati.sport}`
+  });
+
   await creaSessione(res, utente.id, {
     ricordami: false,
     userAgent: req.headers["user-agent"]
@@ -88,6 +100,7 @@ export default conGestioneErrori(async (req, res) => {
       ...utente,
       ruoli: [utente.ruolo],
       viste: visteDi(utente),
+      consensiDaDare: await consensiDaDare(utente),
       deveCambiarePassword: false
     },
     sport: dati.sport

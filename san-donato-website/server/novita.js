@@ -15,12 +15,13 @@
  * novità; quella della squadra contiene la squadra.
  */
 
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, or, sql } from "drizzle-orm";
 import { getDb } from "../db/client.js";
 import {
-  legamiFamiliari, media, richiesteIscrizione, schedeAtleta, squadre, utenti
+  legamiFamiliari, media, registroAttivita, richiesteIscrizione, schedeAtleta, squadre, utenti
 } from "../db/schema.js";
 import { puo, sportGestibili } from "./autorizzazioni.js";
+import { ricevuteDaControllare, ricevuteDecise } from "./ricevute.js";
 
 /* Bastano le ultime arrivate: di tutte interessa quante sono, e lo dice il
    conteggio. Poche, perché questa risposta viaggia di continuo. */
@@ -100,10 +101,28 @@ async function fratelli() {
   };
 }
 
-/** Quello che riguarda chi è iscritto: la squadra e il certificato. */
+/** Le ricevute dei pagamenti che aspettano un controllo. */
+async function ricevute() {
+  const righe = await ricevuteDaControllare(QUANTE);
+  return {
+    quante: righe[0]?.totale ?? 0,
+    voci: righe.map((r) => ({
+      chiave: `ricevuta:${r.id}`, tipo: "ricevuta", quando: r.quando, id: r.utenteId, nome: nomeDi(r)
+    }))
+  };
+}
+
+/** Le proprie ricevute, quando qualcuno le ha controllate. */
+async function ricevuteMie(utente) {
+  return (await ricevuteDecise(utente.id)).map((r) => ({
+    chiave: `ricevuta:${r.id}:${r.stato}`, tipo: `ricevuta_${r.stato}`, quando: r.quando
+  }));
+}
+
+/** Quello che riguarda chi è iscritto: la squadra, il certificato, i pagamenti. */
 async function perAtleta(utente) {
   const db = getDb();
-  const [richiesteSue, [scheda]] = await Promise.all([
+  const [richiesteSue, [scheda], pagate] = await Promise.all([
     db.select({
       id: richiesteIscrizione.id, stato: richiesteIscrizione.stato, quando: richiesteIscrizione.decisaIl,
       squadraId: squadre.id, squadra: squadre.nome
@@ -117,7 +136,8 @@ async function perAtleta(utente) {
     })
       .from(schedeAtleta)
       .where(eq(schedeAtleta.utenteId, utente.id))
-      .limit(1)
+      .limit(1),
+    ricevuteMie(utente)
   ]);
 
   const voci = richiesteSue
@@ -131,32 +151,76 @@ async function perAtleta(utente) {
       chiave: `certificato:${scheda.file}:${scheda.stato}`, tipo: `certificato_${scheda.stato}`, quando: scheda.quando
     });
   }
-  return { conti: {}, voci };
+  return { conti: {}, voci: [...voci, ...pagate] };
 }
 
 /**
- * @returns {{ ruoli, stato, conti, voci }}
+ * Un numero che cambia quando qualcuno cambia qualcosa.
+ *
+ * Ogni modifica lascia una riga nel registro, e un file caricato una in media:
+ * l'ultima di ciascuno basta a dire "da prima è successo qualcosa", con una
+ * lettura sola e piccola. Le pagine aperte, quando cambia, rileggono i loro
+ * dati (NovitaProvider).
+ *
+ * A chi è iscritto e basta contano solo le partite, le squadre e quello che
+ * riguarda lui: la sua pagina non deve rileggersi a ogni bozza salvata dalla
+ * redazione.
+ */
+async function segno(utente) {
+  const ultima = { id: sql`max(${registroAttivita.id})::int` };
+  if (["atleta", "socio"].includes(utente.ruolo)) {
+    const [r] = await getDb().select(ultima).from(registroAttivita).where(or(
+      inArray(registroAttivita.oggettoTipo, ["evento", "squadra"]),
+      and(
+        inArray(registroAttivita.oggettoTipo, ["atleta", "utente"]),
+        eq(registroAttivita.oggettoId, utente.id)
+      )
+    ));
+    return String(r.id ?? 0);
+  }
+  const [[r], [m]] = await Promise.all([
+    getDb().select(ultima).from(registroAttivita),
+    getDb().select({ id: sql`max(${media.id})::int` }).from(media)
+  ]);
+  return `${r.id ?? 0}.${m.id ?? 0}`;
+}
+
+/**
+ * @returns {{ ruoli, stato, segno, conti, voci }}
  *   ruoli e stato dell'account: se qualcuno li cambia, la pagina aperta se ne
  *   accorge e porta la persona al posto giusto;
- *   conti, per i numerini del menu: { richieste, certificati, fratelli }.
+ *   segno: cambia quando sul sito è cambiato qualcosa;
+ *   conti, per i numerini del menu: { richieste, certificati, fratelli, ricevute }.
  */
 export async function componiNovita(utente) {
   const account = { ruoli: utente.ruoli, stato: utente.stato };
-  if (utente.ruolo === "atleta") return { ...account, ...await perAtleta(utente) };
+  if (utente.ruolo === "atleta") {
+    const [suo, s] = await Promise.all([perAtleta(utente), segno(utente)]);
+    return { ...account, segno: s, ...suo };
+  }
 
   const pezzi = {};
   if (puo(utente, "iscrizioni.decidi_tutte") || puo(utente, "iscrizioni.decidi_proprie")) {
     pezzi.richieste = richieste(utente);
   }
   if (puo(utente, "certificato.controlla")) pezzi.certificati = certificati();
-  if (puo(utente, "quote.gestisci")) pezzi.fratelli = fratelli();
+  if (puo(utente, "quote.gestisci")) {
+    pezzi.fratelli = fratelli();
+    pezzi.ricevute = ricevute();
+  }
 
   const nomi = Object.keys(pezzi);
-  const letti = await Promise.all(Object.values(pezzi));
+  const [s, mie, ...letti] = await Promise.all([
+    segno(utente),
+    // Anche chi allena e chi è socio aspetta che gli confermino la quota
+    puo(utente, "iscrizione.propria") ? ricevuteMie(utente) : [],
+    ...Object.values(pezzi)
+  ]);
 
   return {
     ...account,
+    segno: s,
     conti: Object.fromEntries(nomi.map((n, i) => [n, letti[i].quante])),
-    voci: letti.flatMap((l) => l.voci)
+    voci: [...letti.flatMap((l) => l.voci), ...mie]
   };
 }

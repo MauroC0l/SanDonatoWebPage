@@ -176,6 +176,30 @@ h1, h2, h3, h4, h5, h6 {
   .route-loading-spinner { animation-duration: 2s; }
 }
 
+/* Al posto della pagina bianca, quando una pagina si rompe (ErrorePagina) */
+.errore-pagina {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 18vh 24px 24px;
+  color: #1f2937;
+  font-family: inherit;
+}
+.errore-pagina h1 { margin: 0 0 12px; color: #002245; font-size: 1.6rem; font-weight: 800; }
+.errore-pagina p { margin: 0 0 24px; line-height: 1.6; }
+.errore-pagina-azioni { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.errore-pagina-azioni button {
+  min-height: 46px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 8px;
+  background: #002245;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.errore-pagina-azioni a { color: #0056d6; font-weight: 600; }
+
 /* ============================= */
 /* 7. Focus da tastiera visibile */
 /* ============================= */

@@ -14,3 +14,13 @@ export function fraQuanto(quando, adesso) {
   if (giorni === 1) return "Domani";
   return `Fra ${giorni} giorni`;
 }
+
+/** Il contrario: "oggi", "ieri", "5 giorni fa"; oltre il mese, la data. */
+export function quantoFa(quando, adesso = new Date()) {
+  const mezzanotte = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const giorni = Math.round((mezzanotte(adesso) - mezzanotte(new Date(quando))) / 86400000);
+  if (giorni <= 0) return "oggi";
+  if (giorni === 1) return "ieri";
+  if (giorni <= 30) return `${giorni} giorni fa`;
+  return `il ${new Date(quando).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" })}`;
+}

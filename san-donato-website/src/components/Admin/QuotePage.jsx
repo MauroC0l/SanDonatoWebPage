@@ -8,6 +8,7 @@ import {
   listTariffe, creaTariffa, aggiornaTariffa, eliminaTariffa, AuthError
 } from "../../api/adminApi";
 import { useAuth } from "../../context/auth";
+import { useNovita } from "../../context/novita";
 import { useDialoghi } from "../../context/dialoghi";
 import { euro, daCampo, versoCampo } from "../../utils/soldi";
 import TestaPagina from "../Interna/TestaPagina";
@@ -34,7 +35,9 @@ import "../../css/admin/Persone.css";
 const ETICHETTA_AUTOMATICA = {
   prima_iscrizione: "chi la stagione prima non c'era",
   rinnovo: "chi c'era anche la stagione prima",
-  famiglia: "fratello o sorella confermati"
+  famiglia: "chi ha un fratello o una sorella confermati",
+  famiglia_rinnovo: "chi ha un fratello o una sorella confermati e c'era anche la stagione prima",
+  socio: "chi è iscritto e non gioca"
 };
 
 const VUOTA = { nome: "", descrizione: "", importo: "", ordine: "", perAllenatori: false };
@@ -42,6 +45,7 @@ const VUOTA = { nome: "", descrizione: "", importo: "", ordine: "", perAllenator
 export default function QuotePage() {
   const navigate = useNavigate();
   const { user, sessionExpired } = useAuth();
+  const { versione } = useNovita();
   const { avvisa, conferma } = useDialoghi();
 
   // Le tariffe le legge chi assegna le quote, le decide chi amministra.
@@ -78,7 +82,7 @@ export default function QuotePage() {
       });
   }, [gestisciErrore]);
 
-  useEffect(() => { ricarica(); }, [ricarica]);
+  useEffect(() => { ricarica(); }, [ricarica, versione]);
 
   /* ---------- Scritture ---------- */
 
@@ -311,7 +315,7 @@ export default function QuotePage() {
               {(t.automatica || t.perAllenatori) && (
                 <span className="prs-tariffa-chi">
                   Il sito la dà {t.automatica
-                    ? `a ${ETICHETTA_AUTOMATICA[t.automatica]}`
+                    ? `a ${ETICHETTA_AUTOMATICA[t.automatica] ?? "chi ne ha diritto"}`
                     : "agli allenatori, la prima volta che aprono la loro iscrizione"}
                 </span>
               )}

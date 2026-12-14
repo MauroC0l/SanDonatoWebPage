@@ -411,13 +411,13 @@ describe("partite ed eventi", () => {
 // Un PNG da 1×1: basta a passare dal caricamento vero, con i suoi controlli
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==", "base64");
 
-async function caricaCertificato(chiedi) {
+async function caricaFile(chiedi, cartella) {
   const permesso = await chiedi("/admin/media", {
     method: "POST",
-    body: JSON.stringify({ fase: "permesso", mime: "image/png", byte: PNG.length, cartella: "certificati" })
+    body: JSON.stringify({ fase: "permesso", mime: "image/png", byte: PNG.length, cartella })
   });
   expect(permesso.stato).toBe(200);
-  expect(permesso.corpo.chiave.startsWith("certificati/")).toBe(true);
+  expect(permesso.corpo.chiave.startsWith(`${cartella}/`)).toBe(true);
 
   const put = await chiedi(permesso.corpo.urlDiCaricamento.replace(/^\/api/, ""), {
     method: "PUT", headers: { "Content-Type": "image/png" }, body: PNG
@@ -431,6 +431,15 @@ async function caricaCertificato(chiedi) {
   expect(registrato.stato).toBe(201);
   return registrato.corpo.media;
 }
+
+const caricaCertificato = (chiedi) => caricaFile(chiedi, "certificati");
+
+const manda = (corpo, method = "POST") => ({ method, body: JSON.stringify(corpo) });
+
+/** Le risposte sulla privacy, tutte sì se non si dice altro. */
+const rispondi = (chiedi, risposte = {}, genitore = null) => chiedi("/consensi", manda({
+  risposte: { informativa: true, salute: true, foto_sito: true, foto_social: true, comunicazioni: true, ...risposte }, genitore
+}));
 
 /** Una persona nuova che si registra da sola, con la sua sessione. */
 async function registra(sport = "Pallavolo") {
@@ -461,6 +470,7 @@ describe("certificato medico", () => {
     const { chiedi: daAdmin } = await entra("admin");
     const { chiedi, id } = await registra();
     await mettiInSquadra(daAdmin, id);
+    expect((await rispondi(chiedi)).stato).toBe(200);
 
     /* Un certificato che scade fra parecchio: il blocco si apre da solo negli
        ultimi tre mesi, e su uno in scadenza non si vedrebbe. */
@@ -689,9 +699,9 @@ describe("allenatori", () => {
 
     expect(esito.stato).toBe(200);
     expect(esito.corpo.stagione.nome).toMatch(/^\d{4}\/\d{2}$/);
-    expect(esito.corpo.allenatori.length).toBeGreaterThan(0);
+    expect(esito.corpo.persone.length).toBeGreaterThan(0);
     // Aprire l'elenco assegna la quota a chi non l'aveva: nessuno resta senza
-    expect(esito.corpo.allenatori.every((a) => a.quotaCentesimi != null)).toBe(true);
+    expect(esito.corpo.persone.every((a) => a.quotaCentesimi != null)).toBe(true);
   });
 
   seAccesa("l'allenatore non vede l'elenco della cassa", async () => {
@@ -1226,7 +1236,7 @@ describe("più ruoli con un account solo", () => {
     expect((await coach("/iscrizione", scrivi)).stato).toBe(200);
 
     // Compare fra gli allenatori, e la sua quota è una sola
-    const allenatori = (await admin.chiedi("/admin/allenatori")).corpo.allenatori;
+    const allenatori = (await admin.chiedi("/admin/allenatori")).corpo.persone;
     const suo = allenatori.find((a) => a.utenteId === id);
     expect(suo).toBeTruthy();
     await mettiInSquadra(admin.chiedi, id);
@@ -1266,5 +1276,276 @@ describe("più ruoli con un account solo", () => {
     // Aggiungersene uno invece sì
     expect((await cambiaRuoli(admin, admin.utente.id, ["admin", "coach"])).corpo.utente.ruoli).toEqual(["admin", "coach"]);
     expect((await cambiaRuoli(admin, admin.utente.id, ["admin"])).corpo.utente.ruoli).toEqual(["admin"]);
+  });
+});
+
+describe("ricevute dei pagamenti", () => {
+  /** Un atleta in squadra, con la sua quota, e una ricevuta appena mandata. */
+  async function conRicevuta(admin) {
+    const { chiedi, id } = await registra();
+    await mettiInSquadra(admin.chiedi, id);
+    const file = await caricaFile(chiedi, "ricevute");
+    expect((await chiedi("/iscrizione/ricevute", manda({ mediaId: file.id }))).stato).toBe(201);
+    const [ricevuta] = (await chiedi("/iscrizione")).corpo.iscrizione.ricevute;
+    return { chiedi, id, file, ricevuta };
+  }
+  const inCoda = async (daChi, id) => (await daChi.chiedi("/admin/ricevute")).corpo.ricevute.find((r) => r.utenteId === id);
+  const oggi = new Date().toLocaleDateString("sv-SE");
+  const conferma = (quale) => manda({ azione: "conferma", quale, pagatoIl: oggi, metodo: "satispay" });
+
+  seAccesa("acconto, poi saldo: le cifre le mette il sito, e il conto torna", async () => {
+    const segr = await entra("segreteria");
+    const { chiedi, id, ricevuta } = await conRicevuta(await entra("admin"));
+    expect(ricevuta.stato).toBe("da_controllare");
+    expect((await chiedi("/iscrizione")).corpo.iscrizione.versatoCentesimi).toBe(0);
+
+    const vista = await inCoda(segr, id);
+    const { dovutoCentesimi } = vista;
+    expect(vista.importi).toEqual([
+      { quale: "acconto", nome: "Acconto", importoCentesimi: 5000 },
+      { quale: "saldo", nome: "Tutta la quota", importoCentesimi: dovutoCentesimi }
+    ]);
+
+    expect((await segr.chiedi(`/admin/ricevute/${ricevuta.id}`, conferma("acconto"))).stato).toBe(200);
+    // Due volte la stessa non si conferma: scriverebbe due versamenti
+    expect((await segr.chiedi(`/admin/ricevute/${ricevuta.id}`, conferma("acconto"))).stato).toBe(409);
+
+    let { iscrizione } = (await chiedi("/iscrizione")).corpo;
+    expect(iscrizione).toMatchObject({ versatoCentesimi: 5000, conto: { residuo: dovutoCentesimi - 5000 } });
+    expect(iscrizione.pagamenti).toMatchObject([{ importoCentesimi: 5000, metodo: "satispay", pagatoIl: oggi }]);
+
+    // La seconda: l'acconto c'è già, resta solo il saldo
+    const altra = await caricaFile(chiedi, "ricevute");
+    await chiedi("/iscrizione/ricevute", manda({ mediaId: altra.id }));
+    const seconda = await inCoda(segr, id);
+    expect(seconda.importi).toEqual([{ quale: "saldo", nome: "Saldo", importoCentesimi: dovutoCentesimi - 5000 }]);
+    expect((await segr.chiedi(`/admin/ricevute/${seconda.id}`, conferma("acconto"))).stato).toBe(409);
+    expect((await segr.chiedi(`/admin/ricevute/${seconda.id}`, conferma("saldo"))).stato).toBe(200);
+    ({ iscrizione } = (await chiedi("/iscrizione")).corpo);
+    expect(iscrizione.conto.residuo).toBe(0);
+
+    // Saldata: non se ne caricano altre. Annullando la conferma il versamento sparisce
+    const terza = await caricaFile(chiedi, "ricevute");
+    expect((await chiedi("/iscrizione/ricevute", manda({ mediaId: terza.id }))).stato).toBe(409);
+    expect((await segr.chiedi(`/admin/ricevute/${seconda.id}`, manda({ azione: "riapri" }))).stato).toBe(200);
+    ({ iscrizione } = (await chiedi("/iscrizione")).corpo);
+    expect(iscrizione.versatoCentesimi).toBe(5000);
+    expect(iscrizione.ricevute[0].stato).toBe("da_controllare");
+  });
+
+  seAccesa("due conferme insieme scrivono un versamento solo", async () => {
+    const segr = await entra("segreteria");
+    const { chiedi, ricevuta } = await conRicevuta(await entra("admin"));
+    const esiti = await Promise.all([1, 2, 3].map(() => segr.chiedi(`/admin/ricevute/${ricevuta.id}`, conferma("acconto"))));
+    expect(esiti.map((e) => e.stato).sort()).toEqual([200, 409, 409]);
+    expect((await chiedi("/iscrizione")).corpo.iscrizione.pagamenti).toHaveLength(1);
+  });
+
+  seAccesa("respinta con il motivo, e chi l'ha mandata lo legge", async () => {
+    const segr = await entra("segreteria");
+    const { chiedi, ricevuta } = await conRicevuta(await entra("admin"));
+    expect((await segr.chiedi(`/admin/ricevute/${ricevuta.id}`, manda({ azione: "respingi" }))).stato).toBe(400);
+    expect((await segr.chiedi(`/admin/ricevute/${ricevuta.id}`, manda({ azione: "respingi", motivo: "Sono 40 euro" }))).stato).toBe(200);
+    const { iscrizione } = (await chiedi("/iscrizione")).corpo;
+    expect(iscrizione.ricevute[0]).toMatchObject({ stato: "respinta", motivo: "Sono 40 euro" });
+    expect(iscrizione.versatoCentesimi).toBe(0);
+    const { voci } = (await chiedi("/novita")).corpo;
+    expect(voci.some((v) => v.tipo === "ricevuta_respinta")).toBe(true);
+  });
+
+  seAccesa("il file lo aprono lui e chi tiene i conti, non l'allenatore", async () => {
+    const admin = await entra("admin");
+    const { chiedi, file, ricevuta } = await conRicevuta(admin);
+    expect(ricevuta.url).toBe(`/api/file/${file.id}`);
+    expect((await chiedi(`/file/${file.id}`)).stato).toBe(200);
+    expect((await (await entra("segreteria")).chiedi(`/file/${file.id}`)).stato).toBe(200);
+    expect((await (await entra("coach")).chiedi(`/file/${file.id}`)).stato).toBe(404);
+    expect((await (await entra("coach")).chiedi("/admin/ricevute")).stato).toBe(403);
+    expect((await (await registra()).chiedi(`/file/${file.id}`)).stato).toBe(404);
+  });
+
+  seAccesa("il file di un altro non si collega, e lo stesso non vale due volte", async () => {
+    const admin = await entra("admin");
+    const { chiedi, file } = await conRicevuta(admin);
+    const altro = await conRicevuta(admin);
+    expect((await chiedi("/iscrizione/ricevute", manda({ mediaId: altro.file.id }))).stato).toBe(400);
+    expect((await chiedi("/iscrizione/ricevute", manda({ mediaId: file.id }))).stato).toBe(400);
+    const certificato = await caricaCertificato(chiedi);
+    expect((await chiedi("/iscrizione/ricevute", manda({ mediaId: certificato.id }))).stato).toBe(400);
+  });
+
+  seAccesa("tolta finché nessuno l'ha guardata, e il file sparisce", async () => {
+    const admin = await entra("admin");
+    const { chiedi, file, ricevuta } = await conRicevuta(admin);
+    const altro = await conRicevuta(admin);
+    expect((await altro.chiedi(`/iscrizione/ricevute?id=${ricevuta.id}`, { method: "DELETE" })).stato).toBe(404);
+    expect((await chiedi(`/iscrizione/ricevute?id=${ricevuta.id}`, { method: "DELETE" })).stato).toBe(200);
+    expect((await chiedi("/iscrizione")).corpo.iscrizione.ricevute).toEqual([]);
+    expect((await chiedi(`/file/${file.id}`)).stato).toBe(404);
+  });
+
+  seAccesa("nessuno conferma la propria", async () => {
+    const admin = await entra("admin");
+    const { chiedi, id, ricevuta } = await conRicevuta(admin);
+    await admin.chiedi("/admin/utenti", manda({ id, ruoli: ["segreteria", "atleta"] }, "PATCH"));
+    const daSegreteria = (p, o) => chiedi(p, { ...o, headers: { "X-Vista": "segreteria" } });
+    expect((await daSegreteria(`/admin/ricevute/${ricevuta.id}`, conferma("acconto"))).stato).toBe(403);
+    expect((await admin.chiedi(`/admin/ricevute/${ricevuta.id}`, conferma("acconto"))).stato).toBe(200);
+  });
+});
+
+describe("soci che non giocano", () => {
+  const inAttesa = async (daChi, id) => (await daChi.chiedi("/admin/iscrizioni")).corpo.richieste.find((r) => r.utenteId === id);
+
+  seAccesa("da atleta in attesa a socio: entra, ha la sua quota, esce dalla coda", async () => {
+    const segr = await entra("segreteria");
+    const { chiedi, id } = await registra("Calcio");
+    const richiesta = await inAttesa(segr, id);
+
+    // Un allenatore non lo decide
+    expect((await (await entra("coach")).chiedi("/admin/iscrizioni", manda({ id: richiesta.id, socio: true }))).stato).toBe(403);
+    expect((await segr.chiedi("/admin/iscrizioni", manda({ id: richiesta.id, socio: true }))).stato).toBe(200);
+    expect(await inAttesa(segr, id)).toBeUndefined();
+
+    const { utente } = (await chiedi("/io")).corpo;
+    expect(utente).toMatchObject({ ruolo: "socio", ruoli: ["socio"], stato: "attivo" });
+    const { iscrizione } = (await chiedi("/iscrizione")).corpo;
+    expect(iscrizione).toMatchObject({ tipoQuota: "Socio non atleta", certificatoRichiesto: false });
+    expect(iscrizione.manca).not.toContain("la copia del certificato medico");
+    expect((await chiedi("/cruscotto")).corpo.cruscotto.genere).toBe("socio");
+    expect((await chiedi("/admin/atleti")).stato).toBe(403);
+
+    const { persone } = (await segr.chiedi("/admin/allenatori?chi=soci")).corpo;
+    expect(persone.find((p) => p.utenteId === id)).toMatchObject({ quotaCentesimi: iscrizione.quotaStagionaleCentesimi });
+    expect((await segr.chiedi(`/admin/atleti/${id}`)).corpo.atleta.certificatoRichiesto).toBe(false);
+
+    // Anche i suoi dati li scrive solo lui
+    const admin = await entra("admin");
+    expect((await admin.chiedi("/admin/utenti", manda({ id, nome: "Altro" }, "PATCH"))).stato).toBe(403);
+  });
+
+  seAccesa("chi gioca già in una squadra non diventa socio per sbaglio", async () => {
+    const admin = await entra("admin");
+    const { id } = await registra("Pallavolo");
+    await mettiInSquadra(admin.chiedi, id);
+    // Chi gioca resta atleta anche se gli si spunta "Socio": la sua quota comprende tutto
+    const { utente } = (await admin.chiedi("/admin/utenti", manda({ id, ruoli: ["atleta", "socio"] }, "PATCH"))).corpo;
+    expect(utente.ruoli).toEqual(["atleta"]);
+  });
+});
+
+describe("account creati dalla segreteria", () => {
+  const nuovo = (extra) => manda({
+    email: `creato.${Date.now()}.${Math.random().toString(36).slice(2, 7)}@prova.psd`,
+    password: PASSWORD_PROVA, nome: "Creato", cognome: "Segreteria", ...extra
+  });
+
+  seAccesa("atleti, allenatori e soci sì; amministratori, segreteria e redattori no", async () => {
+    const { chiedi } = await entra("segreteria");
+    for (const ruolo of ["atleta", "coach", "socio"]) expect((await chiedi("/admin/utenti", nuovo({ ruoli: [ruolo] }))).stato, ruolo).toBe(201);
+    for (const ruolo of ["admin", "segreteria", "editor"]) expect((await chiedi("/admin/utenti", nuovo({ ruoli: [ruolo, "atleta"] }))).stato, ruolo).toBe(403);
+    // Quelli che ci sono già non li vede e non li tocca
+    expect((await chiedi("/admin/utenti")).stato).toBe(403);
+    expect((await chiedi("/admin/utenti", manda({ id: 1, ruoli: ["atleta"] }, "PATCH"))).stato).toBe(403);
+    expect((await (await entra("coach")).chiedi("/admin/utenti", nuovo({ ruoli: ["atleta"] }))).stato).toBe(403);
+  });
+
+  seAccesa("con lo sport compare fra le richieste, e al primo accesso cambia la password", async () => {
+    const { chiedi } = await entra("segreteria");
+    const { utente } = (await chiedi("/admin/utenti", nuovo({ ruoli: ["atleta"], sport: "Basket" }))).corpo;
+    const richiesta = (await chiedi("/admin/iscrizioni")).corpo.richieste.find((r) => r.utenteId === utente.id);
+    expect(richiesta).toMatchObject({ sport: "Basket", statoUtente: "in_attesa" });
+
+    const suo = sessione();
+    const entrato = await suo("/accesso", manda({ email: utente.email, password: PASSWORD_PROVA }));
+    expect(entrato.corpo.utente.deveCambiarePassword).toBe(true);
+    expect(entrato.corpo.utente.consensiDaDare).toContain("informativa");
+  });
+});
+
+describe("consensi", () => {
+  seAccesa("finché non si risponde mancano, e senza l'informativa non si va avanti", async () => {
+    const { chiedi } = await registra();
+    const daDare = async () => (await chiedi("/io")).corpo.utente.consensiDaDare;
+    expect(await daDare()).toEqual(["informativa", "salute", "foto_sito", "foto_social", "comunicazioni"]);
+    expect((await rispondi(chiedi, { informativa: false })).stato).toBe(400);
+    expect((await rispondi(chiedi, { foto_sito: false })).stato).toBe(200);
+    expect(await daDare()).toEqual([]);
+
+    // Un "no" è una risposta: non si richiede, e si può cambiare
+    const { voci } = (await chiedi("/consensi")).corpo;
+    expect(voci.find((v) => v.tipo === "foto_sito").accettato).toBe(false);
+    expect((await chiedi("/consensi", manda({ risposte: { foto_sito: true } }))).corpo.voci.find((v) => v.tipo === "foto_sito").accettato).toBe(true);
+  });
+
+  seAccesa("a chi sta solo in segreteria si chiede solo di leggere", async () => {
+    const { voci } = (await (await entra("segreteria")).chiedi("/consensi")).corpo;
+    expect(voci.map((v) => v.tipo)).toEqual(["informativa"]);
+  });
+
+  seAccesa("chi ha risposto da sé e poi risulta minorenne deve far rispondere un genitore", async () => {
+    const admin = await entra("admin");
+    const { chiedi, id } = await registra();
+    await mettiInSquadra(admin.chiedi, id);
+    await rispondi(chiedi);
+    const nato = `${new Date().getFullYear() - 12}-03-10`;
+    expect((await chiedi("/iscrizione", manda({ dataNascita: nato }, "PATCH"))).stato).toBe(200);
+    expect((await chiedi("/io")).corpo.utente.consensiDaDare).toHaveLength(5);
+
+    expect((await rispondi(chiedi)).stato).toBe(400);
+    expect((await rispondi(chiedi, {}, { nome: "Anna Prova", parentela: "Madre" })).stato).toBe(200);
+    expect((await chiedi("/io")).corpo.utente.consensiDaDare).toEqual([]);
+  });
+
+  seAccesa("senza il consenso il certificato non si carica, e ritirandolo sparisce", async () => {
+    const admin = await entra("admin");
+    const { chiedi, id } = await registra();
+    await mettiInSquadra(admin.chiedi, id);
+    await rispondi(chiedi, { salute: false });
+    const file = await caricaCertificato(chiedi);
+    expect((await chiedi("/iscrizione", manda({ certificatoMediaId: file.id }, "PATCH"))).stato).toBe(409);
+
+    await chiedi("/consensi", manda({ risposte: { salute: true } }));
+    expect((await chiedi("/iscrizione", manda({ certificatoMediaId: file.id, certificatoScadenza: "2030-01-01" }, "PATCH"))).stato).toBe(200);
+    await chiedi("/consensi", manda({ risposte: { salute: false } }));
+    expect((await chiedi("/iscrizione")).corpo.iscrizione).toMatchObject({ certificatoMediaId: null, certificatoScadenza: null });
+    expect((await chiedi(`/file/${file.id}`)).stato).toBe(404);
+  });
+
+  seAccesa("chi lo allena sa se può pubblicarne le foto, e nessun altro risponde per lui", async () => {
+    const admin = await entra("admin");
+    const { chiedi, id } = await registra();
+    await mettiInSquadra(admin.chiedi, id);
+    const privacy = async () => (await admin.chiedi(`/admin/atleti/${id}`)).corpo.atleta.privacy;
+    expect(await privacy()).toEqual({ fotoSito: null, fotoSocial: null, salute: null });
+    await rispondi(chiedi, { foto_social: false });
+    expect(await privacy()).toEqual({ fotoSito: true, fotoSocial: false, salute: true });
+  });
+});
+
+describe("le pagine aperte si accorgono dei cambiamenti", () => {
+  const segno = async (chiedi) => (await chiedi("/novita")).corpo.segno;
+
+  seAccesa("una modifica qualunque cambia il segno dello staff", async () => {
+    const admin = await entra("admin");
+    const segr = await entra("segreteria");
+    const prima = await segno(segr.chiedi);
+    expect(await segno(segr.chiedi)).toBe(prima);
+    const { corpo } = await admin.chiedi("/admin/squadre", manda({ nome: `Segno ${Date.now()}`, sport: "Basket", colore: "#123456" }));
+    const dopo = await segno(segr.chiedi);
+    expect(dopo).not.toBe(prima);
+    await admin.chiedi(`/admin/squadre/${corpo.squadra.id}`, { method: "DELETE" });
+  });
+
+  seAccesa("a un atleta solo quello che lo riguarda, e mai quello degli altri", async () => {
+    const admin = await entra("admin");
+    const a = await registra();
+    const b = await registra();
+    const prima = await segno(a.chiedi);
+    await rispondi(b.chiedi);
+    expect(await segno(a.chiedi)).toBe(prima);
+    await mettiInSquadra(admin.chiedi, a.id);
+    await admin.chiedi("/admin/utenti", manda({ id: a.id, ruoli: ["atleta", "coach"] }, "PATCH"));
+    expect((await a.chiedi("/novita", { headers: { "X-Vista": "atleta" } })).corpo).toMatchObject({ ruoli: ["coach", "atleta"] });
   });
 });

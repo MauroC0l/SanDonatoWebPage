@@ -23,6 +23,11 @@ const PER_TIPO = {
     tante: (n) => `${n} nuove parentele da controllare.`,
     a: (voci) => (voci.length === 1 ? `atleti/${voci[0].id}` : "atleti?fratelli=da_controllare")
   },
+  ricevuta: {
+    una: (v) => `${v.nome} ha caricato una ricevuta.`,
+    tante: (n) => `${n} ricevute nuove da controllare.`,
+    a: () => "ricevute"
+  },
   squadra: {
     una: (v) => `Sei in squadra: ${v.nome}! Adesso completa l'iscrizione.`,
     tante: () => "Sei in squadra! Adesso completa l'iscrizione.",
@@ -41,6 +46,17 @@ const PER_TIPO = {
   certificato_rifiutato: {
     una: () => "Il tuo certificato medico è stato respinto: guarda perché.",
     a: () => "iscrizione#certificato",
+    tono: "errore"
+  },
+  ricevuta_confermata: {
+    una: () => "Il tuo pagamento è stato confermato.",
+    tante: (n) => `${n} tuoi pagamenti sono stati confermati.`,
+    a: () => "quota",
+    tono: "ok"
+  },
+  ricevuta_respinta: {
+    una: () => "La ricevuta che hai caricato è stata respinta: guarda perché.",
+    a: () => "quota",
     tono: "errore"
   }
 };

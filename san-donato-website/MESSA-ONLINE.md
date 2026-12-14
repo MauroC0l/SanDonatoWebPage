@@ -6,8 +6,8 @@ telefono, per farlo vedere alla società.
 **Quello che si pubblica è una dimostrazione con dati inventati.** Non è il
 sito della società: `polisportivasandonato.it` resta su WordPress e non viene
 toccato. I dati veri — anagrafiche, certificati, pagamenti — non entrano qui
-finché non ci sono i consensi raccolti e un backup, che stanno in
-[DA-FARE.md](DA-FARE.md).
+finché i testi dei consensi non sono quelli della società e le copie del database
+non partono (sezione 3-septies).
 
 ---
 
@@ -39,8 +39,8 @@ connessione funziona ed è cifrata.
 
 Non si paga mai in automatico e i dati non si perdono, ma a database fermo il
 sito non funziona. Lo spazio lo misura la scheda Spese sito; le altre due cifre
-si guardano nel pannello di Neon. Copie programmate ci sono solo a pagamento:
-il backup settimanale è in [DA-FARE.md](DA-FARE.md).
+si guardano nel pannello di Neon. Copie programmate Neon le fa solo a pagamento:
+quella settimanale la fa il sito (sezione 3-septies).
 
 ## 2. Tabelle e dati finti
 
@@ -390,6 +390,42 @@ sono in cima a `src/context/NovitaProvider.jsx`.
 Se un giorno le 400 ore non bastassero, un'ora di database in più costa circa 3
 centesimi (Neon Launch, 0,106 $ per unità di calcolo: qui se ne usa un quarto).
 
+**Le pagine che si rileggono da sole** (14 dicembre 2026) usano la stessa domanda:
+porta anche un segno che cambia quando sul sito è cambiato qualcosa, e solo allora
+la pagina rilegge i suoi dati. Con cento modifiche al giorno e tre pagine aperte
+sono circa 20.000 richieste in più al mese, quindi **sempre zero euro**. Il sito
+pubblico non lo fa: con i visitatori il conto crescerebbe con loro.
+
+## 3-septies. Copie di sicurezza
+
+Il giro notturno fa una copia alla settimana di tutto il database, la cifra e la
+mette nel bucket riservato, cartella `copie`. Tiene le ultime otto. Servono:
+
+- Cloudflare R2 collegato (sezione 3-ter);
+- `CRON_SECRET`, che sulla demo c'è già;
+- **`BACKUP_CHIAVE`** su Vercel: una frase inventata di almeno 20 caratteri.
+  **Scrivila anche in un posto sicuro della società**, non solo su Vercel: senza,
+  le copie non si aprono più e non c'è modo di recuperarla.
+
+La scheda Spese sito dice quando è stata fatta l'ultima, e ne fa una subito. Prima
+che Cloudflare sia collegato, o prima di un'operazione delicata, si fa da questo
+computer (il file finisce in `copie/`, che non va su GitHub):
+
+```bash
+node --env-file=.env.demo scripts/copia-database.mjs
+```
+
+**Rimetterne una.** Si scarica il file da Cloudflare, si crea un database nuovo e
+vuoto, gli si applicano le stesse migrazioni e:
+
+```bash
+node --env-file=.env scripts/ripristina-copia.mjs file.cifrata --prova   # cosa c'è dentro
+node --env-file=.env scripts/ripristina-copia.mjs file.cifrata           # la rimette
+```
+
+In un database con delle persone dentro si ferma da solo: non sovrascrive mai. Poi
+si cambia `DATABASE_URL` su Vercel con quello nuovo.
+
 ## 4. Controlli dopo il primo deploy
 
 Nell'ordine, perché ognuno dipende dal precedente:
@@ -406,12 +442,12 @@ Nell'ordine, perché ognuno dipende dal precedente:
 
 Vanno sapute prima di mostrarle, per non scoprirle davanti al cliente.
 
-- **Caricare file nuovi**, finché R2 non è collegato (sezione 3-ter): il
-  pulsante "Carica file" della libreria è spento e il messaggio lo spiega. Tutto il resto della libreria si mostra davvero — i 399 file del
+- **Caricare file nuovi**, finché R2 non è collegato (sezione 3-ter): certificati,
+  ricevute dei pagamenti, foto. Il messaggio lo spiega. Tutto il resto della libreria si mostra davvero — i 399 file del
   vecchio sito, le cartelle, le etichette, il cestino, il cassetto dei
   dettagli.
-- **Pagare la quota.** La schermata c'è ed è completa, ma non muove un euro:
-  manca la scelta del fornitore.
+- **Pagare la quota dal sito.** Non succederà: la società ha scelto che ognuno paghi
+  dalla sua banca e carichi la ricevuta.
 - **Il recupero della password**, finché Resend non è collegato (sezione
   3-quater): la pagina rimanda alla segreteria. Altri avvisi per email non ce
   ne sono ancora.

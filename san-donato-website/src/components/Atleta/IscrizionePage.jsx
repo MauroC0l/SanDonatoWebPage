@@ -7,11 +7,13 @@ import {
 } from "react-icons/fa";
 import { getIscrizione, salvaIscrizione, uploadMedia, AuthError } from "../../api/adminApi";
 import { useAuth } from "../../context/auth";
+import { useArea } from "../../context/area";
+import { useNovita } from "../../context/novita";
+import { fondiModulo } from "../../utils/modulo";
 import { useDialoghi } from "../../context/dialoghi";
 import { statoCertificato, quantoManca } from "../../utils/certificato";
 import { anni } from "../../utils/eta";
 import RiquadroFratelli from "./RiquadroFratelli";
-import RiquadroQuota from "./RiquadroQuota";
 import Tendina from "../Admin/Tendina";
 import CampoData from "../Admin/CampoData";
 import CampoSuggerito from "../Admin/CampoSuggerito";
@@ -139,26 +141,22 @@ function daIscrizione(i) {
  * carica chi ce l'ha in mano. Quello che NON si può toccare da qui è la
  * quota e i versamenti — quelli restano i conti della società.
  *
- * La stessa schermata la aprono due persone diverse:
- *
- *   - un atleta, da /area-riservata/iscrizione. Ha la sezione "Quota"
- *     tutta sua, e il certificato medico glielo chiediamo;
- *   - un allenatore, da /coach/iscrizione. È un iscritto anche lui e versa
- *     la sua quota, ma non scende in campo: niente certificato, e la quota
- *     compare qui perché nella sua area non c'è nessun'altra pagina che
- *     gliela mostri.
- *
- * Le due differenze non si decidono guardando il ruolo dell'account — un
- * allenatore può giocare in prima squadra — ma quello che risponde il
- * server, che sa chi ha una squadra e chi no.
+ * La stessa schermata la aprono anche allenatori e soci, da /coach/iscrizione e
+ * /socio/iscrizione: sono iscritti anche loro, ma a chi non scende in campo il
+ * certificato non si chiede. Lo dice il server e non il ruolo dell'account: un
+ * allenatore può giocare in prima squadra.
  */
 export default function IscrizionePage() {
   const navigate = useNavigate();
   const { user, sessionExpired } = useAuth();
+  const area = useArea();
+  const { versione } = useNovita();
   const { avvisa } = useDialoghi();
 
   const [iscrizione, setIscrizione] = useState(null);
   const [form, setForm] = useState(VUOTO);
+  // I campi come sono arrivati dal server, per riconoscere quelli toccati
+  const arrivato = useRef(VUOTO);
   const [caricamento, setCaricamento] = useState(true);
   const [salvataggio, setSalvataggio] = useState(false);
   const [caricandoFile, setCaricandoFile] = useState(false);
@@ -205,8 +203,10 @@ export default function IscrizionePage() {
   const carica = useCallback(() => {
     return getIscrizione()
       .then((i) => {
+        const prima = arrivato.current;
+        arrivato.current = daIscrizione(i);
         setIscrizione(i);
-        setForm(daIscrizione(i));
+        setForm((f) => fondiModulo(f, prima, arrivato.current));
         setCaricamento(false);
       })
       .catch((err) => {
@@ -215,7 +215,7 @@ export default function IscrizionePage() {
       });
   }, [gestisciErrore]);
 
-  useEffect(() => { carica(); }, [carica]);
+  useEffect(() => { carica(); }, [carica, versione]);
 
   const salva = async (evento) => {
     evento.preventDefault();
@@ -240,7 +240,8 @@ export default function IscrizionePage() {
       });
 
       setIscrizione(aggiornata);
-      setForm(daIscrizione(aggiornata));
+      arrivato.current = daIscrizione(aggiornata);
+      setForm(arrivato.current);
       avvisa(
         aggiornata.manca.length === 0
           ? "Iscrizione completa. La segreteria vede i tuoi dati."
@@ -320,17 +321,6 @@ export default function IscrizionePage() {
    */
   const certificatoRichiesto = iscrizione?.certificatoRichiesto !== false;
 
-  /*
-   * La quota dentro a questa pagina solo a chi non ce l'ha altrove.
-   *
-   * L'atleta ha la sezione "Quota" tutta sua, con lo storico dei
-   * versamenti: ripeterla qui vorrebbe dire la stessa cifra in due posti,
-   * e due posti sono due occasioni di dire cose diverse. Nell'area di chi
-   * allena quella sezione non c'è, e la sua quota deve pur comparire da
-   * qualche parte.
-   */
-  const quotaQui = user?.role !== "atleta";
-
   /* Senza certificato e senza squadre la colonna di destra resterebbe
      vuota: in quel caso il modulo si prende tutta la larghezza invece di
      lasciare mezza pagina bianca. */
@@ -339,7 +329,8 @@ export default function IscrizionePage() {
   /* Il permesso lo decide il server ed è lì che conta: qui serve solo a
      non far compilare campi che verrebbero poi rifiutati. */
   const permesso = iscrizione?.certificatoModificabile ?? { si: true };
-  const bloccato = !permesso.si;
+  const senzaConsenso = iscrizione?.consensoCertificato === false;
+  const bloccato = !permesso.si || senzaConsenso;
 
   /*
    * C'è davvero qualcosa da salvare?
@@ -355,12 +346,9 @@ export default function IscrizionePage() {
   const manca = iscrizione?.manca ?? [];
   const completa = manca.length === 0;
 
-  /* Contatti e certificato hanno un posto loro: l'avviso in cima porta lì.
-     La pagina dei contatti c'è solo nell'area dell'atleta: a chi allena
-     la voce resta scritta, senza collegamento. */
-  const conContatti = user?.role === "atleta";
+  /* Contatti e certificato hanno un posto loro: l'avviso in cima porta lì. */
   const dovePorta = (voce) => {
-    if (DAI_CONTATTI.includes(voce)) return conContatti ? "contatti" : null;
+    if (DAI_CONTATTI.includes(voce)) return "contatti";
     if (DEL_CERTIFICATO.includes(voce)) return certificatoRichiesto ? "certificato" : null;
     return "dati";
   };
@@ -528,7 +516,7 @@ export default function IscrizionePage() {
               return (
                 <li key={voce}>
                   {dove === "contatti" ? (
-                    <Link to="/area-riservata/contatti" className="aa-manca-voce">
+                    <Link to={`${area}/contatti`} className="aa-manca-voce">
                       {testo} <FaArrowRight aria-hidden="true" />
                     </Link>
                   ) : dove ? (
@@ -544,11 +532,6 @@ export default function IscrizionePage() {
           </ul>
         </div>
       )}
-
-      {/* La quota in cima e a tutta larghezza, come nella pagina che gli
-          atleti hanno a parte: è la prima cosa che si viene a controllare,
-          più dell'indirizzo che si è già scritto tre mesi fa. */}
-      {quotaQui && <RiquadroQuota iscrizione={iscrizione} />}
 
       <p className="aa-legenda">
         <span className="adm-obbligatorio" aria-hidden="true">*</span>
@@ -657,7 +640,13 @@ export default function IscrizionePage() {
 
               {bloccato && (
                 <p className="adm-hint adm-bloccato">
-                  <FaLock aria-hidden="true" /> {permesso.motivo}
+                  <FaLock aria-hidden="true" />{" "}
+                  {senzaConsenso ? (
+                    <span>
+                      Hai risposto no al consenso per conservare il certificato, quindi non si può
+                      caricare. Per cambiare risposta vai in <Link to={`${area}/profilo#privacy`} className="adm-inline-link">Profilo, Privacy</Link>.
+                    </span>
+                  ) : permesso.motivo}
                 </p>
               )}
 

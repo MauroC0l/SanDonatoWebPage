@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { FaTimes, FaUniversity, FaMobileAlt, FaStore, FaReceipt, FaCheck, FaExternalLinkAlt } from "react-icons/fa";
+import { FaTimes, FaUniversity, FaMobileAlt, FaStore, FaReceipt, FaCheck, FaExternalLinkAlt, FaUpload } from "react-icons/fa";
 import { FaRegCopy } from "react-icons/fa6";
 import { useAuth } from "../../context/auth";
 import { copiaTesto } from "../../utils/copia";
@@ -15,10 +15,8 @@ import "../../css/Pagamento.css";
  * Dal sito non passa un euro, ed è una scelta: il coach, il 14 dicembre 2026,
  * ha deciso che ognuno paga per conto suo — con la propria banca — e poi
  * carica la ricevuta, che la segreteria controlla. Quindi qui ci sono le cose
- * che servono per farlo senza sbagliare: quanto, a chi, con che causale.
- *
- * DA FARE: il caricamento della ricevuta e il suo controllo (vedi DA-FARE.md,
- * "Ricevute dei pagamenti"). Finché non c'è, la finestra dice di conservarla.
+ * che servono per farlo senza sbagliare: quanto, a chi, con che causale. E il
+ * passo dopo, che è quello che si dimentica: caricare la ricevuta.
  */
 
 const { pagamenti, sede, segreteria } = datiContatti;
@@ -51,7 +49,7 @@ function DaCopiare({ nome, valore, daIncollare = valore, copiato, onCopia }) {
   );
 }
 
-export default function SchermataPagamento({ iscrizione, onChiudi }) {
+export default function SchermataPagamento({ iscrizione, onRicevuta, onChiudi }) {
   const { user } = useAuth();
   const { conto, stagione } = iscrizione;
   const versato = iscrizione.versatoCentesimi ?? 0;
@@ -122,8 +120,11 @@ export default function SchermataPagamento({ iscrizione, onChiudi }) {
             <p className="pag-ricevuta">
               <FaReceipt aria-hidden="true" />
               <span>
-                <strong>Conserva la ricevuta.</strong> Presto la caricherai qui e la
-                segreteria la controllerà. Per ora il versamento non compare da solo.
+                <strong>Dopo aver pagato, carica la ricevuta.</strong>{" "}
+                {conto.dovuto > conto.acconto && versato < conto.acconto
+                  ? `Dev'essere di ${euro(conto.acconto - versato)}, l'acconto, oppure di ${euro(resta)}, tutta la quota.`
+                  : `Dev'essere di ${euro(resta)}.`}{" "}
+                Il versamento compare quando la segreteria l&apos;ha controllata.
               </span>
             </p>
           </section>
@@ -171,6 +172,9 @@ export default function SchermataPagamento({ iscrizione, onChiudi }) {
         <div className="pag-piede">
           <span className="pag-piede-nota">Dubbi? Segreteria {segreteria.phoneDisplay}</span>
           <button type="button" className="adm-btn adm-btn-ghost" onClick={onChiudi}>Chiudi</button>
+          <button type="button" className="adm-btn adm-btn-primary" onClick={() => { onChiudi(); onRicevuta(); }}>
+            <FaUpload aria-hidden="true" /> Ho pagato: carica la ricevuta
+          </button>
         </div>
       </div>
     </div>,

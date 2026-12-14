@@ -16,6 +16,7 @@ import { leggiCorpo } from "../../../richiesta.js";
 import { valida } from "../../../validazione.js";
 import { sincronizzaFonte, sincronizzaTutte } from "../../../calendari/sincronizza.js";
 import { trovaFonte } from "../../../calendari/pannello.js";
+import { annota } from "../../../registro.js";
 
 const schemaLettura = z.object({
   fonteId: z.coerce.number().int().positive().optional()
@@ -26,12 +27,17 @@ export default conGestioneErrori(
     if (!soloMetodi(req, res, ["POST"])) return;
 
     const { fonteId } = valida(schemaLettura, await leggiCorpo(req));
+    if (fonteId) await trovaFonte(fonteId);
 
-    if (fonteId) {
-      await trovaFonte(fonteId);
-      return json(res, { esiti: [await sincronizzaFonte(fonteId)] });
-    }
+    const esiti = fonteId ? [await sincronizzaFonte(fonteId)] : await sincronizzaTutte();
 
-    return json(res, { esiti: await sincronizzaTutte() });
+    await annota(req.utente, {
+      azione: "calendari.lettura",
+      tipo: "fonte",
+      id: fonteId ?? null,
+      descrizione: fonteId ? "Ha aggiornato un calendario ufficiale" : "Ha aggiornato tutti i calendari ufficiali"
+    });
+
+    return json(res, { esiti });
   })
 );

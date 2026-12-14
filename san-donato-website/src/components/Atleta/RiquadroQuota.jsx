@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
-import { FaEuroSign, FaCheck, FaCheckCircle, FaCreditCard, FaReceipt, FaTimes } from "react-icons/fa";
+import { useState } from "react";
+import { FaEuroSign, FaCheck, FaCheckCircle, FaCreditCard, FaHourglassHalf, FaReceipt, FaUpload } from "react-icons/fa";
 import { euro } from "../../utils/soldi";
 import { quandoSiPaga } from "../../utils/scadenzeQuota";
 import { raggruppaPerAnno } from "../../utils/versamenti";
@@ -13,22 +12,18 @@ import "../../css/AreaAtleta.css";
 /**
  * La propria quota: quanto si deve, quanto si è versato, quanto manca.
  *
- * L'atleta questi dati li LEGGE e basta. Paga per conto suo, e il versamento
- * comparirà quando la segreteria avrà controllato la ricevuta che lui carica
- * (deciso dal coach il 14 dicembre 2026, da costruire: vedi DA-FARE.md).
+ * I conti li legge e basta: paga per conto suo, carica la ricevuta, e il
+ * versamento compare quando la segreteria l'ha controllata. Di cifre non ne
+ * scrive nessuna (server/ricevute.js).
  *
- * Prima qui c'era una frase che diceva di passare in sede per sapere a che
- * punto si era. Era la domanda più frequente in segreteria, e la risposta
- * era già nel database.
- *
- * Sta in cima alla pagina e occupa tutta la larghezza, non in fondo alla
- * colonna di destra: è la prima cosa che una famiglia viene a controllare,
- * molto più dell'indirizzo che ha già scritto tre mesi fa.
+ * Sta in cima alla pagina Quota e occupa tutta la larghezza: è la prima cosa
+ * che una famiglia viene a controllare.
  */
 
 const NOME_METODO = {
   contanti: "in contanti",
   bonifico: "con bonifico",
+  satispay: "con Satispay",
   pos: "con il POS",
   altro: "altro"
 };
@@ -54,19 +49,11 @@ function Tappa({ fatta, cosa, importo, quando }) {
 }
 
 /*
- * "conStorico" lo spegne chi l'elenco ce l'ha già sotto: nella pagina
- * della quota i versamenti sono lì, e un pulsante che apre una finestra
- * per rimostrarli sarebbe solo un modo di coprire quello che si sta
- * guardando.
- */
-/*
  * "apriSubito" lo passa la pagina della quota quando ci si arriva dal
  * pulsante "Paga" della home: chi l'ha premuto vuole pagare, non rileggere
- * la cifra e cercare un secondo pulsante.
+ * la cifra e cercare un secondo pulsante. "onRicevuta" apre la scelta del file.
  */
-export default function RiquadroQuota({ iscrizione, conStorico = true, apriSubito = false }) {
-  const [storicoAperto, setStoricoAperto] = useState(false);
-
+export default function RiquadroQuota({ iscrizione, onRicevuta, caricando = false, apriSubito = false }) {
   const quota = iscrizione?.quotaStagionaleCentesimi ?? null;
   const versato = iscrizione?.versatoCentesimi ?? 0;
   const versamenti = iscrizione?.pagamenti ?? [];
@@ -85,6 +72,7 @@ export default function RiquadroQuota({ iscrizione, conStorico = true, apriSubit
   const percentuale = dovuto ? Math.min(100, Math.round((versato / dovuto) * 100)) : 0;
 
   const pagabile = manca != null && manca > 0;
+  const inControllo = (iscrizione?.ricevute ?? []).some((r) => r.stato === "da_controllare");
   const [pagamento, setPagamento] = useState(() => apriSubito && pagabile);
 
   // I versamenti arrivano dal più vecchio: l'ultimo è in fondo.
@@ -160,26 +148,34 @@ export default function RiquadroQuota({ iscrizione, conStorico = true, apriSubit
               "perché non funziona?". La cifra qui accanto dice già tutto. */}
           {pagabile && (
             <div className="aa-scelte-quota">
+              {/* Con una ricevuta in controllo pagare non è la cosa da fare
+                  adesso: il pulsante resta, ma non si fa notare */}
               <button
                 type="button"
-                className="adm-btn adm-btn-arancio"
+                className={`adm-btn ${inControllo ? "adm-btn-ghost" : "adm-btn-arancio"}`}
                 onClick={() => setPagamento(true)}
               >
                 <FaCreditCard aria-hidden="true" />
                 Paga quota{" "}
                 <span className="aa-cifra-btn">{euro(manca)}</span>
               </button>
+              <button type="button" className="adm-btn adm-btn-secondary" onClick={onRicevuta} disabled={caricando}>
+                <FaUpload aria-hidden="true" />{" "}
+                {caricando ? "Caricamento…" : inControllo ? "Carica un'altra ricevuta" : "Ho pagato: carica la ricevuta"}
+              </button>
             </div>
           )}
 
+          {inControllo && (
+            <span className="qta-ultimo qta-in-controllo">
+              <FaHourglassHalf aria-hidden="true" /> Una ricevuta è in controllo
+            </span>
+          )}
+
           {/*
-            * L'ultimo versamento in chiaro, il resto dietro a un pulsante.
-            *
-            * Un elenco a scomparsa dentro alla fascia era la scelta
-            * sbagliata: aprendolo la pagina si allungava e tutto quello che
-            * stava sotto scendeva di colpo. La domanda vera poi è una sola
-            * — "l'ultimo bonifico è arrivato?" — e quella si risponde senza
-            * aprire niente.
+            * L'ultimo versamento in chiaro.
+            * La domanda vera è una sola — "l'ultimo bonifico è arrivato?" — e si
+            * risponde senza aprire niente. Tutti gli altri sono più sotto.
             */}
           {ultimo && (
             <span className="qta-ultimo">
@@ -187,86 +183,18 @@ export default function RiquadroQuota({ iscrizione, conStorico = true, apriSubit
               Ultimo: <strong>{euro(ultimo.importoCentesimi)}</strong> il {giorno(ultimo.pagatoIl)}
             </span>
           )}
-
-          {conStorico && versamenti.length > 0 && (
-            <button
-              type="button"
-              className="qta-tutti"
-              onClick={() => setStoricoAperto(true)}
-            >
-              Tutti i versamenti ({versamenti.length})
-            </button>
-          )}
         </div>
       </div>
 
-      {storicoAperto && (
-        <StoricoVersamenti
-          versamenti={versamenti}
-          totale={versato}
-          onChiudi={() => setStoricoAperto(false)}
-        />
-      )}
-
       {pagamento && (
-        <SchermataPagamento iscrizione={iscrizione} onChiudi={() => setPagamento(false)} />
+        <SchermataPagamento iscrizione={iscrizione} onRicevuta={onRicevuta} onChiudi={() => setPagamento(false)} />
       )}
     </section>
   );
 }
 
 /**
- * Tutti i versamenti, in una finestra.
- *
- * Fuori dalla fascia e non dentro: aperto lì dentro, l'elenco allungava la
- * pagina e spingeva in basso tutto il resto a ogni clic. Qui invece si
- * apre, si legge, si chiude, e la pagina sotto non si muove di un pixel.
- *
- * È l'estratto conto di una famiglia: porta il totale in fondo, perché la
- * verifica che si fa davvero è "torna con quello che ho pagato io".
- */
-function StoricoVersamenti({ versamenti, totale, onChiudi }) {
-  useEffect(() => {
-    const suTasto = (e) => { if (e.key === "Escape") onChiudi(); };
-    document.addEventListener("keydown", suTasto);
-    return () => document.removeEventListener("keydown", suTasto);
-  }, [onChiudi]);
-
-  return createPortal(
-    <div
-      className="qta-velo"
-      role="dialog"
-      aria-modal="true"
-      aria-label="I tuoi versamenti"
-      onClick={(e) => { if (e.target === e.currentTarget) onChiudi(); }}
-    >
-      <div className="qta-finestra">
-        <div className="qta-finestra-testa">
-          <h2><FaReceipt aria-hidden="true" /> I tuoi versamenti</h2>
-          <button type="button" className="adm-icon-btn" onClick={onChiudi} aria-label="Chiudi">
-            <FaTimes />
-          </button>
-        </div>
-
-        <ElencoVersamenti versamenti={versamenti} />
-
-        <div className="qta-finestra-piede">
-          <span>Totale versato</span>
-          <strong>{euro(totale)}</strong>
-        </div>
-      </div>
-    </div>,
-    document.body
-  );
-}
-
-/**
  * I versamenti, dal più recente.
- *
- * Un pezzo a sé perché lo mostrano in due: la finestra che si apre dalla
- * fascia della quota e la pagina "Quota e versamenti". Scritto due volte,
- * il giorno che cambia il modo di mostrare un rimborso cambierebbe in uno
- * solo dei due posti.
  */
 export function ElencoVersamenti({ versamenti }) {
   const perAnno = raggruppaPerAnno(versamenti);

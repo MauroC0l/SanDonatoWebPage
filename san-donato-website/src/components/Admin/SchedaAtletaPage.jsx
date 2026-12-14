@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   FaArrowLeft, FaArrowRight, FaSave, FaExclamationCircle, FaHeartbeat, FaEuroSign,
   FaUserCircle, FaFileMedical, FaExternalLinkAlt,
   FaInfoCircle, FaUsers, FaCheckCircle, FaTimesCircle,
   FaHourglassHalf, FaPhoneAlt, FaDoorOpen, FaUndo, FaHistory,
-  FaExclamationTriangle
+  FaExclamationTriangle, FaReceipt
 } from "react-icons/fa";
 import {
   getAtleta, salvaSchedaAtleta,
@@ -13,30 +13,38 @@ import {
   segnaRitiro, annullaRitiro, segnaAbbandono, annullaAbbandono, AuthError
 } from "../../api/adminApi";
 import { useAuth } from "../../context/auth";
+import { useNovita } from "../../context/novita";
+import { fondiModulo } from "../../utils/modulo";
 import { useArea } from "../../context/area";
 import { useDialoghi } from "../../context/dialoghi";
 import { useStagione } from "../../context/stagione";
 import { euro } from "../../utils/soldi";
+import { elencoRuoli } from "../../utils/ruoli";
 import { raggruppaPerAnno } from "../../utils/versamenti";
 import { statoCertificato, quantoManca } from "../../utils/certificato";
 import { anni } from "../../utils/eta";
 import Tendina from "./Tendina";
 import CampoData from "./CampoData";
 import Ritratto from "./Ritratto";
+import ControlloRicevuta from "./ControlloRicevuta";
 import ChipSport from "../Interna/ChipSport";
 import TestaPagina from "../Interna/TestaPagina";
 import "../../css/Admin.css";
 import "../../css/Ritratto.css";
 import "../../css/admin/Persone.css";
 
-const METODI = [
-  { valore: "bonifico", etichetta: "Bonifico" },
-  { valore: "contanti", etichetta: "Contanti" },
-  { valore: "pos", etichetta: "Bancomat o carta" },
-  { valore: "altro", etichetta: "Altro" }
-];
+const NOME_METODO = {
+  bonifico: "Bonifico", satispay: "Satispay", contanti: "Contanti", pos: "Bancomat o carta", altro: "Altro"
+};
 
-const NOME_METODO = Object.fromEntries(METODI.map((m) => [m.valore, m.etichetta]));
+const STATO_RICEVUTA = { confermata: "Confermata", respinta: "Respinta" };
+
+/** Le foto si possono pubblicare? Detto in poche parole, dai suoi consensi. */
+function fotoPubblicabili({ fotoSito, fotoSocial }) {
+  if (fotoSito === null && fotoSocial === null) return null;
+  const parti = [["sito", fotoSito], ["social", fotoSocial]].map(([dove, si]) => `${dove}: ${si === null ? "non ha risposto" : si ? "sì" : "no"}`);
+  return parti.join(", ");
+}
 
 /**
  * I campi dell'anagrafica, raggruppati per argomento.
@@ -134,6 +142,7 @@ export default function SchedaAtletaPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user, sessionExpired } = useAuth();
+  const { versione } = useNovita();
   const area = useArea();
   const { avvisa, chiediTesto, conferma } = useDialoghi();
   // La stagione scelta in alto: le passate si guardano e basta
@@ -142,6 +151,7 @@ export default function SchedaAtletaPage() {
   const [atleta, setAtleta] = useState(null);
   const [tariffe, setTariffe] = useState([]);
   const [form, setForm] = useState(null);
+  const ultimoForm = useRef(null); // com'era arrivato dal server
   /* Due viste della stessa scheda e non due pagine: i contatti si cercano
      di corsa — un ragazzo si è fatto male e serve un numero — e cambiare
      indirizzo per arrivarci vuol dire perdere quello che si stava
@@ -205,8 +215,11 @@ export default function SchedaAtletaPage() {
   const carica = useCallback(() => {
     return getAtleta(id, { stagioneId })
       .then((a) => {
+        // Riletta da sola mentre si sceglie la tariffa: la scelta resta
+        const prima = ultimoForm.current;
+        ultimoForm.current = daAtleta(a);
         setAtleta(a);
-        setForm(daAtleta(a));
+        setForm((f) => (f ? fondiModulo(f, prima ?? f, daAtleta(a)) : daAtleta(a)));
         setCaricamento(false);
       })
       .catch((err) => {
@@ -215,7 +228,7 @@ export default function SchedaAtletaPage() {
       });
   }, [id, stagioneId, gestisciErrore]);
 
-  useEffect(() => { carica(); }, [carica]);
+  useEffect(() => { carica(); }, [carica, versione]);
 
   /**
    * Porta a una linguetta e, se serve, a un riquadro preciso dentro.
@@ -508,6 +521,8 @@ export default function SchedaAtletaPage() {
    * diceva "controllato e accettato" accanto a "file non caricato".
    */
   const haCertificato = Boolean(atleta.certificatoMediaId);
+  // Allenatori e soci hanno la stessa scheda, ma il certificato non gli si chiede
+  const conCertificato = atleta.certificatoRichiesto;
   /* Sul DOVUTO, non sulla quota intera: chi si è ritirato prima di gennaio
      deve solo la prima metà. Il conto lo fa il server, qui si legge. */
   const conto = atleta.conto ?? null;
@@ -517,6 +532,8 @@ export default function SchedaAtletaPage() {
   const attivo = !atleta.ritirato && !atleta.abbandonato;
   const senzaQuota = atleta.quotaStagionaleCentesimi == null;
 
+  const ricevute = atleta.ricevute ?? [];
+  const daControllare = ricevute.filter((r) => r.stato === "da_controllare").length;
   const legamiInAttesa = (atleta.legami ?? []).filter((l) => l.stato === "in_attesa").length;
 
   const tonoCert = cert.chiave === "scaduto" || cert.chiave === "respinto" ? "is-allarme"
@@ -537,7 +554,19 @@ export default function SchedaAtletaPage() {
    */
   const daFare = [];
 
-  if (controllaCertificati && haCertificato && atleta.certificatoStato === "da_validare" && cert.chiave !== "scaduto") {
+  if (daControllare > 0) {
+    daFare.push({
+      chiave: "ricevute",
+      tono: "is-attenzione",
+      Icona: FaReceipt,
+      testo: <>Ha caricato la <strong>ricevuta di un pagamento</strong>: aspetta il tuo controllo.</>,
+      azione: { etichetta: "Controlla la ricevuta", primaria: true, vista: "quota", ancora: "prs-ricevute" }
+    });
+  }
+
+  if (!conCertificato) {
+    // Niente da dire sul certificato a chi non gioca
+  } else if (controllaCertificati && haCertificato && atleta.certificatoStato === "da_validare" && cert.chiave !== "scaduto") {
     daFare.push({
       chiave: "cert-controllo",
       tono: "is-attenzione",
@@ -644,19 +673,24 @@ export default function SchedaAtletaPage() {
         valore: "quota",
         etichetta: "Quota",
         Icona: FaEuroSign,
-        conta: legamiInAttesa + (senzaQuota && attivo && !soloLettura ? 1 : 0)
+        conta: daControllare + legamiInAttesa + (senzaQuota && attivo && !soloLettura ? 1 : 0)
       }]
       : [])
   ];
+
+  // Si torna all'elenco in cui questa persona sta davvero
+  const elenco = conCertificato ? { a: "atleti", nome: "Tutti gli atleti" }
+    : atleta.ruoli.includes("coach") ? { a: "allenatori", nome: "Tutti gli allenatori" }
+      : { a: "soci", nome: "Tutti i soci" };
 
   return (
     <div className="adm-page prs-pagina prs-scheda">
       <button
         type="button"
         className="adm-btn adm-btn-ghost adm-btn-piccolo prs-indietro"
-        onClick={() => navigate(`${area}/atleti`)}
+        onClick={() => navigate(`${area}/${elenco.a}`)}
       >
-        <FaArrowLeft /> Tutti gli atleti
+        <FaArrowLeft /> {elenco.nome}
       </button>
 
       {/* ---------- Chi è ----------
@@ -673,11 +707,12 @@ export default function SchedaAtletaPage() {
             {atleta.nomeCompleto}
             {atleta.ritirato && <span className="adm-badge-ritirato">Ritirato</span>}
             {atleta.abbandonato && <span className="adm-badge-ritirato is-abbandonato">Abbandonato</span>}
+            {atleta.privacy.fotoSito === false && <span className="adm-badge-ritirato">Niente foto sul sito</span>}
           </h1>
           <p className="prs-testata-dati">
             <span className="prs-testata-sport">
               {atleta.squadre.map((s) => <ChipSport key={s.id} sport={s.sport} testo={s.nome} />)}
-              {atleta.squadre.length === 0 && "Nessuna squadra"}
+              {atleta.squadre.length === 0 && (conCertificato ? "Nessuna squadra" : elencoRuoli(atleta.ruoli))}
               {atleta.stagione && ` stagione ${atleta.stagione.nome}`}
             </span>
             {eta != null && <span>{eta} anni</span>}
@@ -719,18 +754,20 @@ export default function SchedaAtletaPage() {
           Può giocare? Ha pagato? Prima di leggere qualunque altra cosa. Sono
           anche pulsanti: toccarle porta dove si guarda il dettaglio. */}
       <div className="prs-stati">
-        <button
-          type="button"
-          className={`prs-stato-carta ${tonoCert}`}
-          onClick={() => vai("scheda", "prs-certificato")}
-        >
-          <span className="prs-stato-icona"><FaHeartbeat aria-hidden="true" /></span>
-          <span className="prs-stato-cosa">Certificato medico</span>
-          <span className="prs-stato-valore">{cert.etichetta}</span>
-          <span className="prs-stato-nota">
-            {cert.giorni != null ? quantoManca(cert.giorni) : "nessuna scadenza registrata"}
-          </span>
-        </button>
+        {conCertificato && (
+          <button
+            type="button"
+            className={`prs-stato-carta ${tonoCert}`}
+            onClick={() => vai("scheda", "prs-certificato")}
+          >
+            <span className="prs-stato-icona"><FaHeartbeat aria-hidden="true" /></span>
+            <span className="prs-stato-cosa">Certificato medico</span>
+            <span className="prs-stato-valore">{cert.etichetta}</span>
+            <span className="prs-stato-nota">
+              {cert.giorni != null ? quantoManca(cert.giorni) : "nessuna scadenza registrata"}
+            </span>
+          </button>
+        )}
 
         {tieneIConti && (
           <button
@@ -813,7 +850,7 @@ export default function SchedaAtletaPage() {
       <form id="scheda-atleta" onSubmit={salva}>
         {/* ---------- Scheda: certificato e anagrafica ---------- */}
         {vista === "scheda" && (
-          <div className="adm-editor-grid prs-scheda-griglia">
+          <div className={conCertificato ? "adm-editor-grid prs-scheda-griglia" : "prs-scheda-griglia"}>
             <div className="adm-editor-col">
               <section className="adm-panel">
                 <h2 className="adm-panel-title">
@@ -837,6 +874,15 @@ export default function SchedaAtletaPage() {
                   </div>
                 ))}
 
+                {fotoPubblicabili(atleta.privacy) && (
+                  <div className="adm-gruppo">
+                    <p className="adm-gruppo-titolo">Privacy</p>
+                    <dl className="adm-scheda-dati">
+                      <Dato etichetta="Foto e video in cui si riconosce">{fotoPubblicabili(atleta.privacy)}</Dato>
+                    </dl>
+                  </div>
+                )}
+
                 {atleta.note && (
                   <div className="adm-gruppo">
                     <p className="adm-gruppo-titolo">Cose da sapere</p>
@@ -854,6 +900,7 @@ export default function SchedaAtletaPage() {
 
             {/* Il certificato prima dell'anagrafica sul telefono (vedi il
                 CSS): è la cosa che si viene a fare, l'anagrafica si legge. */}
+            {conCertificato && (
             <aside className="adm-editor-side">
               <section className="adm-panel prs-ancora" id="prs-certificato" tabIndex={-1}>
                 <h2 className="adm-panel-title">
@@ -969,6 +1016,7 @@ export default function SchedaAtletaPage() {
                 </div>
               </section>
             </aside>
+            )}
           </div>
         )}
 
@@ -1285,6 +1333,40 @@ export default function SchedaAtletaPage() {
                 </section>
               )}
 
+              {/* ---------- Ricevute ----------
+                  Lo stesso controllo della pagina Ricevute: chi ha aperto la
+                  scheda per rispondere a "è arrivato il bonifico?" non deve
+                  andare a cercarlo altrove. */}
+              {ricevute.length > 0 && (
+                <section className="adm-panel prs-ancora" id="prs-ricevute" tabIndex={-1}>
+                  <h2 className="adm-panel-title">
+                    <FaReceipt aria-hidden="true" /> Ricevute caricate
+                    {daControllare > 0 && <span className="adm-badge-conta is-attenzione">{daControllare}</span>}
+                  </h2>
+                  <ul className="rci-elenco">
+                    {ricevute.map((r) => (
+                      <li key={r.id} className="rci-scheda">
+                        {r.stato === "da_controllare" ? (
+                          <ControlloRicevuta ricevuta={r} onFatto={carica} onErrore={gestisciErrore} />
+                        ) : (
+                          <div className="rci-decisa">
+                            <p>
+                              <strong>{STATO_RICEVUTA[r.stato]}</strong>{" "}
+                              {r.stato === "confermata" ? `${r.causale ?? ""}: ${euro(r.importoCentesimi ?? 0)}` : r.motivo}
+                            </p>
+                            {r.url && (
+                              <a href={r.url} target="_blank" rel="noreferrer" className="adm-btn adm-btn-ghost adm-btn-piccolo">
+                                Apri <FaExternalLinkAlt aria-hidden="true" />
+                              </a>
+                            )}
+                          </div>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
               <section className="adm-panel">
                 <h2 className="adm-panel-title">
                   <FaHistory aria-hidden="true" /> Versamenti
@@ -1325,8 +1407,8 @@ export default function SchedaAtletaPage() {
                   * I versamenti non si scrivono a mano da nessun ruolo: un
                   * importo battuto a mano non ha riscontro da nessuna parte,
                   * e la cassa tornerebbe solo perché qualcuno ha scritto il
-                  * numero giusto. Li scriverà la conferma della ricevuta
-                  * caricata da chi ha pagato.
+                  * numero giusto. Li scrive la conferma della ricevuta
+                  * caricata da chi ha pagato, qui sopra.
                   */}
               </section>
             </div>

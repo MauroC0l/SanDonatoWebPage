@@ -9,10 +9,12 @@ import {
 } from "react-icons/fa";
 import { listSpese, modificaServizio, eliminaServizio, AuthError } from "../../api/adminApi";
 import { useAuth } from "../../context/auth";
+import { useNovita } from "../../context/novita";
 import { useDialoghi } from "../../context/dialoghi";
 import { euro } from "../../utils/soldi";
 import { byteLeggibili } from "../../utils/byte";
 import TestaPagina from "../Interna/TestaPagina";
+import CopieDatabase from "./CopieDatabase";
 import "../../css/Admin.css";
 import "../../css/admin/Spese.css";
 
@@ -60,6 +62,7 @@ export default function SpesePage() {
   const navigate = useNavigate();
   const area = useArea();
   const { sessionExpired } = useAuth();
+  const { versione } = useNovita();
   const { avvisa, conferma } = useDialoghi();
 
   const [dati, setDati] = useState(null);
@@ -82,7 +85,7 @@ export default function SpesePage() {
       else setErrore(err.message || "Le spese non si sono caricate.");
     }), [gestisciErrore]);
 
-  useEffect(() => { ricarica(); }, [ricarica]);
+  useEffect(() => { ricarica(); }, [ricarica, versione]);
 
   const accendiSpegni = async (s) => {
     setOccupato(true);
@@ -210,9 +213,9 @@ export default function SpesePage() {
       spiega: "Immagini, video e documenti caricati dal pannello."
     },
     {
-      nome: "Archivio riservato (certificati)",
+      nome: "Archivio riservato (certificati, ricevute, copie)",
       stato: collegamenti.archivioLocale ? "locale" : collegamenti.archivioRiservato ? "ok" : "manca",
-      spiega: "Senza, i certificati medici non si possono caricare."
+      spiega: "Senza, certificati e ricevute non si possono caricare."
     },
     { nome: "Email di servizio (Resend)", stato: collegamenti.email ? "ok" : "manca", spiega: "Senza, \"Password dimenticata\" rimanda alla segreteria." },
     { nome: "Lettura notturna dei calendari", stato: collegamenti.letturaNotturna ? "ok" : "manca", spiega: "Variabile CRON_SECRET su Vercel." },
@@ -304,7 +307,7 @@ export default function SpesePage() {
                 </div>
                 {u.misura === "archivio" && (
                   <p className="adm-hint spe-consumo-nota">
-                    {consumi.archivio.file} file, di cui {consumi.archivio.fileRiservati} certificati nel bucket riservato
+                    {consumi.archivio.file} file, di cui {consumi.archivio.fileRiservati} nell&apos;archivio riservato (certificati, ricevute)
                     {consumi.archivio.ancoraSuWordpress > 0 && ` · ${consumi.archivio.ancoraSuWordpress} ancora sul vecchio WordPress`}
                   </p>
                 )}
@@ -313,6 +316,8 @@ export default function SpesePage() {
           })}
         </div>
       </section>
+
+      <CopieDatabase />
 
       {/* ---------- Email ---------- */}
       {consumi.email && (

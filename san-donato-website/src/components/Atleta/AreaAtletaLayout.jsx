@@ -82,6 +82,9 @@ export default function AreaAtletaLayout() {
    */
   if (deveCambiarePassword) return <Navigate to="/select-password" replace />;
 
+  // Le risposte sulla privacy vengono prima di tutto il resto (/consensi)
+  if (user.consensiDaDare.length > 0) return <Navigate to="/consensi" replace />;
+
   // Chi amministra qualcosa ha la sua area, con molte più sezioni: capitare
   // qui gli farebbe credere di aver perso i permessi.
   if (user?.role !== "atleta") return <Navigate to={areaDi(user?.role)} replace />;

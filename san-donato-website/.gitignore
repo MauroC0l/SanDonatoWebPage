@@ -36,3 +36,6 @@ public/caricamenti
 # I file riservati caricati in locale (certificati): fuori da public/ perché
 # Vite non li serva a chiunque, e fuori da git per la stessa ragione.
 archivio-privato
+
+# Le copie del database fatte da questo computer: cifrate, ma mai su GitHub
+/copie/

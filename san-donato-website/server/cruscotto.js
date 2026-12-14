@@ -24,7 +24,7 @@ import {
   puo, squadreGestibili, squadreConAtletiVisibili, sportGestibili
 } from "./autorizzazioni.js";
 import { quotePerUtenti, quotaDi } from "./stagioni.js";
-import { assicuraQuotaAllenatore } from "./quote.js";
+import { assicuraQuotaFissa } from "./quote.js";
 import { cosaManca } from "./atleti.js";
 import { elencaNotizie } from "./notizie.js";
 import { elencaDocumentiPubblici } from "./documenti.js";
@@ -33,6 +33,7 @@ import { conParentelaDaControllare } from "./legami.js";
 import { riepilogoSpese } from "./spese.js";
 import { riepilogoAvvisi } from "./avvisi.js";
 import { conRuolo } from "./ruoli.js";
+import { contaRicevute, ricevuteDi } from "./ricevute.js";
 
 /** Fra quanti giorni un certificato è "in scadenza". Stessa soglia del pannello. */
 const GIORNI_PREAVVISO = 30;
@@ -77,12 +78,11 @@ async function squadreAffidate(utente) {
 }
 
 /**
- * La propria iscrizione di chi allena: cosa manca e quanto resta da versare.
- * Anche un allenatore è un iscritto, e prima se ne accorgeva solo aprendo la
- * pagina Iscrizione.
+ * La propria iscrizione di chi allena e di chi è socio: cosa manca, quanto
+ * resta da versare e se una ricevuta aspetta il controllo.
  */
 async function iscrizionePropria(utente) {
-  await assicuraQuotaAllenatore(utente);
+  await assicuraQuotaFissa(utente);
 
   const [scheda] = await getDb()
     .select()
@@ -90,10 +90,12 @@ async function iscrizionePropria(utente) {
     .where(eq(schedeAtleta.utenteId, utente.id))
     .limit(1);
   const quota = await quotaDi(utente.id);
+  const [ultima] = await ricevuteDi(utente.id, quota.stagione.id);
 
   return {
     manca: cosaManca(scheda, { certificatoRichiesto: false }),
-    residuoCentesimi: quota.residuoCentesimi ?? null
+    residuoCentesimi: quota.residuoCentesimi ?? null,
+    ricevuta: ultima ? { stato: ultima.stato, motivo: ultima.motivo } : null
   };
 }
 
@@ -208,16 +210,16 @@ async function quoteAperte(utente) {
 }
 
 /**
- * Le quote degli allenatori. Non stanno nel conto degli atleti: quello nasce
- * dalle iscrizioni accolte, e chi allena senza giocare non ne ha una (vedi
+ * Le quote di allenatori e soci. Non stanno nel conto degli atleti: quello
+ * nasce dalle iscrizioni accolte, e chi non gioca non ne ha una (vedi
  * server/allenatori.js). Senza questo conto, un allenatore che non ha
  * versato non lo segnalava nessuno.
  */
-async function quoteAllenatori() {
+async function quoteDiChiNonGioca(ruolo) {
   const righe = await getDb()
     .select({ id: utenti.id })
     .from(utenti)
-    .where(conRuolo("coach"));
+    .where(conRuolo(ruolo));
   if (righe.length === 0) return { iscritti: 0, quanti: 0, daIncassare: 0, incassato: 0 };
 
   const conti = [...(await quotePerUtenti(righe.map((r) => r.id))).values()];
@@ -528,8 +530,42 @@ async function cruscottoAtleta(utente) {
    Composizione
    ===================================================== */
 
+/**
+ * La home di un socio che non gioca: la sua iscrizione, e quello che succede
+ * in società. Le partite sono quelle pubbliche, di tutte le squadre.
+ */
+async function cruscottoSocio(utente) {
+  const appuntamenti = await getDb()
+    .select({
+      id: eventi.id, titolo: eventi.titolo, inizio: eventi.inizio, tuttoIlGiorno: eventi.tuttoIlGiorno,
+      luogo: eventi.luogo, latitudine: eventi.latitudine, longitudine: eventi.longitudine,
+      tipo: eventi.tipo, squadra: squadre.nome, colore: squadre.colore
+    })
+    .from(eventi)
+    .innerJoin(squadre, eq(squadre.id, eventi.squadraId))
+    .where(and(
+      gte(eventi.inizio, new Date()),
+      isNull(eventi.sparitaIl),
+      sql`(${eventi.visibileDal} is null or ${eventi.visibileDal} <= now())`,
+      // Le partite, e gli appuntamenti sociali: gli allenamenti no
+      sql`(${eventi.tipo} <> 'allenamento')`
+    ))
+    .orderBy(asc(eventi.inizio))
+    .limit(5);
+
+  return {
+    genere: "socio",
+    propria: await iscrizionePropria(utente),
+    appuntamenti,
+    notizie: await seRiesce("notizie", () => ultimeNotizie({ quante: 3, soloPubblicate: true })) ?? [],
+    documenti: (await seRiesce("documenti", () => elencaDocumentiPubblici("menu")) ?? [])
+      .map(({ id, titolo, descrizione, url }) => ({ id, titolo, descrizione, url }))
+  };
+}
+
 export async function componiCruscotto(utente) {
   if (utente.ruolo === "atleta") return cruscottoAtleta(utente);
+  if (utente.ruolo === "socio") return cruscottoSocio(utente);
 
   const dati = { genere: "staff" };
 
@@ -544,7 +580,9 @@ export async function componiCruscotto(utente) {
 
   if (puo(utente, "quote.gestisci")) {
     dati.quote = await quoteAperte(utente);
-    dati.allenatori = await quoteAllenatori();
+    dati.allenatori = await quoteDiChiNonGioca("coach");
+    dati.soci = await quoteDiChiNonGioca("socio");
+    dati.ricevute = (await contaRicevute()).da_controllare;
   }
 
   if (puo(utente, "calendari.gestisci")) {

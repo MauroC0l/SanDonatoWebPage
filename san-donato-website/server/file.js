@@ -15,15 +15,17 @@ export function archivioLocale() {
 
 /**
  * I prefissi che finiscono nell'archivio RISERVATO: un secondo bucket,
- * senza indirizzo pubblico. Oggi i certificati medici, che sono dati sulla
- * salute: si aprono solo passando da /api/file/:id, che controlla chi
- * chiede e poi dà un link firmato valido due minuti.
+ * senza indirizzo pubblico. I certificati medici, che sono dati sulla
+ * salute, e le ricevute dei pagamenti, con dentro IBAN e nomi: si aprono solo
+ * passando da /api/file/:id, che controlla chi chiede e poi dà un link firmato
+ * valido due minuti. Le copie del database, cifrate, non si aprono da nessuna
+ * parte del sito (server/copie.js).
  *
  * Un elenco di prefissi e non un campo in tabella: dove sta un file lo
  * decide la sua chiave, scritta dal server al momento del caricamento, e
  * non una colonna che qualcuno potrebbe cambiare dopo.
  */
-export const PREFISSI_PRIVATI = ["certificati"];
+export const PREFISSI_PRIVATI = ["certificati", "ricevute", "copie"];
 
 /** Vero se la chiave sta nell'archivio riservato. */
 export function chiavePrivata(chiave) {

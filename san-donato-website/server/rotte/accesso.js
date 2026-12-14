@@ -15,6 +15,7 @@ import { verificaPassword } from "../password.js";
 import { creaSessione } from "../sessioni.js";
 import { visteDi } from "../autorizzazioni.js";
 import { ruoliDi, vistaPer } from "../ruoli.js";
+import { consensiDaDare } from "../consensi.js";
 import { json, errore, conGestioneErrori, soloMetodi } from "../risposte.js";
 import { leggiCorpo, indirizzoChiamante } from "../richiesta.js";
 import { schemaAccesso, valida } from "../validazione.js";
@@ -86,7 +87,8 @@ export default conGestioneErrori(async (req, res) => {
       ruoli,
       deveCambiarePassword: utente.deveCambiarePassword,
       immagineUrl: urlFile(immagine?.chiave, immagine?.urlWp),
-      viste: visteDi(utente)
+      viste: visteDi(utente),
+      consensiDaDare: await consensiDaDare(utente)
     }
   });
 });

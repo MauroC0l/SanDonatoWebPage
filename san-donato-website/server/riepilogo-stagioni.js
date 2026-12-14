@@ -57,6 +57,7 @@ export async function riepilogoStagioni() {
     // Chi ha abbandonato non conta fra gli iscritti: quella stagione non c'era
     const atleti = sue.filter((i) => Array.isArray(i.squadre) && i.squadre.length > 0 && i.stato !== "abbandonata");
     const allenatori = sue.filter((i) => haRuolo(i, "coach"));
+    const soci = sue.filter((i) => haRuolo(i, "socio") && i.stato !== "abbandonata");
 
     let dovuto = 0;
     let versato = 0;
@@ -94,6 +95,7 @@ export async function riepilogoStagioni() {
       ...s,
       atleti: atleti.length,
       allenatori: allenatori.length,
+      soci: soci.length,
       ritirati: sue.filter((i) => i.stato === "ritirata").length,
       abbandonati: sue.filter((i) => i.stato === "abbandonata").length,
       primeIscrizioni: atleti.length - rinnovi,

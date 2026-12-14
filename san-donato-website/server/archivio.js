@@ -15,7 +15,7 @@
  * Configurazione richiesta (variabili d'ambiente):
  *   R2_ACCOUNT_ID          identificativo dell'account Cloudflare
  *   R2_BUCKET              bucket PUBBLICO: immagini, video, documenti
- *   R2_BUCKET_PRIVATO      bucket RISERVATO: i certificati medici
+ *   R2_BUCKET_PRIVATO      bucket RISERVATO: certificati, ricevute, copie
  *   R2_ACCESS_KEY_ID       chiave del token API con permesso di scrittura
  *                          su entrambi i bucket
  *   R2_SECRET_ACCESS_KEY   segreto corrispondente
@@ -83,7 +83,7 @@ function bucketDi(chiave) {
   if (!process.env.R2_BUCKET_PRIVATO) {
     throw new ErroreHttp(
       503,
-      "I certificati non si possono ancora caricare: manca l'archivio "
+      "Certificati e ricevute non si possono ancora caricare: manca l'archivio "
       + "riservato, che la società deve ancora collegare."
     );
   }
@@ -235,6 +235,18 @@ export async function permessoDiCaricamento(chiave, mime, byte) {
   });
 
   return getSignedUrl(getCliente(), comando, { expiresIn: DURATA_PERMESSO_SECONDI });
+}
+
+/**
+ * Scrive un file dal server. Serve a quello che il sito produce da sé (le copie
+ * del database): i file delle persone li carica il browser, con il permesso
+ * qui sopra.
+ */
+export async function scriviFile(chiave, contenuto, mime) {
+  if (archivioLocale()) return scriviFileLocale(chiave, contenuto);
+  await getCliente().send(new PutObjectCommand({
+    Bucket: bucketDi(chiave), Key: chiave, Body: contenuto, ContentType: mime
+  }));
 }
 
 export async function eliminaFile(chiave) {

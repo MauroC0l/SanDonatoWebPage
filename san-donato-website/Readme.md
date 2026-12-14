@@ -103,6 +103,7 @@ stanno tutti in `server/autorizzazioni.js`, e un endpoint si protegge con
 | `editor` | `/editor` | notizie e libreria dei file |
 | `coach` | `/coach` | partite e atleti delle proprie squadre, libreria propria, la propria iscrizione |
 | `atleta` | `/area-riservata` | la propria iscrizione e le proprie quote |
+| `socio` | `/socio` | iscritto che non gioca: i propri dati e la propria quota |
 
 **Una persona può avere più ruoli**, con un account solo: si spuntano in
 *Utenti*. Ne usa uno per volta, e lo sceglie dalla pillola nella barra in alto,
@@ -112,13 +113,17 @@ schede. Il browser lo manda a ogni richiesta (`X-Vista`), il server controlla
 che sia suo, e da lì `req.utente.ruolo` è quello. I permessi sono della vista e
 non la somma. Per le domande sulla persona e non su cosa sta guardando — chi deve
 la quota degli allenatori, chi può iscriversi a uno sport — si usa `haRuolo()`
-(`server/ruoli.js`), mai `utente.ruolo`.
+(`server/ruoli.js`), mai `utente.ruolo`. Atleta e socio non stanno insieme: chi
+gioca è già socio.
 
-Anche l'allenatore è un iscritto: versa una quota fissa, e ha la sezione
-**Iscrizione** come un atleta — i suoi dati e la sua quota, nient'altro. La
-tariffa gliela assegna il sito da solo, perché ce n'è una sola: è la riga di
-`tipi_quota` contrassegnata "allenatori". Il certificato medico a lui non si
-chiede: non scende in campo.
+Anche allenatori e soci sono iscritti: versano una quota fissa, e hanno le
+pagine **Iscrizione**, **Contatti** e **Quota** come un atleta. La tariffa gliela
+assegna il sito da solo, perché ce n'è una sola per ciascuno. Il certificato
+medico a loro non si chiede: non scendono in campo.
+
+La **segreteria** può creare account, ma solo di chi si iscrive: atleti,
+allenatori e soci (`utenti.crea`). I ruoli di chi c'è già li cambia solo
+l'amministratore.
 
 Altre cinque regole che valgono la pena di essere sapute prima di leggere
 il codice:
@@ -135,7 +140,7 @@ il codice:
   non l'ha guardato, quell'atleta non è a posto. Toccarlo lo riporta da
   controllare, e finché è valido l'atleta non lo può sostituire — si sblocca
   tre mesi prima della scadenza.
-- **Le API sono sessantacinque rotte e una funzione sola.** Su Vercel, senza
+- **Le API sono settanta rotte e una funzione sola.** Su Vercel, senza
   un framework che le impacchetti, ogni file dentro `api/` diventerebbe una
   funzione a sé: il piano gratuito ne ammette dodici. Le rotte stanno in
   `server/rotte/` — un file per indirizzo, come prima — e in `api/` c'è solo
@@ -174,16 +179,23 @@ Due regole che valgono sopra a tutte le altre, e che sono nei test:
   potrebbe provare il codice fiscale di una persona qualsiasi e scoprire se
   fa sport qui. Conferma la segreteria, e la tariffa la sceglie a parte:
   "sono fratelli?" e "quanto paga?" sono due domande diverse.
-- **I versamenti nessuno li scrive a mano.** Né la segreteria né un
-  amministratore: la tabella `pagamenti` si legge e basta. A scriverla sarà la
-  conferma di una ricevuta caricata da chi ha pagato (deciso il 14 dicembre
-  2026, da costruire: DA-FARE, "Ricevute dei pagamenti"). Un importo battuto a
-  mano non ha riscontro da nessuna parte.
-- **Quello che arriva si vede senza aggiornare.** Le pagine aperte chiedono
-  `/api/novita` ogni quindici secondi: un avviso a comparsa, i numerini nel menu,
-  e la home e le Richieste che si rileggono da sole (`src/context/
-  NovitaProvider.jsx`, `server/novita.js`). Quanto costa e quando si ferma:
-  MESSA-ONLINE.md, "Notifiche dal vivo".
+- **I versamenti nessuno li scrive a mano.** Chi ha pagato carica la ricevuta, e
+  solo il file; chi tiene i conti la conferma dicendo se è l'acconto o tutto
+  quello che manca. Le due cifre le calcola il sito dalla quota assegnata. È
+  l'unico modo in cui nasce una riga di `pagamenti` (`server/ricevute.js`): un
+  importo battuto a mano non ha riscontro da nessuna parte. Nessuno conferma la
+  propria.
+- **Nessuno entra senza aver risposto sulla privacy.** I testi stanno in
+  `src/data/consensi.js`, con una versione: cambiandola il sito li richiede a
+  tutti. Ogni risposta è una riga nuova in `consensi`, e vale l'ultima. Per un
+  minorenne risponde un genitore (`server/consensi.js`).
+- **Le pagine si aggiornano da sole.** Quelle aperte chiedono `/api/novita` ogni
+  quindici secondi, e subito dopo ogni salvataggio. La risposta porta gli avvisi,
+  i numerini del menu e un segno che cambia quando sul sito è cambiato qualcosa:
+  allora elenchi e schede si rileggono, senza toccare i moduli che si stanno
+  compilando (`src/context/NovitaProvider.jsx`, `server/novita.js`). Il segno
+  viene dal registro: un'operazione nuova deve chiamare `annota()`. Quanto costa e
+  quando si ferma: MESSA-ONLINE.md, "Notifiche dal vivo".
 - **Quando si paga lo dice il vademecum**: 50 € all'iscrizione, il resto entro
   novembre. Date e acconto stanno in `server/stagioni.js`, la frase che si legge
   in `src/utils/scadenzeQuota.js`.
@@ -281,7 +293,8 @@ Vedi `.env.esempio` per l'elenco completo e commentato.
 | `R2_*`, `URL_PUBBLICO_FILE` | archivio dei file su Cloudflare R2 |
 | `ARCHIVIO_LOCALE` | **solo in locale**: scrive i file in `public/caricamenti` |
 | `VITE_GOOGLE_API_KEY` | calendari Google, in via di dismissione (i `VITE_*_CALENDAR_ID` non si usano più: si possono togliere da .env) |
-| `CRON_SECRET` | la lettura notturna dei calendari ufficiali: senza, è spenta |
+| `CRON_SECRET` | i lavori notturni: calendari ufficiali, stagioni, copie del database. Senza, sono spenti |
+| `BACKUP_CHIAVE` | cifra le copie del database: almeno 20 caratteri, da tenere anche in un posto sicuro. Senza, non si fanno |
 | `GOOGLE_DRIVE_API_KEY` | facoltativa: legge le cartelle Drive con l'API ufficiale invece che dalla pagina pubblica |
 | `RESEND_API_KEY`, `EMAIL_MITTENTE`, `URL_SITO` | email di servizio: il recupero della password |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | solo per gli script, mai su Vercel: l'amministratore da creare |
@@ -296,7 +309,7 @@ Due servizi, perché fanno due lavori diversi:
 
 - **Neon** è il database: tutto ciò che è scritto in tabelle (account, atleti,
   quote, testi delle notizie). Si cerca e si filtra, e pesa pochissimo: circa
-  11 MB con cento notizie;
+  11 MB con cento notizie. Una copia cifrata alla settimana (`server/copie.js`);
 - **Cloudflare R2** è il deposito dei file: foto, PDF, video. Nel database
   resta solo una riga che dice di chi è il file e dove si trova.
 

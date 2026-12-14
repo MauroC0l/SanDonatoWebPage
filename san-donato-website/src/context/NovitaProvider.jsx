@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { getNovita, dimenticaLetture, AuthError } from "../api/adminApi";
+import { getNovita, dimenticaLetture, AuthError, SALVATO } from "../api/adminApi";
 import { creaConfronto, raccontaNovita } from "../utils/novita";
 import { useAuth } from "./auth";
 import { useArea } from "./area";
@@ -39,6 +39,7 @@ export default function NovitaProvider({ children }) {
     let vivo = true;
     let timer = null;
     let inCorso = false;
+    let ancora = false;
     let fermo = false;
     let errori = 0;
     let ultimoGesto = Date.now();
@@ -93,8 +94,10 @@ export default function NovitaProvider({ children }) {
     };
 
     const chiedi = async () => {
-      if (inCorso) return;
+      // Una domanda già partita può non sapere dell'ultimo salvataggio: si rifà
+      if (inCorso) { ancora = true; return; }
       inCorso = true;
+      ancora = false;
       try {
         const novita = await getNovita();
         errori = 0;
@@ -107,7 +110,7 @@ export default function NovitaProvider({ children }) {
         errori += 1;
       } finally {
         inCorso = false;
-        programma();
+        if (ancora && vivo) chiedi(); else programma();
       }
     };
 
@@ -123,9 +126,16 @@ export default function NovitaProvider({ children }) {
       return chiedi();
     };
 
+    // Dopo un salvataggio si chiede subito: un attimo, se ne arriva più d'uno
+    const salvato = () => {
+      clearTimeout(timer);
+      timer = setTimeout(chiedi, 250);
+    };
+
     const GESTI = ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"];
     for (const g of GESTI) window.addEventListener(g, gesto, { passive: true });
     document.addEventListener("visibilitychange", tornata);
+    window.addEventListener(SALVATO, salvato);
     chiedi();
 
     return () => {
@@ -133,6 +143,7 @@ export default function NovitaProvider({ children }) {
       clearTimeout(timer);
       for (const g of GESTI) window.removeEventListener(g, gesto);
       document.removeEventListener("visibilitychange", tornata);
+      window.removeEventListener(SALVATO, salvato);
       document.title = titolo;
     };
   }, []);

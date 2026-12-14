@@ -28,17 +28,19 @@ import { stagioneCorrente, stagioneDi, oggiRoma } from "./stagioni.js";
    serve più rifare il controllo a ogni richiesta. */
 const giaPassate = new Set();
 
-/* Chi allena, fra gli altri ruoli o come unico (server/ruoli.js). La tabella
-   utenti qui si chiama "u". */
-const allena = sql`(u.ruolo = 'coach' OR 'coach' = ANY(u.altri_ruoli))`;
+/* Chi ha una quota fissa — allenatori, e soci che non giocano — fra gli altri
+   ruoli o come unico (server/ruoli.js). La tabella utenti qui si chiama "u". */
+const quotaFissa = sql`(
+  u.ruolo IN ('coach', 'socio') OR 'coach' = ANY(u.altri_ruoli) OR 'socio' = ANY(u.altri_ruoli)
+)`;
 
 /**
  * Porta nella stagione in corso chi era iscritto in quella prima.
  *
- * Solo chi è ancora in una squadra (o allena): chi è stato tolto da tutte
- * le squadre non è più un iscritto. Le squadre copiate sono quelle di
- * oggi. Gli allenatori passano senza quota: la loro la assegna
- * assicuraQuotaAllenatore, con la tariffa degli allenatori.
+ * Solo chi è ancora in una squadra, allena o è socio: chi è stato tolto da
+ * tutte le squadre non è più un iscritto. Le squadre copiate sono quelle di
+ * oggi. Allenatori e soci passano senza quota: la loro, che è fissa, la
+ * assegna assicuraQuotaFissa.
  *
  * @returns quante iscrizioni ha creato
  */
@@ -65,8 +67,8 @@ export async function passaggioDiStagione() {
     SELECT
       p.utente_id,
       ${corrente.id},
-      CASE WHEN p.stato = 'attiva' AND NOT ${allena} THEN (SELECT importo_centesimi FROM rinnovo) END,
-      CASE WHEN p.stato = 'attiva' AND NOT ${allena} THEN (SELECT id FROM rinnovo) END,
+      CASE WHEN p.stato = 'attiva' AND NOT ${quotaFissa} THEN (SELECT importo_centesimi FROM rinnovo) END,
+      CASE WHEN p.stato = 'attiva' AND NOT ${quotaFissa} THEN (SELECT id FROM rinnovo) END,
       CASE WHEN p.stato = 'attiva' THEN 'attiva' ELSE 'abbandonata' END::stato_iscrizione_stagione,
       CASE WHEN p.stato = 'attiva' THEN NULL ELSE ${corrente.inizio}::date END,
       p.stato <> 'attiva',
@@ -77,7 +79,7 @@ export async function passaggioDiStagione() {
       ), '[]'::jsonb)
     FROM prima p
     JOIN utenti u ON u.id = p.utente_id
-    WHERE ${allena}
+    WHERE ${quotaFissa}
        OR EXISTS (SELECT 1 FROM richieste_iscrizione r WHERE r.utente_id = p.utente_id AND r.stato = 'approvata')
     ON CONFLICT (utente_id, stagione_id) DO NOTHING
     RETURNING id
@@ -90,8 +92,8 @@ export async function passaggioDiStagione() {
 /**
  * Chi non ha versato la prima metà entro la scadenza passa ad
  * "abbandonato"; chi era stato messo così dal sito e poi l'ha versata
- * torna attivo. Gli allenatori no: la loro quota non si divide, e un
- * allenatore non "abbandona" per dieci euro.
+ * torna attivo. Allenatori e soci no: la loro quota non si divide, e nessuno
+ * "abbandona" per dieci euro.
  *
  * @returns { abbandonati, riattivati }
  */
@@ -139,7 +141,7 @@ export async function abbandoniAutomatici() {
     SET stato = 'abbandonata', abbandonata_il = ${oggiRoma()}::date,
         abbandono_automatico = true, aggiornata_il = now()
     FROM utenti u
-    WHERE u.id = i.utente_id AND NOT ${allena}
+    WHERE u.id = i.utente_id AND NOT ${quotaFissa}
       AND i.stagione_id = ${corrente.id}
       AND i.stato = 'attiva'
       AND i.quota_centesimi > 0

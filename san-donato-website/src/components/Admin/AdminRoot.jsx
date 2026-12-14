@@ -1,5 +1,6 @@
-import { lazy, Suspense, useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { precaricaQuandoLibero } from "../../utils/precarica";
+import { pigra } from "../../utils/pigra";
 import { Routes, Route, Navigate, useLocation, useParams } from "react-router-dom";
 import { AuthProvider } from "../../context/AuthProvider";
 import { DialoghiProvider } from "./DialoghiProvider";
@@ -15,68 +16,72 @@ import EventiListPage from "./EventiListPage";
 // L'editor delle notizie porta con sé TipTap: si carica solo quando si apre
 // davvero una notizia, non all'ingresso nell'area riservata.
 const importaPostEditorPage = () => import("./PostEditorPage");
-const PostEditorPage = lazy(importaPostEditorPage);
+const PostEditorPage = pigra(importaPostEditorPage);
 const importaEventoEditorPage = () => import("./EventoEditorPage");
-const EventoEditorPage = lazy(importaEventoEditorPage);
+const EventoEditorPage = pigra(importaEventoEditorPage);
 const importaPersonePage = () => import("./PersonePage");
-const PersonePage = lazy(importaPersonePage);
+const PersonePage = pigra(importaPersonePage);
 const importaAtletiPage = () => import("./AtletiPage");
-const AtletiPage = lazy(importaAtletiPage);
+const AtletiPage = pigra(importaAtletiPage);
 const importaSchedaAtletaPage = () => import("./SchedaAtletaPage");
-const SchedaAtletaPage = lazy(importaSchedaAtletaPage);
+const SchedaAtletaPage = pigra(importaSchedaAtletaPage);
 const importaIscrizioniPage = () => import("./IscrizioniPage");
-const IscrizioniPage = lazy(importaIscrizioniPage);
+const IscrizioniPage = pigra(importaIscrizioniPage);
 const importaCambioPasswordPage = () => import("./CambioPasswordPage");
-const CambioPasswordPage = lazy(importaCambioPasswordPage);
+const CambioPasswordPage = pigra(importaCambioPasswordPage);
 const importaProfiloPage = () => import("./ProfiloPage");
-const ProfiloPage = lazy(importaProfiloPage);
+const ProfiloPage = pigra(importaProfiloPage);
 const importaAttesaSquadraPage = () => import("./AttesaSquadraPage");
-const AttesaSquadraPage = lazy(importaAttesaSquadraPage);
+const AttesaSquadraPage = pigra(importaAttesaSquadraPage);
 const importaRegistroPage = () => import("./RegistroPage");
-const RegistroPage = lazy(importaRegistroPage);
+const RegistroPage = pigra(importaRegistroPage);
 const importaLibreriaPage = () => import("./LibreriaPage");
-const LibreriaPage = lazy(importaLibreriaPage);
+const LibreriaPage = pigra(importaLibreriaPage);
 const importaQuotePage = () => import("./QuotePage");
-const QuotePage = lazy(importaQuotePage);
+const QuotePage = pigra(importaQuotePage);
 const importaAllenatoriPage = () => import("./AllenatoriPage");
-const AllenatoriPage = lazy(importaAllenatoriPage);
+const AllenatoriPage = pigra(importaAllenatoriPage);
 const importaStagioniPage = () => import("./StagioniPage");
-const StagioniPage = lazy(importaStagioniPage);
+const StagioniPage = pigra(importaStagioniPage);
 const importaSquadrePage = () => import("./SquadrePage");
-const SquadrePage = lazy(importaSquadrePage);
+const SquadrePage = pigra(importaSquadrePage);
 const importaCalendariUfficialiPage = () => import("./CalendariUfficialiPage");
-const CalendariUfficialiPage = lazy(importaCalendariUfficialiPage);
+const CalendariUfficialiPage = pigra(importaCalendariUfficialiPage);
 const importaDocumentiPage = () => import("./DocumentiPage");
-const DocumentiPage = lazy(importaDocumentiPage);
+const DocumentiPage = pigra(importaDocumentiPage);
 const importaSpesePage = () => import("./SpesePage");
 const importaAvvisiPage = () => import("./AvvisiPage");
-const AvvisiPage = lazy(importaAvvisiPage);
+const AvvisiPage = pigra(importaAvvisiPage);
 const importaAvvisoPage = () => import("./AvvisoPage");
-const AvvisoPage = lazy(importaAvvisoPage);
-const SpesePage = lazy(importaSpesePage);
+const AvvisoPage = pigra(importaAvvisoPage);
+const SpesePage = pigra(importaSpesePage);
 const importaServizioPage = () => import("./ServizioPage");
-const ServizioPage = lazy(importaServizioPage);
+const ServizioPage = pigra(importaServizioPage);
 const importaRecuperoPasswordPage = () => import("./RecuperoPasswordPage");
-const RecuperoPasswordPage = lazy(importaRecuperoPasswordPage);
-const NuovaPasswordPage = lazy(() => import("./NuovaPasswordPage"));
+const RecuperoPasswordPage = pigra(importaRecuperoPasswordPage);
+const NuovaPasswordPage = pigra(() => import("./NuovaPasswordPage"));
 const importaSceltaPasswordPage = () => import("./SceltaPasswordPage");
-const SceltaPasswordPage = lazy(importaSceltaPasswordPage);
+const SceltaPasswordPage = pigra(importaSceltaPasswordPage);
+const ConsensiPage = pigra(() => import("./ConsensiPage"));
+const importaRicevutePage = () => import("./RicevutePage");
+const RicevutePage = pigra(importaRicevutePage);
+const HomeSocio = pigra(() => import("./HomeSocio"));
 const importaHomePannello = () => import("./HomePannello");
-const HomePannello = lazy(importaHomePannello);
+const HomePannello = pigra(importaHomePannello);
 
 // Area dell'atleta
 const importaAreaAtletaLayout = () => import("../Atleta/AreaAtletaLayout");
-const AreaAtletaLayout = lazy(importaAreaAtletaLayout);
+const AreaAtletaLayout = pigra(importaAreaAtletaLayout);
 const importaSquadraPage = () => import("../Atleta/SquadraPage");
-const SquadraPage = lazy(importaSquadraPage);
+const SquadraPage = pigra(importaSquadraPage);
 const importaIscrizionePage = () => import("../Atleta/IscrizionePage");
-const IscrizionePage = lazy(importaIscrizionePage);
+const IscrizionePage = pigra(importaIscrizionePage);
 const importaContattiPage = () => import("../Atleta/ContattiPage");
-const ContattiPage = lazy(importaContattiPage);
+const ContattiPage = pigra(importaContattiPage);
 const importaQuotaPage = () => import("../Atleta/QuotaPage");
-const QuotaPage = lazy(importaQuotaPage);
+const QuotaPage = pigra(importaQuotaPage);
 const importaHomeAtleta = () => import("../Atleta/HomeAtleta");
-const HomeAtleta = lazy(importaHomeAtleta);
+const HomeAtleta = pigra(importaHomeAtleta);
 
 function Attesa({ cosa }) {
   return (
@@ -133,6 +138,9 @@ function Ingresso() {
     return <Pigra cosa="della tua scheda"><AttesaSquadraPage /></Pigra>;
   }
 
+  // Chi è iscritto e non gioca: le sue cose, e quello che succede in società
+  if (user?.role === "socio") return <Pigra cosa="della tua area"><HomeSocio /></Pigra>;
+
   /**
    * Una home vera, non un rimbalzo.
    *
@@ -161,7 +169,7 @@ function AllIngresso() {
  * Radice dell'area riservata, montata su più percorsi:
  *
  *   /login, /registrati, /recupera-password   le schermate d'ingresso
- *   /admin, /segreteria, /editor, /coach      il pannello
+ *   /admin, /segreteria, /editor, /coach, /socio   il pannello
  *   /area-riservata                           l'area dell'atleta
  *
  * Passano tutte da qui perché condividono lo stato della sessione, e perché
@@ -183,6 +191,7 @@ const SCHERMATE = [
   importaLibreriaPage,
   importaQuotePage,
   importaAllenatoriPage,
+  importaRicevutePage,
   importaStagioniPage,
   importaSquadrePage,
   importaCalendariUfficialiPage,
@@ -255,6 +264,16 @@ export default function AdminRoot({ section }) {
       <AuthProvider>
         <DialoghiProvider>
           <Pigra cosa="della schermata"><SceltaPasswordPage /></Pigra>
+        </DialoghiProvider>
+      </AuthProvider>
+    );
+  }
+
+  if (section === "consensi") {
+    return (
+      <AuthProvider>
+        <DialoghiProvider>
+          <Pigra cosa="della schermata"><ConsensiPage /></Pigra>
         </DialoghiProvider>
       </AuthProvider>
     );
@@ -478,12 +497,32 @@ export default function AdminRoot({ section }) {
               }
             />
 
-            {/* ---------- Allenatori e la loro quota ---------- */}
+            {/* ---------- Ricevute dei pagamenti ---------- */}
+            <Route
+              path="ricevute"
+              element={
+                <Riservato una={["quote.gestisci"]}>
+                  <Pigra cosa="delle ricevute"><RicevutePage /></Pigra>
+                </Riservato>
+              }
+            />
+
+            {/* ---------- Allenatori e soci, con la loro quota ----------
+                Due elenchi fatti allo stesso modo: la chiave fa ripartire la
+                pagina da capo passando dall'uno all'altro. */}
             <Route
               path="allenatori"
               element={
                 <Riservato una={["quote.gestisci"]}>
-                  <Pigra cosa="degli allenatori"><AllenatoriPage /></Pigra>
+                  <Pigra cosa="degli allenatori"><AllenatoriPage key="allenatori" chi="allenatori" /></Pigra>
+                </Riservato>
+              }
+            />
+            <Route
+              path="soci"
+              element={
+                <Riservato una={["quote.gestisci"]}>
+                  <Pigra cosa="dei soci"><AllenatoriPage key="soci" chi="soci" /></Pigra>
                 </Riservato>
               }
             />
@@ -559,16 +598,33 @@ export default function AdminRoot({ section }) {
             />
 
             {/* ---------- La propria iscrizione ----------
-                La stessa schermata dell'atleta, sotto il prefisso di chi la
-                apre: un allenatore compila i suoi dati e vede la sua quota
-                senza passare da /area-riservata, che è l'area di chi gioca
-                e lo rimbalzerebbe indietro. Il componente si adatta da sé —
-                a chi non scende in campo non chiede il certificato. */}
+                Le stesse schermate dell'atleta, sotto il prefisso di chi le
+                apre: allenatori e soci compilano i loro dati, scrivono i loro
+                recapiti e pagano la loro quota senza passare da
+                /area-riservata, che è l'area di chi gioca e li rimbalzerebbe
+                indietro. A chi non scende in campo non si chiede il
+                certificato. */}
             <Route
               path="iscrizione"
               element={
                 <Riservato una={["iscrizione.propria"]}>
                   <Pigra cosa="dell'iscrizione"><IscrizionePage /></Pigra>
+                </Riservato>
+              }
+            />
+            <Route
+              path="contatti"
+              element={
+                <Riservato una={["iscrizione.propria"]}>
+                  <Pigra cosa="dei contatti"><ContattiPage /></Pigra>
+                </Riservato>
+              }
+            />
+            <Route
+              path="quota"
+              element={
+                <Riservato una={["iscrizione.propria"]}>
+                  <Pigra cosa="della quota"><QuotaPage /></Pigra>
                 </Riservato>
               }
             />

@@ -31,7 +31,6 @@ export default function SelettoreStagione() {
       onChange={scegli}
       opzioni={opzioni}
       cercabile={false}
-      sovrapposta
       etichettaAria="Stagione da guardare"
     />
   );

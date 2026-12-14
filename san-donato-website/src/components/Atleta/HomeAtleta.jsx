@@ -1,20 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  FaExclamationCircle, FaPhoneAlt, FaEnvelope, FaRegClock, FaFileAlt, FaUsers
-} from "react-icons/fa";
+import { FaExclamationCircle, FaUsers } from "react-icons/fa";
 import { getCruscotto, getIscrizione, AuthError } from "../../api/adminApi";
 import { useAuth } from "../../context/auth";
 import { useNovita } from "../../context/novita";
-import datiContatti from "../../data/Contatti.json";
-import { leggiOrario, statoSegreteria } from "../Contatti/orari";
 import {
   Testata, Riquadro, Avvisi, Appuntamenti, Notizie, HomeInAttesa
 } from "../HomeInterna/HomeInterna";
+import { Segreteria, DaLeggere } from "../HomeInterna/Societa";
 import { avvisiAtleta } from "../HomeInterna/avvisiAtleta";
 import SceltaSport from "../HomeInterna/SceltaSport";
-
-const { segreteria, recapiti } = datiContatti;
 
 /** A che punto è l'iscrizione, per chi una squadra non ce l'ha ancora. */
 function Percorso({ sport }) {
@@ -38,31 +33,6 @@ function Percorso({ sport }) {
           <span>I tuoi dati, un numero da chiamare, il certificato medico e la quota.</span>
         </li>
       </ol>
-    </Riquadro>
-  );
-}
-
-function Segreteria({ adesso }) {
-  const stato = statoSegreteria(leggiOrario(segreteria.orariValue), adesso);
-  return (
-    <Riquadro id="hi-segreteria" titolo="Ti serve una mano?">
-      <ul className="hi-recapiti">
-        <li>
-          <a href={`tel:${segreteria.phoneLink}`}>
-            <FaPhoneAlt aria-hidden="true" /> {segreteria.phoneDisplay}
-            <span>{segreteria.contactName}, segreteria</span>
-          </a>
-        </li>
-        <li>
-          <a href={`mailto:${recapiti.email}`}><FaEnvelope aria-hidden="true" /> {recapiti.email}</a>
-        </li>
-        <li>
-          <p>
-            <FaRegClock aria-hidden="true" /> {segreteria.orariValue}
-            {stato && <span className={stato.aperto ? "is-aperta" : ""}>{stato.testo}</span>}
-          </p>
-        </li>
-      </ul>
     </Riquadro>
   );
 }
@@ -223,23 +193,7 @@ export default function HomeAtleta() {
             </Riquadro>
           )}
 
-          {dati.documenti?.length > 0 && (
-            <Riquadro id="hi-documenti" titolo="Da leggere">
-              <ul className="hi-elenco">
-                {dati.documenti.map((d) => (
-                  <li key={d.id}>
-                    <a href={d.url} target="_blank" rel="noreferrer" className="hi-documento">
-                      <FaFileAlt aria-hidden="true" />
-                      <span>
-                        <strong>{d.titolo}</strong>
-                        {d.descrizione && <span>{d.descrizione}</span>}
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </Riquadro>
-          )}
+          <DaLeggere documenti={dati.documenti} />
         </div>
       </div>
     </div>

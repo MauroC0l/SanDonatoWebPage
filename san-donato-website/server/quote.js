@@ -20,6 +20,20 @@ import { conRuolo, haRuolo } from "./ruoli.js";
 import { quotaDi, salvaQuotaStagione, stagioneCorrente, stagioneDi, assicuraIscrizione } from "./stagioni.js";
 
 /**
+ * Le tariffe che il sito assegna da solo, con chi la riceve.
+ *
+ *   prima_iscrizione  chi gioca e la stagione prima non c'era
+ *   rinnovo           chi gioca e c'era
+ *   famiglia          un fratello o una sorella confermati dalla segreteria
+ *   famiglia_rinnovo  lo stesso, per chi c'era già: il vademecum 2026-2027 la
+ *                     fa pagare meno (160 € invece di 210)
+ *   socio             chi è iscritto e non gioca
+ *
+ * Quella degli allenatori ha una colonna sua, perché è nata prima.
+ */
+export const AUTOMATICHE = ["prima_iscrizione", "rinnovo", "famiglia", "famiglia_rinnovo", "socio"];
+
+/**
  * Le tariffe, con quante schede le stanno usando.
  *
  * Il conteggio serve prima di spegnerne una: "questa tariffa ce l'hanno in
@@ -155,15 +169,11 @@ export async function tariffaAllenatori() {
 }
 
 /**
- * Assegna a un allenatore la quota degli allenatori, se non ne ha già una.
+ * Assegna la sua quota fissa a chi allena e a chi è socio senza giocare, se
+ * non ne ha già una: a loro non c'è niente da scegliere.
  *
- * Si chiama quando l'allenatore apre la propria iscrizione, e non al momento
- * in cui l'account viene creato: gli allenatori ci sono già tutti, e una
- * assegnazione fatta solo ai nuovi lascerebbe fuori proprio quelli che
- * allenano da anni. Il prezzo di questa scelta va detto: finché un
- * allenatore non entra nel sito almeno una volta, la società non sa che
- * deve 10 € — e quando ci sarà il pagamento online quel conto dovrà
- * comparire anche a chi tiene la cassa.
+ * Si chiama quando la persona apre la propria iscrizione e quando chi tiene i
+ * conti apre l'elenco: così vale anche per chi nel sito non è mai entrato.
  *
  * Il ruolo e non una capacità, e uno qualunque dei suoi: qui la domanda non
  * è cosa gli è permesso fare, è chi deve pagare quella cifra. Non deve
@@ -173,8 +183,9 @@ export async function tariffaAllenatori() {
  * zero — un allenatore esentato — quello zero resta: assegnare è una cosa
  * sola, che avviene una volta.
  */
-export async function assicuraQuotaAllenatore(utente) {
-  if (!haRuolo(utente, "coach")) return null;
+export async function assicuraQuotaFissa(utente) {
+  const allena = haRuolo(utente, "coach");
+  if (!allena && !haRuolo(utente, "socio")) return null;
 
   /* Sulla stagione in corso: il 1° luglio la stagione nuova non ha ancora
      la quota, e alla prima apertura gliela si assegna di nuovo. Quella
@@ -182,7 +193,7 @@ export async function assicuraQuotaAllenatore(utente) {
   const attuale = await quotaDi(utente.id);
   if (attuale.quotaCentesimi != null) return null;
 
-  const tariffa = await tariffaAllenatori();
+  const tariffa = allena ? await tariffaAllenatori() : (await tariffeAutomatiche()).socio;
   if (!tariffa) return null;
 
   await salvaQuotaStagione(
@@ -248,7 +259,7 @@ export async function trovaTipoQuota(id) {
    Quote assegnate da sole
    ===================================================== */
 
-/** Le tariffe automatiche ACCESE, per tipo: { prima_iscrizione, rinnovo, famiglia }. */
+/** Le tariffe automatiche ACCESE, per tipo: { rinnovo: { id, nome, … }, … }. */
 export async function tariffeAutomatiche() {
   const righe = await getDb()
     .select({
@@ -269,8 +280,18 @@ export async function tariffeAutomatiche() {
  *                     per QUELLA stagione
  *   rinnovo           era iscritto la stagione prima (anche se poi si è
  *                     ritirato: c'era)
+ *   famiglia_rinnovo  tutte e due
  *   prima_iscrizione  tutti gli altri
  */
+export function spettanza({ rinnova, conFamiglia }) {
+  if (conFamiglia) return rinnova ? "famiglia_rinnovo" : "famiglia";
+  return rinnova ? "rinnovo" : "prima_iscrizione";
+}
+
+/* La tariffa di chi rinnova con un fratello, se è accesa; altrimenti quella
+   famiglia di sempre: meglio quella che nessuna quota. */
+const tariffaPer = (tariffe, tipo) => tariffe[tipo] ?? (tipo === "famiglia_rinnovo" ? tariffe.famiglia : undefined);
+
 async function spettanze(ids, stagione) {
   const db = getDb();
   const precedente = stagioneDi(`${Number(stagione.inizio.slice(0, 4)) - 1}-09-01`).nome;
@@ -293,8 +314,7 @@ async function spettanze(ids, stagione) {
   const conFamiglia = new Set(famiglie.map((r) => r.utenteId));
 
   return new Map(ids.map((id) => [
-    id,
-    conFamiglia.has(id) ? "famiglia" : rinnovano.has(id) ? "rinnovo" : "prima_iscrizione"
+    id, spettanza({ rinnova: rinnovano.has(id), conFamiglia: conFamiglia.has(id) })
   ]));
 }
 
@@ -305,7 +325,7 @@ async function spettanze(ids, stagione) {
  *
  * NON sovrascrive una quota già scritta: se la segreteria ha messo a mano
  * "Minivolley" o uno zero, quella resta. E non tocca gli allenatori, che
- * hanno la loro (assicuraQuotaAllenatore).
+ * hanno la loro (assicuraQuotaFissa).
  *
  * Una tariffa spenta non si assegna: le automatiche nascono spente e a zero
  * finché qualcuno non ne decide l'importo, e un'assegnazione a zero euro
@@ -347,7 +367,7 @@ export async function assegnaQuoteAutomatiche(utentiIds) {
   let assegnate = 0;
 
   for (const id of daFare) {
-    const tariffa = tariffe[spetta.get(id)];
+    const tariffa = tariffaPer(tariffe, spetta.get(id));
     if (!tariffa) continue;
     await assicuraIscrizione(id, stagione);
     // Solo se è ancora vuota: due richieste insieme non assegnano due volte
@@ -377,8 +397,10 @@ export async function applicaTariffaFamiglia(utenteId, stagioneId, autoreId) {
   const stagione = await stagioneCorrente();
   if (stagioneId !== stagione.id) return null;
 
-  const { famiglia } = await tariffeAutomatiche();
-  if (!famiglia) return null;
+  // Chi c'era già l'anno prima paga meno di chi si iscrive adesso
+  const spetta = (await spettanze([Number(utenteId)], stagione)).get(Number(utenteId));
+  const famiglia = tariffaPer(await tariffeAutomatiche(), spetta);
+  if (!famiglia || !spetta.startsWith("famiglia")) return null;
 
   const db = getDb();
 

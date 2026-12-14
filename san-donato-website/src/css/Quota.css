@@ -126,80 +126,32 @@
 
 .qta-ultimo svg { flex: 0 0 auto; }
 .qta-ultimo strong { color: var(--adm-ink); }
+.qta-in-controllo { color: var(--adm-warn); font-weight: 600; }
 
-.qta-tutti {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--adm-blue);
-  font: inherit;
-  font-size: .78rem;
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
-}
+/* ---------- Le ricevute caricate ---------- */
 
-.qta-tutti:hover { text-decoration: underline; }
-
-.qta-velo {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-
-  display: flex;
+.rcv-elenco { display: grid; margin: 0; padding: 0; list-style: none; }
+.rcv-riga {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: .4rem .9rem;
   align-items: center;
-  justify-content: center;
-  padding: 1rem;
-
-  background: rgba(10, 18, 32, .55);
-  backdrop-filter: blur(2px);
-
-  /* Il portale la attacca al body, fuori da .adm-shell: senza la tavolozza
-     i testi resterebbero bianchi su bianco. */
-  --adm-surface: #ffffff;
-  --adm-bg: #f1f4f9;
-  --adm-line: #dde3ec;
-  --adm-line-soft: #eef1f6;
-  --adm-ink: #16202e;
-  --adm-muted: #5b6a80;
-  --adm-blue: #0b4fd1;
-
-  color: var(--adm-ink);
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  padding: .85rem 0;
+  border-top: 1px solid var(--adm-line-soft);
 }
+.rcv-riga:first-child { border-top: 0; padding-top: 0; }
+.rcv-riga:last-child { padding-bottom: 0; }
+.rcv-segno { font-size: 1.15rem; color: var(--adm-warn); }
+.is-confermata .rcv-segno { color: var(--adm-ok); }
+.is-respinta .rcv-segno { color: var(--adm-danger); }
+.rcv-testi p { margin: 0; color: var(--adm-ink); font-size: .92rem; line-height: 1.45; overflow-wrap: anywhere; }
+.rcv-testi span { color: var(--adm-muted); font-size: .82rem; }
+.rcv-azioni { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .4rem; }
 
-.qta-finestra {
-  display: flex;
-  flex-direction: column;
-
-  width: min(460px, 100%);
-  max-height: min(560px, 90vh);
-
-  background: var(--adm-surface);
-  border-radius: 12px;
-  box-shadow: 0 24px 64px -20px rgba(10, 18, 32, .5);
-  overflow: hidden;
+@media (max-width: 640px) {
+  .rcv-riga { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+  .rcv-azioni { grid-column: 2; justify-content: flex-start; }
 }
-
-.qta-finestra-testa {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .75rem;
-  padding: .9rem 1rem;
-  border-bottom: 1px solid var(--adm-line);
-}
-
-.qta-finestra-testa h2 {
-  display: flex;
-  align-items: center;
-  gap: .5rem;
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 800;
-}
-
-.qta-finestra-testa svg { color: var(--adm-blue); }
 
 .qta-storico {
   list-style: none;
@@ -245,7 +197,7 @@
 
 /* Il totale in fondo: la verifica che una famiglia fa davvero è "torna con
    quello che ho pagato io". */
-.qta-finestra-piede {
+.qta-totale {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -257,7 +209,7 @@
   font-size: .86rem;
 }
 
-.qta-finestra-piede strong {
+.qta-totale strong {
   font-size: 1.1rem;
   font-variant-numeric: tabular-nums;
 }

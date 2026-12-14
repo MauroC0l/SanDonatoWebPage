@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { FaEuroSign, FaExclamationCircle, FaReceipt, FaInfoCircle } from "react-icons/fa";
-import { getIscrizione, AuthError } from "../../api/adminApi";
+import { caricaRicevuta, getIscrizione, togliRicevuta, AuthError } from "../../api/adminApi";
 import { useAuth } from "../../context/auth";
+import { useNovita } from "../../context/novita";
 import { useDialoghi } from "../../context/dialoghi";
 import { euro } from "../../utils/soldi";
 import RiquadroQuota, { ElencoVersamenti } from "./RiquadroQuota";
+import Ricevute from "./Ricevute";
 import TestaPagina from "../Interna/TestaPagina";
 import "../../css/Admin.css";
 import "../../css/Quota.css";
@@ -19,13 +21,17 @@ import "../../css/AreaAtleta.css";
  * meritava un posto dove si arriva in un clic invece che scorrendo un
  * modulo di anagrafica.
  *
- * Si legge e basta. Non c'è niente da compilare qui: l'unica cosa che si
- * può fare è pagare, e lo fa il pulsante dentro alla fascia.
+ * Non c'è niente da compilare: si vede quanto manca, come pagare, e dopo aver
+ * pagato si carica la ricevuta. Solo il file — l'importo deve essere quello
+ * della quota, e lo conferma chi la controlla.
+ *
+ * La stessa pagina per atleti, allenatori e soci.
  */
 export default function QuotaPage() {
   const navigate = useNavigate();
-  const { sessionExpired } = useAuth();
-  const { avvisa } = useDialoghi();
+  const { user, sessionExpired } = useAuth();
+  const { versione } = useNovita();
+  const { avvisa, conferma } = useDialoghi();
 
   const [iscrizione, setIscrizione] = useState(null);
   const [caricamento, setCaricamento] = useState(true);
@@ -66,7 +72,51 @@ export default function QuotaPage() {
       });
 
     return () => { attivo = false; };
-  }, [gestisciErrore]);
+  }, [gestisciErrore, versione]);
+
+  /* ---------- Ricevute ---------- */
+
+  const scegliFile = useRef(null);
+  const [occupato, setOccupato] = useState(false);
+
+  const carica = async (evento) => {
+    const file = evento.target.files?.[0];
+    evento.target.value = "";
+    if (!file) return;
+
+    setErrore("");
+    setOccupato(true);
+    try {
+      await caricaRicevuta(file, { title: `Ricevuta — ${user?.name ?? "iscritto"}` });
+      setIscrizione(await getIscrizione());
+      avvisa("Ricevuta caricata: la segreteria la controlla, poi il versamento compare qui.");
+    } catch (err) {
+      gestisciErrore(err);
+    } finally {
+      setOccupato(false);
+    }
+  };
+
+  const togli = async (ricevuta) => {
+    const ok = await conferma({
+      titolo: "Togliere questa ricevuta?",
+      testo: "Nessuno l'ha ancora controllata: il file viene cancellato, e puoi caricarne un altro.",
+      conferma: "Togli",
+      pericolo: true
+    });
+    if (!ok) return;
+
+    setOccupato(true);
+    try {
+      await togliRicevuta(ricevuta.id);
+      setIscrizione(await getIscrizione());
+      avvisa("Ricevuta tolta.", "info");
+    } catch (err) {
+      gestisciErrore(err);
+    } finally {
+      setOccupato(false);
+    }
+  };
 
   if (caricamento) {
     return (
@@ -97,10 +147,28 @@ export default function QuotaPage() {
         </div>
       )}
 
-      {/* La fascia senza il pulsante "tutti i versamenti": l'elenco è
-          qui sotto, e una finestra che lo ripete coprirebbe la pagina per
-          mostrare quello che c'era già. */}
-      <RiquadroQuota iscrizione={iscrizione} conStorico={false} apriSubito={apriSubito} />
+      <input
+        ref={scegliFile}
+        type="file"
+        accept="application/pdf,image/jpeg,image/png,image/webp"
+        hidden
+        onChange={carica}
+      />
+
+      <RiquadroQuota
+        iscrizione={iscrizione}
+        onRicevuta={() => scegliFile.current?.click()}
+        caricando={occupato}
+        apriSubito={apriSubito}
+      />
+
+      <Ricevute
+        ricevute={iscrizione?.ricevute ?? []}
+        onCarica={() => scegliFile.current?.click()}
+        onTogli={togli}
+        occupato={occupato}
+        pagabile={(iscrizione?.conto?.residuo ?? 0) > 0}
+      />
 
       <section className="adm-panel">
         <h2 className="adm-panel-title">
@@ -109,28 +177,23 @@ export default function QuotaPage() {
 
         {versamenti.length === 0 ? (
           <p className="adm-hint">
-            Non risulta ancora nessun versamento. Se hai già pagato, conserva
-            la ricevuta: presto potrai caricarla da qui.
+            Non risulta ancora nessun versamento. Se hai già pagato, carica la
+            ricevuta: compare qui appena la segreteria la conferma.
           </p>
         ) : (
           <>
             <ElencoVersamenti versamenti={versamenti} />
 
-            <div className="qta-finestra-piede">
+            <div className="qta-totale">
               <span>Totale versato</span>
               <strong>{euro(iscrizione?.versatoCentesimi ?? 0)}</strong>
             </div>
           </>
         )}
 
-        {/* Chi ha pagato in contanti o con un bonifico non si vede comparire
-            niente: meglio dirlo qui che lasciarlo scoprire. */}
         <p className="adm-hint qta-nota">
           <FaInfoCircle aria-hidden="true" />
-          <span>
-            Se qualcosa non torna, parlane con la segreteria portando la
-            ricevuta.
-          </span>
+          <span>Se qualcosa non torna, parlane con la segreteria.</span>
         </p>
       </section>
     </div>

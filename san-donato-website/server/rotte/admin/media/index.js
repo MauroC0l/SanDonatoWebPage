@@ -48,7 +48,7 @@ const BYTE_MASSIMI = 25 * 1024 * 1024;
  * è da lì che il caricamento è nato, e gli indirizzi già scritti nelle
  * notizie pubblicate non devono cambiare.
  */
-const CARTELLE = ["notizie", "eventi", "profili", "certificati", "documenti"];
+const CARTELLE = ["notizie", "eventi", "profili", "certificati", "documenti", "ricevute"];
 
 async function chiediPermesso(req, res, dati) {
   const mime = String(dati.mime || "");

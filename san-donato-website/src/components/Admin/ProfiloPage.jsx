@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   FaUserCircle, FaSave, FaKey, FaLock, FaUsers, FaClock,
@@ -7,14 +7,19 @@ import {
 } from "react-icons/fa";
 import { getProfilo, getIscrizione, aggiornaProfilo, uploadMedia, AuthError } from "../../api/adminApi";
 import { useAuth } from "../../context/auth";
+import { useNovita } from "../../context/novita";
+import { fondiModulo } from "../../utils/modulo";
 import { useDialoghi } from "../../context/dialoghi";
 import { areaDi } from "../../utils/percorsi";
 import { nomeRuolo } from "../../utils/ruoli";
 import Ritratto from "./Ritratto";
+import RiquadroPrivacy from "./RiquadroPrivacy";
 import TestaPagina from "../Interna/TestaPagina";
 import "../../css/Admin.css";
 import "../../css/Ritratto.css";
 import "../../css/Profilo.css";
+
+const VUOTO = { nome: "", cognome: "", email: "" };
 
 const NOME_STATO = {
   attivo: "Attivo",
@@ -96,10 +101,12 @@ function Dato({ etichetta, children }) {
 export default function ProfiloPage() {
   const navigate = useNavigate();
   const { user, ricarica, sessionExpired } = useAuth();
+  const { versione } = useNovita();
   const { avvisa } = useDialoghi();
 
   const [profilo, setProfilo] = useState(null);
-  const [form, setForm] = useState({ nome: "", cognome: "", email: "" });
+  const [form, setForm] = useState(VUOTO);
+  const arrivato = useRef(VUOTO); // i campi com'erano arrivati dal server
   const [caricamento, setCaricamento] = useState(true);
   const [salvataggio, setSalvataggio] = useState(false);
   const [immagineInCorso, setImmagineInCorso] = useState(false);
@@ -126,8 +133,10 @@ export default function ProfiloPage() {
     getProfilo()
       .then((p) => {
         if (!attivo) return;
+        const prima = arrivato.current;
+        arrivato.current = { nome: p.nome ?? "", cognome: p.cognome ?? "", email: p.email };
         setProfilo(p);
-        setForm({ nome: p.nome ?? "", cognome: p.cognome ?? "", email: p.email });
+        setForm((f) => fondiModulo(f, prima, arrivato.current));
         setCaricamento(false);
       })
       .catch((err) => {
@@ -137,7 +146,7 @@ export default function ProfiloPage() {
       });
 
     return () => { attivo = false; };
-  }, [gestisciErrore]);
+  }, [gestisciErrore, versione]);
 
   /* La stagione a cui si è iscritti: solo per chi un'iscrizione ce l'ha
      (atleti e allenatori). È un di più rispetto al profilo, quindi se la
@@ -154,7 +163,7 @@ export default function ProfiloPage() {
       .catch(() => { if (attivo) setIscrizione(null); });
 
     return () => { attivo = false; };
-  }, [conIscrizione]);
+  }, [conIscrizione, versione]);
 
   /**
    * Carica la foto e la collega al proprio account.
@@ -455,6 +464,8 @@ export default function ProfiloPage() {
               </Link>
             </section>
           )}
+
+          <RiquadroPrivacy />
         </div>
 
         <aside className="adm-editor-side">
@@ -549,10 +560,14 @@ export default function ProfiloPage() {
                   il resto entro <strong>novembre</strong>. Oppure tutto subito.
                 </li>
                 <li>
-                  Chi allena versa una quota piccola, in una volta sola.
+                  Chi allena, e chi è socio senza giocare, versa una quota piccola in una volta sola.
                 </li>
                 <li>
                   Se smetti prima del 1° gennaio devi solo metà della quota.
+                </li>
+                <li>
+                  Dopo aver pagato carichi la ricevuta dalla pagina <strong>Quota</strong>: il
+                  versamento compare quando la segreteria l&apos;ha controllata.
                 </li>
               </ul>
             </section>

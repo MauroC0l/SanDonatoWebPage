@@ -2,10 +2,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   FaCheck, FaTimes, FaExclamationCircle, FaUserCheck, FaSearch, FaUndo,
-  FaEnvelope, FaCommentDots, FaClock
+  FaEnvelope, FaCommentDots, FaClock, FaIdCard, FaUserPlus
 } from "react-icons/fa";
 import {
-  listIscrizioni, decidiIscrizione, riapriRichiesta, AuthError
+  listIscrizioni, decidiIscrizione, riapriRichiesta, segnaSocio, AuthError
 } from "../../api/adminApi";
 import { useAuth } from "../../context/auth";
 import { useDialoghi } from "../../context/dialoghi";
@@ -13,8 +13,10 @@ import { useNovita } from "../../context/novita";
 import ChipSport from "../Interna/ChipSport";
 import Ritratto from "./Ritratto";
 import Tendina from "./Tendina";
+import NuovoAccount from "./NuovoAccount";
 import Paginazione from "./Paginazione";
 import { usePaginazione } from "../../hooks/usePaginazione";
+import { RUOLI_ISCRITTI } from "../../utils/ruoli";
 import TestaPagina from "../Interna/TestaPagina";
 import "../../css/Admin.css";
 import "../../css/Ritratto.css";
@@ -140,8 +142,11 @@ export default function IscrizioniPage() {
   const { avvisa, conferma, chiediTesto } = useDialoghi();
   const { versione, fresche } = useNovita();
 
-  // Riaprire una richiesta respinta è un gradino sopra: solo segreteria e amministratori
+  /* Riaprire una richiesta respinta, o dire che una persona non gioca, è un
+     gradino sopra: solo segreteria e amministratori */
   const puoRiaprire = (user?.capabilities ?? []).includes("iscrizioni.decidi_tutte");
+  const puoCreare = (user?.capabilities ?? []).includes("utenti.crea");
+  const [nuovo, setNuovo] = useState(false);
 
   const [richieste, setRichieste] = useState([]);
   const [squadre, setSquadre] = useState([]);
@@ -306,6 +311,30 @@ export default function IscrizioniPage() {
     }
   };
 
+  /* Dirigenti, accompagnatori, sostenitori: si registrano dalla stessa pagina
+     degli atleti, e una squadra non l'avranno mai. */
+  const nonGioca = async (richiesta) => {
+    const ok = await conferma({
+      titolo: `${richiesta.nomeCompleto} non gioca?`,
+      testo: "Diventa socio: può entrare subito, riceve la quota dei soci ed esce da questo elenco. "
+        + "Lo ritrovi nella sezione Soci.",
+      conferma: "È un socio"
+    });
+    if (!ok) return;
+
+    setErrore("");
+    setInCorso(richiesta.id);
+    try {
+      await segnaSocio(richiesta.id);
+      avvisa(`Fatto: ${richiesta.nomeCompleto} è un socio.`);
+      await carica();
+    } catch (err) {
+      gestisciErrore(err);
+    } finally {
+      setInCorso(null);
+    }
+  };
+
   /* Un "no" dato per sbaglio si rimedia: la richiesta torna fra quelle da
      decidere, come se fosse arrivata adesso. */
   const riapri = async (richiesta) => {
@@ -363,7 +392,24 @@ export default function IscrizioniPage() {
             )}
           </p>
         </div>
+
+        {puoCreare && (
+          <div className="adm-head-actions">
+            <button type="button" className="adm-btn adm-btn-ghost" onClick={() => setNuovo(true)} disabled={nuovo}>
+              <FaUserPlus aria-hidden="true" /> Crea un account
+            </button>
+          </div>
+        )}
       </TestaPagina>
+
+      {nuovo && (
+        <NuovoAccount
+          fra={RUOLI_ISCRITTI}
+          onFatto={async () => { setNuovo(false); await carica(); }}
+          onAnnulla={() => setNuovo(false)}
+          onErrore={gestisciErrore}
+        />
+      )}
 
       {errore && (
         <div className="adm-alert adm-alert-error" role="alert">
@@ -375,6 +421,7 @@ export default function IscrizioniPage() {
         <p className="ric-come">
           <strong>Come si fa:</strong> scegli la squadra e tocca <em>Metti in squadra</em>.
           L&apos;account si attiva subito e la persona può entrare.
+          {puoRiaprire && <> Per un dirigente o un socio tocca <em>Non gioca</em>.</>}
         </p>
       )}
 
@@ -544,6 +591,18 @@ export default function IscrizioniPage() {
                         ? "Un momento…"
                         : squadraScelta ? `Metti in ${squadraScelta.nome}` : "Metti in squadra"}
                     </button>
+
+                    {puoRiaprire && (
+                      <button
+                        type="button"
+                        className="adm-btn adm-btn-ghost"
+                        onClick={() => nonGioca(r)}
+                        disabled={occupata}
+                        title="Dirigente, accompagnatore o sostenitore: diventa socio"
+                      >
+                        <FaIdCard aria-hidden="true" /> Non gioca
+                      </button>
+                    )}
 
                     <button
                       type="button"

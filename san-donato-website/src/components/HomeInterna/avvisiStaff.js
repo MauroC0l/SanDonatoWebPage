@@ -1,7 +1,7 @@
 import {
   FaUserCheck, FaHeartbeat, FaEuroSign, FaNewspaper, FaTrophy, FaClock,
   FaCheckDouble, FaTag, FaPen, FaSitemap, FaUsers, FaCalendarCheck,
-  FaChalkboardTeacher, FaWallet, FaClipboardCheck
+  FaChalkboardTeacher, FaWallet, FaClipboardCheck, FaReceipt, FaIdCard, FaHourglassHalf
 } from "react-icons/fa";
 import { euro } from "../../utils/soldi";
 import { elenco } from "../../utils/elenco";
@@ -97,6 +97,18 @@ export function avvisiStaff(dati, { area, puoValidare = false, soloProprie = fal
     a: `${area}/atleti?certificato=da_validare`
   });
 
+  /* Una ricevuta ferma è un pagamento che il sito non sa: finché nessuno la
+     guarda, quella persona risulta ancora in debito. */
+  aggiungi(dati.ricevute > 0, {
+    chiave: "ricevute",
+    tono: "attenzione",
+    icona: FaReceipt,
+    titolo: "Ricevute da controllare",
+    conta: dati.ricevute,
+    testo: "Pagamenti caricati da chi ha versato: confermandoli entrano nei conti.",
+    a: `${area}/ricevute`
+  });
+
   aggiungi(dati.risultatiMancanti > 0, {
     chiave: "risultati",
     tono: "attenzione",
@@ -171,6 +183,16 @@ export function avvisiStaff(dati, { area, puoValidare = false, soloProprie = fal
     a: `${area}/allenatori?quota=da_versare`
   });
 
+  aggiungi(dati.soci?.quanti > 0, {
+    chiave: "soci",
+    tono: "info",
+    icona: FaIdCard,
+    titolo: "Quote soci da incassare",
+    conta: dati.soci?.quanti,
+    testo: `In tutto ${euro(dati.soci?.daIncassare)} ancora da ricevere da chi è socio e non gioca.`,
+    a: `${area}/soci?quota=da_versare`
+  });
+
   aggiungi(dati.squadre?.senzaAllenatore > 0, {
     chiave: "senza_allenatore",
     tono: "info",
@@ -205,23 +227,52 @@ export function avvisiStaff(dati, { area, puoValidare = false, soloProprie = fal
   });
 
   // Anche chi allena è un iscritto: i suoi dati e la sua quota
-  const propria = dati.propria;
-  aggiungi(propria?.manca?.length > 0, {
-    chiave: "propria_dati",
-    tono: "info",
-    icona: FaClipboardCheck,
-    titolo: "La tua iscrizione è da completare",
-    testo: `Manca ${elenco(propria?.manca ?? [])}.`,
-    a: `${area}/iscrizione`
-  });
-  aggiungi(propria?.residuoCentesimi > 0, {
-    chiave: "propria_quota",
-    tono: "info",
-    icona: FaEuroSign,
-    titolo: "La tua quota",
-    testo: `Restano da versare ${euro(propria?.residuoCentesimi)}.`,
-    a: `${area}/iscrizione`
-  });
+  return [...voci, ...avvisiPropri(dati.propria, { area })];
+}
+
+const SOLO_TELEFONO = "un numero di telefono";
+
+/**
+ * La propria iscrizione di chi allena o è socio: cosa manca, e la quota.
+ *
+ * @param tono  per un allenatore sono cose da sapere, dopo quelle della sua
+ *              squadra; per un socio sono le uniche, e sono da fare
+ */
+export function avvisiPropri(propria, { area, tono = "info" }) {
+  if (!propria) return [];
+  const voci = [];
+
+  const manca = propria.manca ?? [];
+  if (manca.length > 0) {
+    voci.push({
+      chiave: "propria_dati",
+      tono,
+      icona: FaClipboardCheck,
+      titolo: "La tua iscrizione è da completare",
+      testo: `Manca ${elenco(manca)}.`,
+      // Il telefono sta nei contatti, tutto il resto nel modulo
+      a: manca.length === 1 && manca[0] === SOLO_TELEFONO ? `${area}/contatti` : `${area}/iscrizione`
+    });
+  }
+
+  if (propria.residuoCentesimi > 0) {
+    const { stato, motivo } = propria.ricevuta ?? {};
+    if (stato === "da_controllare") {
+      voci.push({
+        chiave: "propria_quota", tono: "attesa", icona: FaHourglassHalf, titolo: "La tua ricevuta è in controllo",
+        testo: "La segreteria la sta guardando: non devi fare niente."
+      });
+    } else {
+      voci.push({
+        chiave: "propria_quota",
+        tono: stato === "respinta" ? "attenzione" : tono,
+        icona: FaEuroSign,
+        titolo: stato === "respinta" ? "La tua ricevuta è stata respinta" : "La tua quota",
+        testo: stato === "respinta" ? `${motivo.replace(/\.$/, "")}. Caricane un'altra.` : `Restano da versare ${euro(propria.residuoCentesimi)}. Dopo aver pagato carica la ricevuta.`,
+        a: `${area}/quota`
+      });
+    }
+  }
 
   return voci;
 }

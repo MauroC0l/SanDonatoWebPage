@@ -11,6 +11,7 @@ import {
 } from "../../api/adminApi";
 import { dimenticaDocumenti, dataItaliana } from "../../hooks/useDocumenti";
 import { useAuth } from "../../context/auth";
+import { useNovita } from "../../context/novita";
 import { useDialoghi } from "../../context/dialoghi";
 import Tendina from "./Tendina";
 import CampoData from "./CampoData";
@@ -97,6 +98,7 @@ function moduloDa(doc) {
 export default function DocumentiPage() {
   const navigate = useNavigate();
   const { sessionExpired } = useAuth();
+  const { versione } = useNovita();
   const { avvisa, conferma } = useDialoghi();
 
   const [documenti, setDocumenti] = useState([]);
@@ -152,7 +154,7 @@ export default function DocumentiPage() {
       .finally(() => setCaricamento(false));
   }, [gestisciErrore]);
 
-  useEffect(() => { ricarica(); }, [ricarica]);
+  useEffect(() => { ricarica(); }, [ricarica, versione]);
 
   /* Dopo ogni modifica: il sito pubblico, aperto nella stessa scheda del
      browser, deve rileggere i documenti invece di mostrare la copia vecchia. */

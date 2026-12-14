@@ -76,6 +76,9 @@ export class AuthError extends Error {}
  *     /novita dice che è arrivato qualcosa, tutto il resto si dimentica.
  */
 const DURATA_RICORDO = 60 * 1000;
+
+/** Si lancia sulla finestra dopo ogni salvataggio riuscito. */
+export const SALVATO = "psd:salvato";
 const ricordate = new Map();
 
 export function dimenticaLetture() {
@@ -114,8 +117,14 @@ async function chiedi(percorso, opzioni = {}, impostazioni = {}) {
   }
 
   // Una scrittura cambia qualcosa: niente di ricordato è più sicuro
-  if (metodo !== "GET") ricordate.clear();
-  return chiediAlServer(percorso, opzioni, impostazioni);
+  if (metodo === "GET") return chiediAlServer(percorso, opzioni, impostazioni);
+  ricordate.clear();
+  const risposta = await chiediAlServer(percorso, opzioni, impostazioni);
+  /* Salvato: chi tiene d'occhio le novità le chiede adesso invece che al
+     prossimo giro, e quello che dipende da questa modifica — il menu, i
+     numerini, la pillola dei ruoli — si aggiorna subito. */
+  window.dispatchEvent(new Event(SALVATO));
+  return risposta;
 }
 
 async function chiediAlServer(percorso, opzioni = {}, { eSessione = true } = {}) {
@@ -169,7 +178,9 @@ function daUtenteApi(utente) {
     ruoli: utente.ruoli,
     viste: utente.viste,
     immagineUrl: utente.immagineUrl ?? null,
-    mustChangePassword: !!utente.deveCambiarePassword
+    mustChangePassword: !!utente.deveCambiarePassword,
+    // I consensi a cui non ha ancora risposto: finché ce n'è, si va lì
+    consensiDaDare: utente.consensiDaDare ?? []
   };
 }
 
@@ -796,6 +807,47 @@ export async function ritiraFratello(id) {
   return fratelli;
 }
 
+/* =====================================================
+   Ricevute dei pagamenti
+   ===================================================== */
+
+/**
+ * Carica la ricevuta di un pagamento e la mette in coda per il controllo.
+ * Nessun importo: deve corrispondere alla quota assegnata (server/ricevute.js).
+ */
+export async function caricaRicevuta(file, { title } = {}) {
+  const salvato = await uploadMedia(file, { title, cartella: "ricevute", tag: ["ricevuta"] });
+  await chiedi("/iscrizione/ricevute", { method: "POST", body: JSON.stringify({ mediaId: salvato.id }) });
+}
+
+/** Toglie una propria ricevuta, finché nessuno l'ha controllata. */
+export async function togliRicevuta(id) {
+  return chiedi(`/iscrizione/ricevute?id=${id}`, { method: "DELETE" });
+}
+
+/** Le ricevute in uno stato, e quante ce ne sono per stato. */
+export async function listRicevute(stato = "da_controllare") {
+  return chiedi(`/admin/ricevute?stato=${stato}`);
+}
+
+/** { azione: "conferma", quale, pagatoIl, metodo } | { azione: "respingi", motivo } | { azione: "riapri" } */
+export async function decidiRicevuta(id, decisione) {
+  return chiedi(`/admin/ricevute/${id}`, { method: "POST", body: JSON.stringify(decisione) });
+}
+
+/* =====================================================
+   Consensi
+   ===================================================== */
+
+export async function getConsensi() {
+  return chiedi("/consensi");
+}
+
+/** @param risposte  { tipo: true | false }; genitore: { nome, parentela } se risponde lui */
+export async function rispondiConsensi({ risposte, genitore = null }) {
+  return chiedi("/consensi", { method: "POST", body: JSON.stringify({ risposte, genitore }) });
+}
+
 /**
  * Gli eventi di una squadra, dall'API pubblica.
  *
@@ -828,6 +880,11 @@ export async function decidiIscrizione({ id, approvata, squadraId, motivo }) {
     method: "POST",
     body: JSON.stringify({ id, approvata, squadraId, motivo })
   });
+}
+
+/** Dirigente, accompagnatore, sostenitore: diventa socio ed esce dalla coda. */
+export async function segnaSocio(id) {
+  return chiedi("/admin/iscrizioni", { method: "POST", body: JSON.stringify({ id, socio: true }) });
 }
 
 /* =====================================================
@@ -1008,8 +1065,8 @@ export async function annullaRitiro(utenteId) {
    ===================================================== */
 
 /** Gli allenatori con la quota della stagione in corso: { stagione, allenatori }. */
-export async function listAllenatori({ stagioneId } = {}) {
-  const parametri = conStagione(new URLSearchParams(), stagioneId);
+export async function listConQuotaFissa(chi, { stagioneId } = {}) {
+  const parametri = conStagione(new URLSearchParams({ chi }), stagioneId);
   return chiedi(`/admin/allenatori?${parametri}`);
 }
 
@@ -1163,6 +1220,15 @@ export async function eliminaServizio(id) {
 }
 
 /** Le voci di "Di che cosa si tratta", con quanti servizi usano ciascuna. */
+/** Le copie di sicurezza del database: l'ultima, e se manca qualcosa per farle. */
+export async function getCopie() {
+  return chiedi("/admin/copie");
+}
+
+export async function faiCopiaAdesso() {
+  return chiedi("/admin/copie", { method: "POST" });
+}
+
 export async function listCategorieServizi() {
   const { categorie } = await chiedi("/admin/spese/categorie");
   return categorie;

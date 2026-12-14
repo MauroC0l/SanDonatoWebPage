@@ -52,8 +52,11 @@
   top: calc(100% + 6px);
   left: 0;
   right: 0;
-  /* Sopra la barra in alto (50), sotto gli avvisi (200) */
   z-index: 60;
+
+  /* La ricerca e il piede restano fermi, scorre solo l'elenco */
+  display: flex;
+  flex-direction: column;
 
   background: var(--adm-surface);
   border: 1px solid var(--adm-line);
@@ -98,6 +101,7 @@
   /* Oltre questa altezza si scorre: un elenco che arriva a fondo schermo
      nasconde il resto del modulo e non si capisce più dove si era. */
   max-height: 17rem;
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
 
@@ -226,7 +230,6 @@
 
 /* Versione compatta, per le tendine che stanno dentro a una riga d'elenco */
 .tnd-mini .tnd-bottone { min-height: 36px; padding: 0.35rem 0.7rem; font-size: 0.84rem; }
-.tnd-mini .tnd-pannello { min-width: 15rem; left: auto; right: 0; }
 
 /* Il ruolo nell'elenco delle persone: largo abbastanza da leggere
    "Amministratore" senza che venga tagliato a metà. */
@@ -242,6 +245,10 @@
    componente, agganciata al pulsante. Qui si annulla quella di base. */
 .tnd-pannello-sovrapposto {
   position: fixed;
+  /* Senza, aprendosi verso l'alto restavano il "top" di base e il "bottom"
+     calcolato insieme, e il pannello era alto zero */
+  top: auto;
   right: auto;
-  z-index: 150;
+  /* Anche sopra alle finestre di dialogo (300): ci si può aprire dentro */
+  z-index: 320;
 }

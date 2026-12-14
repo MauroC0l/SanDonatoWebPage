@@ -3,6 +3,7 @@
  *
  *   GET   le richieste che questa persona può decidere
  *   POST  accoglie o respinge  { id, approvata, squadraId?, motivo? }
+ *         oppure dice che quella persona non gioca  { id, socio: true }
  *   PATCH riapre una richiesta respinta  { id }
  *
  * Chi decide: la segreteria e gli amministratori su tutte, un allenatore
@@ -17,6 +18,11 @@
  * "in_attesa" ad "attivo" — stanno in una transazione, perché un account
  * attivo senza squadra sarebbe uno stato che nessuna schermata sa
  * raccontare.
+ *
+ * "NON GIOCA" (14 dicembre 2026): dirigenti e soci si registrano dalla stessa
+ * pagina degli atleti, e una squadra non l'avranno mai. La segreteria lo dice
+ * da qui: l'account diventa "socio", si attiva, riceve la quota dei soci e
+ * esce dalla coda.
  */
 
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
@@ -31,7 +37,8 @@ import { json, errore, conGestioneErrori, ErroreHttp } from "../../risposte.js";
 import { leggiCorpo, parametri } from "../../richiesta.js";
 import { schemaDecisione, valida } from "../../validazione.js";
 import { aggiornaSquadreStagione } from "../../stagioni.js";
-import { assegnaQuoteAutomatiche } from "../../quote.js";
+import { assegnaQuoteAutomatiche, assicuraQuotaFissa } from "../../quote.js";
+import { ordinaRuoli, ruoliDi } from "../../ruoli.js";
 
 async function elenco(req, res) {
   const sportAmmessi = await sportGestibili(req.utente);
@@ -116,7 +123,10 @@ async function elenco(req, res) {
 }
 
 async function decidi(req, res) {
-  const dati = valida(schemaDecisione, await leggiCorpo(req));
+  const corpo = await leggiCorpo(req);
+  if (corpo.socio === true) return eSocio(req, res, corpo);
+
+  const dati = valida(schemaDecisione, corpo);
   const db = getDb();
 
   const [richiesta] = await db
@@ -222,6 +232,62 @@ async function decidi(req, res) {
   });
 
   return json(res, { id: richiesta.id, approvata: dati.approvata });
+}
+
+/** "Non gioca": da atleta in attesa a socio, con la sua quota. */
+async function eSocio(req, res, corpo) {
+  if (!puo(req.utente, "iscrizioni.decidi_tutte")) {
+    throw new ErroreHttp(403, "Lo decidono la segreteria e gli amministratori.");
+  }
+
+  const esito = await getDb().transaction(async (tx) => {
+    const [r] = await tx
+      .select({
+        id: richiesteIscrizione.id, stato: richiesteIscrizione.stato, utenteId: utenti.id,
+        nome: utenti.nome, cognome: utenti.cognome, email: utenti.email,
+        ruolo: utenti.ruolo, altriRuoli: utenti.altriRuoli
+      })
+      .from(richiesteIscrizione)
+      .innerJoin(utenti, eq(utenti.id, richiesteIscrizione.utenteId))
+      .where(eq(richiesteIscrizione.id, Number(corpo.id) || 0))
+      .for("update");
+
+    if (!r) throw new ErroreHttp(404, "Richiesta non trovata.");
+    if (r.stato !== "in_attesa") throw new ErroreHttp(409, "Su questa richiesta è già stato deciso.");
+
+    // Chi gioca già in un altro sport resta atleta: si respinge solo questa
+    const [inSquadra] = await tx
+      .select({ id: richiesteIscrizione.id })
+      .from(richiesteIscrizione)
+      .where(and(eq(richiesteIscrizione.utenteId, r.utenteId), eq(richiesteIscrizione.stato, "approvata")))
+      .limit(1);
+    if (inSquadra) {
+      throw new ErroreHttp(409, "Questa persona gioca già in una squadra: la richiesta si può solo respingere.");
+    }
+
+    // Se aveva altri ruoli (segreteria, allenatore…) li tiene
+    const [ruolo, ...altriRuoli] = ordinaRuoli([...ruoliDi(r).filter((x) => x !== "atleta"), "socio"]);
+    await tx.update(utenti)
+      .set({ ruolo, altriRuoli, stato: "attivo", aggiornatoIl: new Date() })
+      .where(eq(utenti.id, r.utenteId));
+    await tx.delete(richiesteIscrizione).where(and(
+      eq(richiesteIscrizione.utenteId, r.utenteId),
+      eq(richiesteIscrizione.stato, "in_attesa")
+    ));
+    return { ...r, ruoli: [ruolo, ...altriRuoli] };
+  });
+
+  await assicuraQuotaFissa({ id: esito.utenteId, ruoli: esito.ruoli });
+
+  const nome = [esito.nome, esito.cognome].filter(Boolean).join(" ") || esito.email;
+  await annota(req.utente, {
+    azione: "iscrizioni.socio",
+    tipo: "utente",
+    id: esito.utenteId,
+    descrizione: `Ha segnato ${nome} come socio che non gioca`
+  });
+
+  return json(res, { id: esito.id, socio: true });
 }
 
 /**

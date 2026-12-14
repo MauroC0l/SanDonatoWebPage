@@ -15,6 +15,20 @@
 
 <body>
   <div id="root"></div>
+  <script>
+    /* Nei secondi in cui esce una versione nuova, la pagina può cercare il file
+       principale di quella vecchia: senza, resta bianca. Si ricarica, una volta
+       sola. Per le altre pagine lo fa src/utils/pigra.js, con la stessa chiave. */
+    addEventListener("error", function (e) {
+      var file = e.target;
+      if (!file || file.tagName !== "SCRIPT" || file.src.indexOf("/assets/") < 0) return;
+      try {
+        if (Date.now() - Number(sessionStorage.getItem("psd:ricaricata") || 0) < 60000) return;
+        sessionStorage.setItem("psd:ricaricata", String(Date.now()));
+      } catch (senzaMemoria) { return; }
+      location.reload();
+    }, true);
+  </script>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 

@@ -6,6 +6,7 @@ import {
 } from "react-icons/fa";
 import { getProfilo, eventiDiSquadra, AuthError } from "../../api/adminApi";
 import { useAuth } from "../../context/auth";
+import { useNovita } from "../../context/novita";
 import { linkMappa } from "../../utils/linkMappa";
 import { fraQuanto } from "../../utils/fraQuanto";
 import { SPORT } from "../../utils/sport";
@@ -149,6 +150,7 @@ function Elenco({ titolo, voci, vuoto, colore, passato = false, scorre = false }
 export default function SquadraPage() {
   const navigate = useNavigate();
   const { sessionExpired } = useAuth();
+  const { versione } = useNovita();
 
   // Tutte le squadre di cui fa parte, e quale si sta guardando.
   const [squadre, setSquadre] = useState([]);
@@ -179,7 +181,8 @@ export default function SquadraPage() {
 
         const sue = profilo.appartenenze ?? [];
         setSquadre(sue);
-        setSceltaId(sue[0]?.squadraId ?? null);
+        // Riletta da sola: si resta sulla squadra che si stava guardando
+        setSceltaId((prima) => (sue.some((s) => s.squadraId === prima) ? prima : sue[0]?.squadraId ?? null));
 
         // Nessuna squadra: non c'è niente da caricare, e l'attesa finisce qui.
         if (sue.length === 0) setCaricamento(false);
@@ -191,7 +194,7 @@ export default function SquadraPage() {
       });
 
     return () => { attivo = false; };
-  }, [gestisciErrore]);
+  }, [gestisciErrore, versione]);
 
   useEffect(() => {
     if (!sceltaId) return;
@@ -213,7 +216,7 @@ export default function SquadraPage() {
       });
 
     return () => { attivo = false; };
-  }, [sceltaId, gestisciErrore, adesso]);
+  }, [sceltaId, gestisciErrore, adesso, versione]);
 
   /* Prossimi e passati separati, e i passati dal più recente: sono due
      domande diverse, "cosa devo fare" e "com'è andata". */

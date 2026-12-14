@@ -5,6 +5,7 @@ import {
 } from "react-icons/fa";
 import { listStagioni, AuthError } from "../../api/adminApi";
 import { useAuth } from "../../context/auth";
+import { useNovita } from "../../context/novita";
 import { useArea } from "../../context/area";
 import { useDialoghi } from "../../context/dialoghi";
 import { useStagione } from "../../context/stagione";
@@ -74,6 +75,7 @@ function SchedaStagione({ s, prima, onApri }) {
             <Numero valore={s.ritirati} testo="ritirati" tono={s.ritirati ? "is-attenzione" : ""} />
             <Numero valore={s.abbandonati ?? 0} testo="abbandonati" tono={s.abbandonati ? "is-attenzione" : ""} />
             <Numero valore={s.allenatori} testo="allenatori con quota" />
+            <Numero valore={s.soci ?? 0} testo="soci che non giocano" />
           </div>
           <Variazione ora={s.atleti} prima={prima?.atleti} />
 
@@ -136,6 +138,7 @@ export default function StagioniPage() {
   const navigate = useNavigate();
   const area = useArea();
   const { sessionExpired } = useAuth();
+  const { versione } = useNovita();
   const { avvisa } = useDialoghi();
   const { scegli } = useStagione();
 
@@ -167,7 +170,7 @@ export default function StagioniPage() {
         setCaricamento(false);
       });
     return () => { attivo = false; };
-  }, [gestisciErrore]);
+  }, [gestisciErrore, versione]);
 
   // Aprire gli atleti di una stagione vuol dire sceglierla in alto; il
   // filtro, quando c'è, viaggia nell'indirizzo (lo legge AtletiPage)

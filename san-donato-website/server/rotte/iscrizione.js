@@ -27,8 +27,11 @@ import { and, desc, eq, isNull, like, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "../../db/client.js";
 import { squadre, richiesteIscrizione, schedeAtleta, media, pagamenti } from "../../db/schema.js";
-import { salvaScheda, cosaManca, minorenne } from "../atleti.js";
-import { assicuraQuotaAllenatore, assegnaQuoteAutomatiche } from "../quote.js";
+import { salvaScheda, cosaManca } from "../atleti.js";
+import { minorenne } from "../eta.js";
+import { haAccettato } from "../consensi.js";
+import { ricevuteDi } from "../ricevute.js";
+import { assicuraQuotaFissa, assegnaQuoteAutomatiche } from "../quote.js";
 import { passaggioDiStagione } from "../manutenzione-stagioni.js";
 import { quotaDi, versamentiDi } from "../stagioni.js";
 import { legamiDichiaratiDa } from "../legami.js";
@@ -159,7 +162,7 @@ async function leggi(req, res) {
      sé, e assegnandola dopo la lettura la pagina si aprirebbe la prima
      volta dicendo "quota da definire" per poi mostrarla al secondo giro.
      Chi la vede una volta sola resterebbe con l'informazione sbagliata. */
-  await assicuraQuotaAllenatore(req.utente);
+  await assicuraQuotaFissa(req.utente);
 
   // Chi gioca prende la sua automatica: prima iscrizione, rinnovo o famiglia
   const [inSquadra] = await db
@@ -271,6 +274,9 @@ async function leggi(req, res) {
      server/legami.js, ed è che non è un dato suo. */
   const fratelli = await legamiDichiaratiDa(req.utente.id);
 
+  // Le ricevute caricate, con a che punto sono
+  const ricevute = await ricevuteDi(req.utente.id, stagione.stagione.id);
+
   res.setHeader("Cache-Control", "no-store");
 
   return json(res, {
@@ -293,6 +299,8 @@ async function leggi(req, res) {
       // usa per accendere gli asterischi sui campi del genitore.
       minorenne: minorenne(scheda?.dataNascita),
       certificatoModificabile: modificabile(scheda),
+      // Senza questo consenso il file non si può tenere (server/consensi.js)
+      consensoCertificato: gioca ? await haAccettato(req.utente.id, "salute") : null,
       appartenenza: appartenenza ?? null,
       appartenenze,
 
@@ -308,6 +316,7 @@ async function leggi(req, res) {
       statoStagione: stagione.stato ?? "attiva",
       abbandonatoIl: stagione.abbandonataIl ?? null,
       pagamenti: versamenti,
+      ricevute,
 
       /**
        * La data d'iscrizione è quella del PRIMO versamento.
@@ -393,6 +402,11 @@ async function scrivi(req, res) {
    * /api/file/:id come se fosse il proprio: il certificato di un altro.
    */
   if (dati.certificatoMediaId) {
+    // Un certificato è un dato sulla salute: senza il consenso non si tiene
+    if (!await haAccettato(req.utente.id, "salute")) {
+      throw new ErroreHttp(409, "Per caricare il certificato serve il consenso a conservarlo: lo dai dal tuo profilo, alla voce Privacy.");
+    }
+
     const [suo] = await getDb()
       .select({ id: media.id })
       .from(media)

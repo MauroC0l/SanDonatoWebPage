@@ -3,7 +3,7 @@ import { areaDi } from "../utils/percorsi";
 
 /**
  * Il prefisso degli indirizzi di chi è connesso: /admin, /segreteria,
- * /coach, /editor oppure /area-riservata.
+ * /coach, /editor, /socio oppure /area-riservata.
  *
  * Ogni collegamento interno del pannello lo antepone, invece di scrivere
  * "/admin" a mano: la stessa schermata vive sotto quattro prefissi diversi, e

@@ -277,7 +277,6 @@ export default function AvvisoPage() {
                 segnaposto="Scegli una notizia…"
                 vuoto="Nessuna notizia pubblicata con questo nome."
                 etichettaAria="Notizia da mostrare nel pop up"
-                sovrapposta
                 disabilitato={occupato}
               />
               <span className="adm-hint">

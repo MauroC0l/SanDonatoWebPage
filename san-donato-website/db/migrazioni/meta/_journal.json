@@ -260,6 +260,13 @@
       "when": 1797267918420,
       "tag": "0036_piu_ruoli",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797275125778,
+      "tag": "0037_ricevute_soci_consensi",
+      "breakpoints": true
     }
   ]
 }

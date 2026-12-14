@@ -12,6 +12,7 @@ import {
   creaCartellaMedia, rinominaCartellaMedia, eliminaCartellaMedia, AuthError
 } from "../../api/adminApi";
 import { useAuth } from "../../context/auth";
+import { useNovita } from "../../context/novita";
 import { useDialoghi } from "../../context/dialoghi";
 import Tendina from "./Tendina";
 import Paginazione from "./Paginazione";
@@ -97,6 +98,7 @@ function Anteprima({ file, subito = false }) {
 export default function LibreriaPage() {
   const navigate = useNavigate();
   const { user, sessionExpired } = useAuth();
+  const { versione } = useNovita();
   const { avvisa, conferma, confermaConSpunta, chiediTesto } = useDialoghi();
 
   const [etichette, setEtichette] = useState([]);
@@ -254,7 +256,7 @@ export default function LibreriaPage() {
     return () => { attivo = false; };
     // riletture non entra nella chiave: una rilettura deve rifare la stessa
     // richiesta, non farla sembrare una richiesta diversa.
-  }, [chiave, pagina, cartellaId, tipo, tag, cerca, persona, riletture, gestisciErrore]);
+  }, [chiave, pagina, cartellaId, tipo, tag, cerca, persona, riletture, versione, gestisciErrore]);
 
   const opzioniTag = useMemo(() => [
     { valore: "", etichetta: "Tutte le etichette" },

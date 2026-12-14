@@ -1,0 +1,64 @@
+/* Le ricevute dei pagamenti, viste da chi le controlla (rci-) */
+
+.rci-elenco { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+
+.rci-scheda {
+  display: grid;
+  gap: 14px;
+  padding: 18px 20px;
+  background: var(--adm-surface);
+  border: 1px solid var(--adm-line);
+  border-radius: var(--adm-r-m, 8px);
+}
+.rci-scheda.is-appena-arrivata { border-color: var(--adm-arancio); }
+
+.rci-testa { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 20px; }
+.rci-testa > .adm-hint { margin: 0; }
+.rci-chi { flex: 1 1 18rem; min-width: 0; }
+.rci-nome { color: var(--adm-navy); font-size: 1.05rem; font-weight: 800; text-decoration: none; overflow-wrap: anywhere; }
+.rci-nome:hover { text-decoration: underline; }
+.rci-chi p { margin: 2px 0 0; color: var(--adm-muted); font-size: .9rem; line-height: 1.5; }
+
+.rci-controllo { display: flex; flex-wrap: wrap; align-items: end; gap: 14px 16px; }
+.rci-controllo > .adm-hint { flex: 1 1 18rem; margin: 0; align-self: center; }
+.rci-controllo .adm-field { margin: 0; }
+.rci-controllo .adm-label { margin-bottom: 6px; }
+.rci-giorno { width: 11rem; }
+.rci-metodo { width: 10.5rem; }
+
+.rci-importi > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.rci-importo {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 14px;
+  background: var(--adm-surface);
+  border: 1px solid var(--adm-line-strong, var(--adm-line));
+  border-radius: 8px;
+  color: var(--adm-ink);
+  font: inherit;
+  cursor: pointer;
+}
+.rci-importo strong { align-self: center; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.rci-importo span { align-self: center; color: var(--adm-muted); font-size: .86rem; }
+.rci-importo:hover:not(:disabled) { border-color: var(--adm-navy); }
+.rci-importo.is-scelto { border-color: var(--adm-navy); background: var(--adm-navy); color: #fff; }
+.rci-importo.is-scelto span { color: rgba(255, 255, 255, .8); }
+
+.rci-bottoni { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+
+.rci-decisa { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+.rci-decisa p { flex: 1 1 16rem; margin: 0; overflow-wrap: anywhere; }
+
+/* Dentro alla scheda di una persona il riquadro c'è già */
+.adm-panel .rci-scheda { padding: 14px 0 0; border: 0; border-top: 1px solid var(--adm-line-soft); border-radius: 0; }
+.adm-panel .rci-scheda:first-child { border-top: 0; padding-top: 0; }
+
+@media (max-width: 640px) {
+  .rci-scheda { padding: 16px; }
+  .rci-apri, .rci-importi, .rci-giorno, .rci-metodo, .rci-bottoni { width: 100%; }
+  .rci-importo, .rci-bottoni .adm-btn { flex: 1; justify-content: center; }
+  /* Cifra e nome uno sotto l'altro: di fianco il nome andava a capo a metà */
+  .rci-importo { flex-direction: column; align-items: center; gap: 0; padding: 8px; }
+}
