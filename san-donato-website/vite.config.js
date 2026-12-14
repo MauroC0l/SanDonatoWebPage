@@ -16,14 +16,6 @@ export default defineConfig({
       '/api': {
         target: 'http://localhost:3001',
         changeOrigin: false
-      },
-      // Configurazione del Proxy per aggirare il blocco CORS/Cookie
-      '/PSD': {
-        target: 'https://www.uffwebsm.it',
-        changeOrigin: true, // Fondamentale: cambia l'origine dell'header Host
-        secure: false,      // Accetta anche certificati HTTPS non perfetti
-        // Opzionale: riscrive i cookie per farli sembrare locali se necessario
-        cookieDomainRewrite: "localhost"
       }
     }
   }

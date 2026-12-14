@@ -1,36 +1,33 @@
 import { Link } from "react-router-dom";
-import { FaArrowDown, FaArrowRight, FaArrowUpRightFromSquare, FaUserPlus, FaRightToBracket, FaPhone, FaClock, FaFileSignature } from "react-icons/fa6";
+import { FaArrowRight, FaUserPlus, FaRightToBracket, FaPhone, FaClock, FaFileLines } from "react-icons/fa6";
 import "../css/SubscriptionPage.css";
 import contatti from "../data/Contatti.json";
+import { useDocumenti } from "../hooks/useDocumenti";
 import { attesaAreaRiservata } from "../precarica";
-
-// Il portale esterno delle iscrizioni, mostrato dentro alla pagina
-const PORTALE = "https://www.uffwebsm.it/PSD/";
-const PORTALE_NOME = PORTALE.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
 const PAROLE = ["Iscriviti", "Calcio", "Pallavolo", "Basket", "Borgo San Donato", "Sport per tutti"];
 
-/* Scorrimento dolce verso il modulo, ma non per chi ha chiesto meno
-   movimento; senza JavaScript resta il salto dell'ancora. */
-const vaiA = (id) => (e) => {
-  const bersaglio = document.getElementById(id);
-  if (!bersaglio) return;
-  e.preventDefault();
-  const ridotto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  bersaglio.scrollIntoView({ behavior: ridotto ? "auto" : "smooth", block: "start" });
-};
+const PASSI = [
+  { titolo: "Crei il tuo account", testo: "Nome, email e lo sport che vuoi fare." },
+  { titolo: "Ti mettiamo in una squadra", testo: "La scelgono l'allenatore o la segreteria, in base all'età e al campionato." },
+  { titolo: "Completi l'iscrizione", testo: "Dalla tua area: i dati, un numero da chiamare, il certificato medico e la quota." },
+  { titolo: "Vieni ad allenarti", testo: "Allenamenti e partite della tua squadra li trovi nella tua area e sul telefono." }
+];
 
 /**
- * Iscrizione. Prima era il solo riquadro del portale esterno, senza una
- * parola attorno: chi arrivava non sapeva dove fosse né cosa fare. Adesso
- * un'apertura come le altre pagine, le strade possibili in una griglia
- * (il modulo, la registrazione all'area riservata, l'accesso, la
- * segreteria) e il portale dentro a una cornice da finestra, con il
- * collegamento per aprirlo a parte: sul telefono, in una scheda sua, si
- * compila meglio.
+ * Iscrizione. Tutte le strade portano alla registrazione del nostro sito:
+ * il portale esterno che stava in un riquadro in fondo è stato tolto il 14
+ * dicembre 2026, perché l'iscrizione si fa qui dentro.
+ *
+ * Un'apertura come le altre pagine, le strade possibili in una griglia
+ * (l'account nuovo, l'accesso, le quote, la segreteria) e poi cosa succede
+ * dopo, che è la domanda di chi sta per lasciare i propri dati.
  */
 export default function SubscriptionPage() {
   const { phoneDisplay, phoneLink, contactName, orariValue } = contatti.segreteria;
+  // Quello che l'amministratore pubblica: cambia a ogni stagione
+  const { documenti } = useDocumenti("menu");
+  const vademecum = documenti.find((d) => /vademecum/i.test(d.titolo));
 
   return (
     <div className="isc">
@@ -53,11 +50,11 @@ export default function SubscriptionPage() {
               Calcio, pallavolo e basket al Borgo San Donato, a Torino: dai più piccoli agli adulti.
             </p>
             <div className="isc-azioni">
-              <a href="#isc-portale" className="isc-btn isc-btn--pieno" data-magnete onClick={vaiA("isc-portale")}>
-                Vai al modulo <FaArrowDown aria-hidden="true" />
-              </a>
-              <Link to="/registrati" className="isc-btn isc-btn--vetro mv-vetro" {...attesaAreaRiservata}>
-                <FaUserPlus aria-hidden="true" /> Registrati
+              <Link to="/registrati" className="isc-btn isc-btn--pieno" data-magnete {...attesaAreaRiservata}>
+                Iscriviti ora <FaArrowRight aria-hidden="true" />
+              </Link>
+              <Link to="/login" className="isc-btn isc-btn--vetro mv-vetro" {...attesaAreaRiservata}>
+                <FaRightToBracket aria-hidden="true" /> Ho già un account
               </Link>
             </div>
           </div>
@@ -87,23 +84,15 @@ export default function SubscriptionPage() {
 
         <ul className="isc-bento" data-rivela-gruppo>
           <li className="isc-bento-cella isc-bento-cella--grande">
-            <a href="#isc-portale" className="isc-scheda isc-scheda--scura" onClick={vaiA("isc-portale")} data-inclina="4">
+            <Link to="/registrati" className="isc-scheda isc-scheda--scura" data-inclina="4" {...attesaAreaRiservata}>
               <span className="mv-aurora isc-scheda-aurora" aria-hidden="true" />
-              <span className="isc-scheda-icona" aria-hidden="true"><FaFileSignature /></span>
-              <span className="isc-scheda-filigrana" aria-hidden="true"><FaFileSignature /></span>
-              <span className="isc-scheda-titolo">Modulo di iscrizione</span>
-              <span className="isc-scheda-testo">
-                Il portale delle iscrizioni della Polisportiva, qui sotto in questa pagina.
-              </span>
-              <span className="isc-scheda-azione">Compila il modulo <FaArrowDown aria-hidden="true" /></span>
-            </a>
-          </li>
-          <li className="isc-bento-cella">
-            <Link to="/registrati" className="isc-scheda" data-inclina="4" {...attesaAreaRiservata}>
               <span className="isc-scheda-icona" aria-hidden="true"><FaUserPlus /></span>
-              <span className="isc-scheda-titolo">Registrati</span>
-              <span className="isc-scheda-testo">Crea il tuo account nell'area riservata degli atleti.</span>
-              <span className="isc-scheda-azione">Crea l'account <FaArrowRight aria-hidden="true" /></span>
+              <span className="isc-scheda-filigrana" aria-hidden="true"><FaUserPlus /></span>
+              <span className="isc-scheda-titolo">Crea il tuo account</span>
+              <span className="isc-scheda-testo">
+                Nome, email e lo sport che vuoi fare: l&apos;iscrizione comincia da qui.
+              </span>
+              <span className="isc-scheda-azione">Iscriviti <FaArrowRight aria-hidden="true" /></span>
             </Link>
           </li>
           <li className="isc-bento-cella">
@@ -113,6 +102,23 @@ export default function SubscriptionPage() {
               <span className="isc-scheda-testo">Hai già un account? Entra nella tua area riservata.</span>
               <span className="isc-scheda-azione">Accedi <FaArrowRight aria-hidden="true" /></span>
             </Link>
+          </li>
+          <li className="isc-bento-cella">
+            <a
+              href={vademecum?.url ?? "/contatti"}
+              className="isc-scheda"
+              data-inclina="4"
+              {...(vademecum ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+            >
+              <span className="isc-scheda-icona" aria-hidden="true"><FaFileLines /></span>
+              <span className="isc-scheda-titolo">Quote e regole</span>
+              <span className="isc-scheda-testo">
+                {vademecum ? "Quanto costa, cosa serve e come funziona la stagione." : "Chiedi in segreteria quanto costa e cosa serve."}
+              </span>
+              <span className="isc-scheda-azione">
+                {vademecum ? "Apri il vademecum" : "Contatti"} <FaArrowRight aria-hidden="true" />
+              </span>
+            </a>
           </li>
           <li className="isc-bento-cella isc-bento-cella--larga">
             <div className="isc-scheda isc-scheda--arancio">
@@ -134,41 +140,21 @@ export default function SubscriptionPage() {
         </ul>
       </section>
 
-      {/* ---------- Il portale ---------- */}
-      <section id="isc-portale" className="isc-portale" aria-labelledby="isc-portale-titolo">
-        <header className="isc-portale-testa">
-          <div>
-            <p className="isc-etichetta" data-rivela>Modulo</p>
-            <h2 id="isc-portale-titolo" className="isc-h2" data-rivela>
-              Il portale <em>iscrizioni</em>.
-            </h2>
-          </div>
-          <a href={PORTALE} className="isc-apri" target="_blank" rel="noopener noreferrer" data-rivela>
-            Apri in una nuova scheda <FaArrowUpRightFromSquare aria-hidden="true" />
-          </a>
+      {/* ---------- Cosa succede dopo ---------- */}
+      <section className="isc-passi" aria-labelledby="isc-passi-titolo">
+        <header className="isc-testa">
+          <h2 id="isc-passi-titolo" className="isc-h2" data-rivela>
+            Come <em>funziona</em>.
+          </h2>
         </header>
-
-        {/* La cornice da finestra: la barra con i tre puntini e l'indirizzo
-            dice che quello dentro è un altro sito. Niente comparsa sul
-            riquadro: un iframe che si sposta mentre lo si usa disorienta. */}
-        <div className="isc-finestra">
-          <div className="isc-finestra-barra">
-            <span className="isc-finestra-puntini" aria-hidden="true"><span /><span /><span /></span>
-            <span className="isc-finestra-indirizzo">{PORTALE_NOME}</span>
-            <a href={PORTALE} className="isc-finestra-apri" target="_blank" rel="noopener noreferrer" aria-label="Apri il portale in una nuova scheda">
-              <FaArrowUpRightFromSquare aria-hidden="true" />
-            </a>
-          </div>
-          <div className="isc-finestra-corpo">
-            <iframe
-              src={PORTALE}
-              title="Portale iscrizioni della Polisportiva San Donato"
-              style={{ border: "none" }}
-              // Il portale deve poter inviare moduli e aprire finestre sue
-              sandbox="allow-forms allow-scripts allow-same-origin allow-popups allow-top-navigation"
-            />
-          </div>
-        </div>
+        <ol className="isc-passi-elenco" data-rivela-gruppo>
+          {PASSI.map((p) => (
+            <li key={p.titolo} className="isc-passo">
+              <h3>{p.titolo}</h3>
+              <p>{p.testo}</p>
+            </li>
+          ))}
+        </ol>
       </section>
     </div>
   );
