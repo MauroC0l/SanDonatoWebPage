@@ -39,7 +39,7 @@ export default conGestioneErrori(
     const senzaQuota = descritta.inCorso ? allenatori.filter((a) => a.quotaCentesimi == null) : [];
     if (senzaQuota.length) {
       for (const a of senzaQuota) {
-        await assicuraQuotaAllenatore({ id: a.utenteId, ruolo: "coach" });
+        await assicuraQuotaAllenatore({ id: a.utenteId, ruoli: ["coach"] });
       }
       allenatori = await elencaAllenatori(stagione);
     }

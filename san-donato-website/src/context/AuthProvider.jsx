@@ -1,9 +1,21 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useMemo, useState, useCallback } from "react";
+import { useLocation } from "react-router-dom";
 import { fetchCurrentUser, login as apiLogin, logout as apiLogout } from "../api/adminApi";
+import { ruoloDi, ricordaRuolo } from "../utils/percorsi";
+import { vistoDa } from "../utils/ruoli";
 import { AuthContext } from "./auth";
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
+  const [account, setUser] = useState(null);
+
+  /* Chi ha più ruoli ne usa uno per volta: quello dell'indirizzo aperto. Qui
+     e non nelle pagine, così "user" è già la persona vista da quel ruolo e il
+     resto del sito non deve sapere che ne esistono altri. */
+  const ruoloQui = ruoloDi(useLocation().pathname);
+  const user = useMemo(() => vistoDa(account, ruoloQui), [account, ruoloQui]);
+
+  const inUso = user && user.role === ruoloQui ? ruoloQui : null;
+  useEffect(() => { if (inUso) ricordaRuolo(inUso); }, [inUso]);
 
   // Si parte sempre da "checking": la sessione vive in un cookie httpOnly,
   // che il JavaScript non può leggere. L'unico modo di sapere se c'è è

@@ -6,6 +6,7 @@ import {
 import { useAuth } from "../../context/auth";
 import { areaDi, AREA_ATLETA } from "../../utils/percorsi";
 import NovitaProvider from "../../context/NovitaProvider";
+import PillolaRuolo from "../Interna/PillolaRuolo";
 import NavigazioneMobile from "../Admin/NavigazioneMobile";
 import Ritratto from "../Admin/Ritratto";
 import { MARCHIO } from "../AllPages/marchio";
@@ -111,6 +112,8 @@ export default function AreaAtletaLayout() {
           </Link>
 
           <div className="adm-user">
+            <PillolaRuolo />
+
             {/* Sul telefono stanno nel menu in basso */}
             <a href="/" className="adm-ghost-btn adm-solo-schermo-grande" target="_blank" rel="noreferrer" title="Apri il sito pubblico">
               <FaExternalLinkAlt /> <span className="adm-hide-sm">Vedi il sito</span>

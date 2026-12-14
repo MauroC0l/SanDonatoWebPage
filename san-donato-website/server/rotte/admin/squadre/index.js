@@ -22,6 +22,7 @@ import {
   squadre, utenti, associazioniSquadra, richiesteIscrizione, eventi
 } from "../../../../db/schema.js";
 import { richiedeCapacita } from "../../../autenticazione.js";
+import { haRuolo, ruoliDi } from "../../../ruoli.js";
 import { annota } from "../../../registro.js";
 import { creaSlug } from "../../../sanitizza.js";
 import { json, errore, conGestioneErrori, ErroreHttp } from "../../../risposte.js";
@@ -53,6 +54,7 @@ async function elenco(req, res) {
       utenteNome: utenti.nome,
       utenteCognome: utenti.cognome,
       utenteRuolo: utenti.ruolo,
+      utenteAltriRuoli: utenti.altriRuoli,
       utenteUltimoAccesso: utenti.ultimoAccesso
     })
     .from(squadre)
@@ -108,7 +110,7 @@ async function elenco(req, res) {
         id: r.utenteId,
         email: r.utenteEmail,
         nomeCompleto: [r.utenteNome, r.utenteCognome].filter(Boolean).join(" ") || r.utenteEmail,
-        ruolo: r.utenteRuolo,
+        ruoli: ruoliDi({ ruolo: r.utenteRuolo, altriRuoli: r.utenteAltriRuoli }),
         ultimoAccesso: r.utenteUltimoAccesso
       });
     }
@@ -171,7 +173,7 @@ async function associa(req, res) {
   const db = getDb();
 
   const [utente] = await db
-    .select({ id: utenti.id, ruolo: utenti.ruolo, nome: utenti.nome, cognome: utenti.cognome, email: utenti.email })
+    .select({ id: utenti.id, ruolo: utenti.ruolo, altriRuoli: utenti.altriRuoli, nome: utenti.nome, cognome: utenti.cognome, email: utenti.email })
     .from(utenti)
     .where(eq(utenti.id, utenteId))
     .limit(1);
@@ -180,8 +182,8 @@ async function associa(req, res) {
 
   // Associare un atleta a una squadra non gli darebbe comunque alcun
   // permesso: meglio dirlo subito che lasciare credere il contrario.
-  if (!["coach", "editor", "admin"].includes(utente.ruolo)) {
-    throw new ErroreHttp(400, `Il ruolo "${utente.ruolo}" non gestisce eventi di squadra.`);
+  if (!["coach", "editor", "admin"].some((r) => haRuolo(utente, r))) {
+    throw new ErroreHttp(400, "Una squadra si affida a un allenatore, a un redattore o a un amministratore.");
   }
 
   await db.insert(associazioniSquadra)

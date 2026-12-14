@@ -74,6 +74,11 @@ export const utenti = pgTable("utenti", {
   passwordHash: text("password_hash").notNull(),
 
   ruolo: ruoloUtente("ruolo").notNull().default("atleta"),
+
+  // Chi ha più di un ruolo: gli altri, oltre a quello qui sopra. Si leggono
+  // sempre insieme, con ruoliDi() e conRuolo() di server/ruoli.js.
+  altriRuoli: ruoloUtente("altri_ruoli").array().notNull().default([]),
+
   nome: text("nome"),
   cognome: text("cognome"),
 

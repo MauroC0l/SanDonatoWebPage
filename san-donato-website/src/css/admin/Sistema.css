@@ -107,3 +107,34 @@
 }
 .adm-chip.is-active .ute-quanti { background: rgba(255, 255, 255, .2); color: #fff; }
 
+/* =====================================================
+   I ruoli di un account (SceltaRuoli): caselle, se ne può avere più d'uno
+   ===================================================== */
+
+.srl { display: grid; gap: .35rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+.srl-voce {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: .65rem;
+  padding: .5rem .7rem;
+  border: 1px solid var(--adm-line);
+  border-radius: var(--adm-r-m);
+  background: var(--adm-surface);
+  cursor: pointer;
+}
+.srl-voce:hover { border-color: var(--adm-line-strong); }
+.srl-voce.is-scelta { border-color: var(--adm-navy); background: var(--adm-blue-soft); }
+.srl-voce:has(:focus-visible) { outline: 2px solid var(--adm-arancio); outline-offset: 2px; }
+.srl-voce:has(:disabled) { cursor: default; }
+.srl-voce input { width: 1.1rem; height: 1.1rem; margin: .15rem 0 0; accent-color: var(--adm-navy); }
+.srl-voce input:focus-visible { outline: none; }
+.srl-testi { display: grid; gap: .05rem; }
+.srl-testi strong { font-size: .92rem; }
+.srl-testi span { color: var(--adm-muted); font-size: .8rem; line-height: 1.35; }
+.srl-azioni { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+/* Affiancati quando c'è posto: cinque in colonna erano mezzo schermo */
+.srl { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.adm-dettaglio-parte:has(> .srl) { grid-column: 1 / -1; }
+/* Sulla riga aperta il fondo è dello stesso azzurro delle etichette */
+.adm-riga.is-aperta .adm-role-tag { background: var(--adm-surface); }

@@ -16,6 +16,7 @@ import { desc, eq } from "drizzle-orm";
 import { getDb } from "../../../db/client.js";
 import { richiesteIscrizione, utenti } from "../../../db/schema.js";
 import { richiedeAccesso } from "../../autenticazione.js";
+import { haRuolo } from "../../ruoli.js";
 import { annota } from "../../registro.js";
 import { json, conGestioneErrori, soloMetodi, ErroreHttp } from "../../risposte.js";
 import { leggiCorpo } from "../../richiesta.js";
@@ -24,7 +25,7 @@ import { schemaSport, valida } from "../../validazione.js";
 export default conGestioneErrori(
   richiedeAccesso(async (req, res) => {
     if (!soloMetodi(req, res, ["POST"])) return;
-    if (req.utente.ruolo !== "atleta") {
+    if (!haRuolo(req.utente, "atleta")) {
       throw new ErroreHttp(403, "Lo sport lo sceglie chi si iscrive come atleta.");
     }
 

@@ -7,7 +7,7 @@
  */
 
 import { utenteDallaSessione } from "../sessioni.js";
-import { capacitaDi } from "../autorizzazioni.js";
+import { visteDi } from "../autorizzazioni.js";
 import { json, conGestioneErrori, soloMetodi } from "../risposte.js";
 
 export default conGestioneErrori(async (req, res) => {
@@ -16,5 +16,5 @@ export default conGestioneErrori(async (req, res) => {
   const utente = await utenteDallaSessione(req);
   if (!utente) return json(res, { utente: null });
 
-  return json(res, { utente: { ...utente, capacita: capacitaDi(utente.ruolo) } });
+  return json(res, { utente: { ...utente, viste: visteDi(utente) } });
 });

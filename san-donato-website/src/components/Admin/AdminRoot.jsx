@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from "react";
 import { precaricaQuandoLibero } from "../../utils/precarica";
-import { Routes, Route, Navigate, useParams } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation, useParams } from "react-router-dom";
 import { AuthProvider } from "../../context/AuthProvider";
 import { DialoghiProvider } from "./DialoghiProvider";
 import { useAuth } from "../../context/auth";
@@ -204,6 +204,11 @@ const SCHERMATE = [
 ];
 
 export default function AdminRoot({ section }) {
+  /* Cambiando ruolo cambia il prefisso, ma le schermate sono gli stessi
+     componenti: senza una chiave resterebbero aperte con i dati di prima, e
+     la home dell'allenatore mostrerebbe i numeri dell'amministratore. */
+  const area = useLocation().pathname.split("/")[1];
+
   // Solo dentro all'area: dalla pagina di accesso non si sa ancora chi entra
   useEffect(() => {
     if (section === "staff" || section === "atleta") precaricaQuandoLibero(SCHERMATE);
@@ -259,7 +264,7 @@ export default function AdminRoot({ section }) {
     return (
       <AuthProvider>
         <DialoghiProvider>
-          <Routes>
+          <Routes key={area}>
             <Route element={<Pigra cosa="della tua area"><AreaAtletaLayout /></Pigra>}>
               {/* All ingresso non un menu ne un modulo, ma la risposta alle
                   tre domande vere: posso giocare, cosa devo fare, quando si
@@ -285,7 +290,7 @@ export default function AdminRoot({ section }) {
   return (
     <AuthProvider>
       <DialoghiProvider>
-        <Routes>
+        <Routes key={area}>
           <Route element={<AdminLayout />}>
             <Route index element={<Ingresso />} />
 

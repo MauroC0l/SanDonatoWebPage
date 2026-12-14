@@ -10,6 +10,8 @@ import {
 } from "../../api/adminApi";
 import { useAuth } from "../../context/auth";
 import { useDialoghi } from "../../context/dialoghi";
+import { RUOLI, elencoRuoli, nomeRuolo } from "../../utils/ruoli";
+import SceltaRuoli from "./SceltaRuoli";
 import Tendina from "./Tendina";
 import Paginazione from "./Paginazione";
 import { usePaginazione } from "../../hooks/usePaginazione";
@@ -18,43 +20,6 @@ import TestaPagina from "../Interna/TestaPagina";
 import "../../css/Admin.css";
 import "../../css/admin/Sistema.css";
 import "../../css/Ritratto.css";
-
-/**
- * Tutti i ruoli che si possono assegnare dal pannello.
- *
- * L'elenco deve restare allineato a quello del server
- * (server/autorizzazioni.js): un ruolo che compare qui ma non lì viene
- * accettato dal modulo e poi rifiutato al salvataggio.
- */
-const RUOLI = [
-  {
-    valore: "admin",
-    etichetta: "Amministratore",
-    spiegazione: "Gestisce tutto: notizie, eventi, persone e ruoli."
-  },
-  {
-    valore: "segreteria",
-    etichetta: "Segreteria",
-    spiegazione: "Iscritti, quote e certificati. Non tocca notizie ed eventi."
-  },
-  {
-    valore: "editor",
-    etichetta: "Redattore",
-    spiegazione: "Notizie, più gli eventi delle squadre a cui è associato."
-  },
-  {
-    valore: "coach",
-    etichetta: "Allenatore",
-    spiegazione: "Eventi e materiale delle proprie squadre, e decide chi ci entra."
-  },
-  {
-    valore: "atleta",
-    etichetta: "Atleta",
-    spiegazione: "I propri dati e il calendario della squadra."
-  }
-];
-
-const NOME_RUOLO = Object.fromEntries(RUOLI.map((r) => [r.valore, r.etichetta]));
 
 // Chi può essere associato a una squadra: la segreteria no, decide su
 // tutte senza gestirne alcuna.
@@ -269,29 +234,49 @@ export default function PersonePage() {
 
   /* ---------- Ruolo, stato, squadre ---------- */
 
-  const cambiaRuolo = async (persona, ruolo) => {
-    if (ruolo === persona.ruolo) return;
+  /* I ruoli si spuntano e poi si salvano, tutti insieme: salvando a ogni
+     spunta, passare da atleta ad allenatore vorrebbe dire attraversare un
+     momento in cui la persona è tutte e due le cose, o nessuna. */
+  const [bozzaRuoli, setBozzaRuoli] = useState(null); // { id, ruoli }
+  const ruoliScelti = (persona) => (bozzaRuoli?.id === persona.id ? bozzaRuoli.ruoli : persona.ruoli);
+  const ruoliCambiati = (persona) => {
+    const scelti = ruoliScelti(persona);
+    return scelti.length !== persona.ruoli.length || scelti.some((r) => !persona.ruoli.includes(r));
+  };
 
-    const nuovoRuolo = RUOLI.find((r) => r.valore === ruolo);
+  const salvaRuoli = async (persona) => {
+    const ruoli = ruoliScelti(persona);
+    const aggiunti = ruoli.filter((r) => !persona.ruoli.includes(r));
+    const tolti = persona.ruoli.filter((r) => !ruoli.includes(r));
 
-    // Cambiare ruolo cambia cosa quella persona può fare sul sito: chi
-    // diventa amministratore da quel momento tocca tutto. Una tendina che lo
-    // fa al primo clic, senza chiedere, è troppo facile da sfiorare.
+    // Cambia cosa quella persona può fare sul sito: chi diventa
+    // amministratore da quel momento tocca tutto. Si dice cosa cambia, e si
+    // chiede.
     const ok = await conferma({
-      titolo: `Rendere ${persona.nomeCompleto} ${nuovoRuolo.etichetta.toLowerCase()}?`,
-      testo: nuovoRuolo.spiegazione,
-      conferma: "Cambia il ruolo",
-      pericolo: ruolo === "admin"
+      titolo: `${persona.nomeCompleto}: ${elencoRuoli(ruoli)}?`,
+      testo: [
+        aggiunti.length && `Si aggiunge: ${elencoRuoli(aggiunti)}.`,
+        tolti.length && `Si toglie: ${elencoRuoli(tolti)}.`,
+        tolti.includes("atleta") && persona.stato === "in_attesa"
+          && "Non aspetta più una squadra: la sua richiesta di iscrizione esce dalla coda.",
+        ruoli.length > 1 && "Passa da un ruolo all'altro dalla barra in alto, con lo stesso account."
+      ].filter(Boolean).join(" "),
+      conferma: "Salva i ruoli",
+      pericolo: aggiunti.includes("admin")
     });
     if (!ok) return;
 
     setErrore("");
+    setSalvataggio(true);
     try {
-      await updateUtente({ id: persona.id, ruolo });
-      avvisa(`${persona.nomeCompleto} ora è ${nuovoRuolo.etichetta.toLowerCase()}.`);
+      await updateUtente({ id: persona.id, ruoli });
+      avvisa(`${persona.nomeCompleto}: ${elencoRuoli(ruoli)}.`);
+      setBozzaRuoli(null);
       await ricarica();
     } catch (err) {
       gestisciErrore(err);
+    } finally {
+      setSalvataggio(false);
     }
   };
 
@@ -361,7 +346,7 @@ export default function PersonePage() {
     try {
       await createUtente({
         email: nuovo.email.trim().toLowerCase(),
-        ruolo: nuovo.ruolo,
+        ruoli: nuovo.ruoli,
         nome: nuovo.nome.trim() || undefined,
         cognome: nuovo.cognome.trim() || undefined,
         password: nuovo.password
@@ -411,7 +396,7 @@ export default function PersonePage() {
     const cercato = ricerca.trim().toLowerCase();
 
     return persone.filter((p) => {
-      if (filtroRuolo && p.ruolo !== filtroRuolo) return false;
+      if (filtroRuolo && !p.ruoli.includes(filtroRuolo)) return false;
       if (!nelloStato(p, filtroStato)) return false;
       if (!cercato) return true;
 
@@ -428,7 +413,7 @@ export default function PersonePage() {
   /* Quanti sotto a ogni pillola di stato, dentro al ruolo scelto: "In
      attesa 4" dice se c'è da fare prima ancora di toccare il filtro. */
   const quantiPerStato = useMemo(() => {
-    const delRuolo = filtroRuolo ? persone.filter((p) => p.ruolo === filtroRuolo) : persone;
+    const delRuolo = filtroRuolo ? persone.filter((p) => p.ruoli.includes(filtroRuolo)) : persone;
     return Object.fromEntries(STATI.map((s) => [s.valore, delRuolo.filter((p) => nelloStato(p, s.valore)).length]));
   }, [persone, filtroRuolo]);
 
@@ -458,8 +443,8 @@ export default function PersonePage() {
             {filtrato
               ? `${visibili.length} di ${persone.length}`
               : `${persone.length} account`}
-            {" "}· chi entra nel sito, con che ruolo e su quali squadre.
-            Con la freccia accanto a una persona le cambi ruolo, squadre o
+            {" "}· chi entra nel sito, con quali ruoli e su quali squadre.
+            Con la freccia accanto a una persona le cambi ruoli, squadre o
             password. I dati di atleti e allenatori li scrivono solo loro.
             In fondo all&apos;elenco chi non entra da tempo.
           </p>
@@ -469,7 +454,7 @@ export default function PersonePage() {
           <button
             type="button"
             className="adm-btn adm-btn-primary"
-            onClick={() => setNuovo({ email: "", ruolo: "coach", nome: "", cognome: "", password: "" })}
+            onClick={() => setNuovo({ email: "", ruoli: ["coach"], nome: "", cognome: "", password: "" })}
           >
             <FaUserPlus /> Nuovo account
           </button>
@@ -486,34 +471,25 @@ export default function PersonePage() {
         <form className="adm-panel adm-nuovo-utente" onSubmit={creaPersona}>
           <h2 className="adm-panel-title">Nuovo account</h2>
 
-          <div className="adm-due-colonne">
-            <label className="adm-field">
-              <span className="adm-label">Email</span>
-              <input
-                type="email"
-                className="adm-input"
-                value={nuovo.email}
-                onChange={(e) => setNuovo({ ...nuovo, email: e.target.value })}
-                required
-                autoFocus
-              />
-            </label>
+          <label className="adm-field">
+            <span className="adm-label">Email</span>
+            <input
+              type="email"
+              className="adm-input"
+              value={nuovo.email}
+              onChange={(e) => setNuovo({ ...nuovo, email: e.target.value })}
+              required
+              autoFocus
+            />
+          </label>
 
-            <div className="adm-field">
-              <span className="adm-label">Ruolo</span>
-              <Tendina
-                valore={nuovo.ruolo}
-                onChange={(v) => setNuovo({ ...nuovo, ruolo: v })}
-                opzioni={RUOLI.map((r) => ({
-                  valore: r.valore,
-                  etichetta: r.etichetta,
-                  // La spiegazione dentro alla tendina, non sotto: si legge
-                  // mentre si sceglie, che è quando serve.
-                  nota: r.spiegazione
-                }))}
-                etichettaAria="Ruolo del nuovo account"
-              />
-            </div>
+          <div className="adm-field">
+            <span className="adm-label">Ruoli</span>
+            <SceltaRuoli
+              scelti={nuovo.ruoli}
+              onChange={(ruoli) => setNuovo({ ...nuovo, ruoli })}
+              nome="questo account"
+            />
           </div>
 
           <div className="adm-due-colonne">
@@ -554,13 +530,11 @@ export default function PersonePage() {
             </span>
           </label>
 
-          <p className="adm-hint">{RUOLI.find((r) => r.valore === nuovo.ruolo)?.spiegazione}</p>
-
           <div className="adm-head-actions">
             <button type="button" className="adm-btn adm-btn-ghost" onClick={() => setNuovo(null)}>
               Annulla
             </button>
-            <button type="submit" className="adm-btn adm-btn-primary">
+            <button type="submit" className="adm-btn adm-btn-primary" disabled={nuovo.ruoli.length === 0}>
               <FaPlus /> Crea
             </button>
           </div>
@@ -627,7 +601,7 @@ export default function PersonePage() {
             <thead>
               <tr>
                 <th scope="col">Persona</th>
-                <th scope="col">Ruolo</th>
+                <th scope="col">Ruoli</th>
                 <th scope="col">Stato</th>
                 <th scope="col">Ultimo accesso</th>
                 <th scope="col" className="adm-col-azioni">
@@ -640,7 +614,7 @@ export default function PersonePage() {
               {dellaPagina.map((persona) => {
                 const accesso = quandoAccesso(persona.ultimoAccesso);
                 const seStesso = persona.id === user?.id;
-                const puoAvereSquadre = GESTISCE_SQUADRE.includes(persona.ruolo);
+                const puoAvereSquadre = persona.ruoli.some((r) => GESTISCE_SQUADRE.includes(r));
                 const inModifica = modifica?.id === persona.id;
                 const aperta = apertaId === persona.id || inModifica;
 
@@ -671,8 +645,8 @@ export default function PersonePage() {
                     </td>
 
                     <td>
-                      <span className="adm-role-tag">
-                        {NOME_RUOLO[persona.ruolo] ?? persona.ruolo}
+                      <span className="adm-role-tags">
+                        {persona.ruoli.map((r) => <span key={r} className="adm-role-tag">{nomeRuolo(r)}</span>)}
                       </span>
                     </td>
 
@@ -796,23 +770,39 @@ export default function PersonePage() {
                         ) : (
                           <div className="adm-dettaglio-griglia">
                             <div className="adm-dettaglio-parte">
-                              <span className="adm-dato-etichetta">Ruolo</span>
-                              <Tendina
-                                className="adm-tendina-ruolo"
-                                valore={persona.ruolo}
-                                onChange={(v) => cambiaRuolo(persona, v)}
-                                opzioni={RUOLI.map((r) => ({
-                                  valore: r.valore,
-                                  etichetta: r.etichetta,
-                                  nota: r.spiegazione
-                                }))}
-                                disabilitato={seStesso}
-                                /* Sovrapposta: aperta dentro alla riga, la
-                                   spingeva giù e allargava la tabella; ora
-                                   il pannello sta sopra alla pagina. */
-                                sovrapposta
-                                etichettaAria={`Ruolo di ${persona.nomeCompleto}`}
+                              <span className="adm-dato-etichetta">Ruoli</span>
+                              <SceltaRuoli
+                                scelti={ruoliScelti(persona)}
+                                onChange={(ruoli) => setBozzaRuoli({ id: persona.id, ruoli })}
+                                // Togliersi da soli l'amministrazione lascerebbe
+                                // il sito senza nessuno che possa rimediare
+                                bloccato={seStesso ? "admin" : null}
+                                disabilitato={salvataggio}
+                                nome={persona.nomeCompleto}
                               />
+                              {ruoliCambiati(persona) && (
+                                <div className="srl-azioni">
+                                  <button
+                                    type="button"
+                                    className="adm-btn adm-btn-ghost"
+                                    onClick={() => setBozzaRuoli(null)}
+                                    disabled={salvataggio}
+                                  >
+                                    Annulla
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="adm-btn adm-btn-primary"
+                                    onClick={() => salvaRuoli(persona)}
+                                    disabled={salvataggio || ruoliScelti(persona).length === 0}
+                                  >
+                                    <FaSave /> Salva i ruoli
+                                  </button>
+                                </div>
+                              )}
+                              {ruoliScelti(persona).length === 0 && (
+                                <span className="adm-hint">Serve almeno un ruolo.</span>
+                              )}
                               <span className="adm-hint">
                                 Account creato il {dataBreve(persona.creatoIl)}.
                               </span>
@@ -865,7 +855,7 @@ export default function PersonePage() {
                               <div className="adm-scheda-azioni">
                                 {/* Solo per gli account dello staff: i dati
                                     di atleti e allenatori sono loro. */}
-                                {!HA_SCHEDA.includes(persona.ruolo) && (
+                                {!persona.ruoli.some((r) => HA_SCHEDA.includes(r)) && (
                                   <button
                                     type="button"
                                     className="adm-btn adm-btn-secondary"

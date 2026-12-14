@@ -9,19 +9,12 @@ import { getProfilo, getIscrizione, aggiornaProfilo, uploadMedia, AuthError } fr
 import { useAuth } from "../../context/auth";
 import { useDialoghi } from "../../context/dialoghi";
 import { areaDi } from "../../utils/percorsi";
+import { nomeRuolo } from "../../utils/ruoli";
 import Ritratto from "./Ritratto";
 import TestaPagina from "../Interna/TestaPagina";
 import "../../css/Admin.css";
 import "../../css/Ritratto.css";
 import "../../css/Profilo.css";
-
-const NOME_RUOLO = {
-  admin: "Amministratore",
-  segreteria: "Segreteria",
-  editor: "Redattore",
-  coach: "Allenatore",
-  atleta: "Atleta"
-};
 
 const NOME_STATO = {
   attivo: "Attivo",
@@ -457,7 +450,7 @@ export default function ProfiloPage() {
               {/* Il cambio password vive in due posti diversi a seconda
                   dell'area: sotto /admin per chi amministra, dentro
                   /area-riservata per gli atleti. */}
-              <Link to={`${areaDi(profilo.ruolo)}/password`} className="adm-btn adm-btn-secondary">
+              <Link to={`${areaDi(user?.role)}/password`} className="adm-btn adm-btn-secondary">
                 <FaKey /> Cambia la password
               </Link>
             </section>
@@ -469,8 +462,10 @@ export default function ProfiloPage() {
             <h2 className="adm-panel-title">Il tuo account</h2>
 
             <dl className="adm-dati">
-              <Dato etichetta="Ruolo">
-                <span className="adm-role-tag">{NOME_RUOLO[profilo.ruolo] ?? profilo.ruolo}</span>
+              <Dato etichetta={profilo.ruoli.length > 1 ? "Ruoli" : "Ruolo"}>
+                <span className="adm-role-tags">
+                  {profilo.ruoli.map((r) => <span key={r} className="adm-role-tag">{nomeRuolo(r)}</span>)}
+                </span>
               </Dato>
 
               <Dato etichetta="Stato">

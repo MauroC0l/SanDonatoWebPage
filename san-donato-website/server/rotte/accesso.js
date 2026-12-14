@@ -13,7 +13,8 @@ import { utenti, media } from "../../db/schema.js";
 import { urlFile } from "../file.js";
 import { verificaPassword } from "../password.js";
 import { creaSessione } from "../sessioni.js";
-import { capacitaDi } from "../autorizzazioni.js";
+import { visteDi } from "../autorizzazioni.js";
+import { ruoliDi, vistaPer } from "../ruoli.js";
 import { json, errore, conGestioneErrori, soloMetodi } from "../risposte.js";
 import { leggiCorpo, indirizzoChiamante } from "../richiesta.js";
 import { schemaAccesso, valida } from "../validazione.js";
@@ -72,17 +73,20 @@ export default conGestioneErrori(async (req, res) => {
       .limit(1)
     : [];
 
+  const ruoli = ruoliDi(utente);
+
   return json(res, {
     utente: {
       id: utente.id,
       email: utente.email,
       nome: utente.nome,
       cognome: utente.cognome,
-      ruolo: utente.ruolo,
-      stato: utente.stato,
+      // L'ultima vista usata su questo dispositivo, se ce l'ha ancora
+      ruolo: vistaPer(ruoli, req.headers["x-vista"]),
+      ruoli,
       deveCambiarePassword: utente.deveCambiarePassword,
       immagineUrl: urlFile(immagine?.chiave, immagine?.urlWp),
-      capacita: capacitaDi(utente.ruolo)
+      viste: visteDi(utente)
     }
   });
 });

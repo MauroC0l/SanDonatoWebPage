@@ -104,6 +104,16 @@ stanno tutti in `server/autorizzazioni.js`, e un endpoint si protegge con
 | `coach` | `/coach` | partite e atleti delle proprie squadre, libreria propria, la propria iscrizione |
 | `atleta` | `/area-riservata` | la propria iscrizione e le proprie quote |
 
+**Una persona può avere più ruoli**, con un account solo: si spuntano in
+*Utenti*. Ne usa uno per volta, e lo sceglie dalla pillola nella barra in alto,
+che compare solo a chi ne ha almeno due. Il ruolo in uso è quello
+dell'indirizzo: `/coach` e `/area-riservata` possono stare aperti insieme in due
+schede. Il browser lo manda a ogni richiesta (`X-Vista`), il server controlla
+che sia suo, e da lì `req.utente.ruolo` è quello. I permessi sono della vista e
+non la somma. Per le domande sulla persona e non su cosa sta guardando — chi deve
+la quota degli allenatori, chi può iscriversi a uno sport — si usa `haRuolo()`
+(`server/ruoli.js`), mai `utente.ruolo`.
+
 Anche l'allenatore è un iscritto: versa una quota fissa, e ha la sezione
 **Iscrizione** come un atleta — i suoi dati e la sua quota, nient'altro. La
 tariffa gliela assegna il sito da solo, perché ce n'è una sola: è la riga di

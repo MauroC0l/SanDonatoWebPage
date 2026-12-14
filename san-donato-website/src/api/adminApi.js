@@ -13,7 +13,15 @@
 // "pubblicata", "in_revisione") avviene qui dentro.
 // ==============================
 
+import { ruoloDi, ruoloRicordato } from "../utils/percorsi";
+
 const BASE = "/api";
+
+/**
+ * Con quale ruolo si sta guardando: quello dell'indirizzo aperto. Il server lo
+ * vuole a ogni richiesta (X-Vista) e controlla che sia davvero di chi chiede.
+ */
+const vistaAdesso = () => ruoloDi(window.location.pathname) ?? ruoloRicordato() ?? "";
 
 /* =====================================================
    Vocabolario
@@ -83,7 +91,9 @@ async function chiedi(percorso, opzioni = {}, impostazioni = {}) {
   const metodo = (opzioni.method ?? "GET").toUpperCase();
 
   if (daRicordare(percorso, opzioni)) {
-    const trovata = ricordate.get(percorso);
+    // La stessa domanda ha risposte diverse da un ruolo all'altro
+    const chiave = `${vistaAdesso()} ${percorso}`;
+    const trovata = ricordate.get(chiave);
     if (trovata && Date.now() - trovata.quando < DURATA_RICORDO) {
       // Una copia: chi la riceve può modificarla senza toccare il ricordo
       return structuredClone(trovata.dati);
@@ -92,13 +102,13 @@ async function chiedi(percorso, opzioni = {}, impostazioni = {}) {
     if (trovata?.inCorso) return structuredClone(await trovata.inCorso);
 
     const inCorso = chiediAlServer(percorso, opzioni, impostazioni);
-    ricordate.set(percorso, { quando: 0, inCorso });
+    ricordate.set(chiave, { quando: 0, inCorso });
     try {
       const dati = await inCorso;
-      ricordate.set(percorso, { quando: Date.now(), dati });
+      ricordate.set(chiave, { quando: Date.now(), dati });
       return structuredClone(dati);
     } catch (err) {
-      ricordate.delete(percorso);
+      ricordate.delete(chiave);
       throw err;
     }
   }
@@ -114,6 +124,7 @@ async function chiediAlServer(percorso, opzioni = {}, { eSessione = true } = {})
     credentials: "same-origin",
     headers: {
       Accept: "application/json",
+      "X-Vista": vistaAdesso(),
       ...(opzioni.body ? { "Content-Type": "application/json" } : {}),
       ...opzioni.headers
     },
@@ -151,12 +162,14 @@ function daUtenteApi(utente) {
     name: [utente.nome, utente.cognome].filter(Boolean).join(" ") || utente.email,
     // Come si scrive nella causale di un bonifico
     cognomeNome: [utente.cognome, utente.nome].filter(Boolean).join(" ") || utente.email,
+    /* Tutti i suoi ruoli, e per ciascuno cosa può fare e a che punto è
+       l'account. Permessi e stato di quello in uso li mette AuthProvider
+       (vistoDa, utils/ruoli.js), che sa quale indirizzo è aperto. */
     role: utente.ruolo,
-    stato: utente.stato,
+    ruoli: utente.ruoli,
+    viste: utente.viste,
     immagineUrl: utente.immagineUrl ?? null,
-    mustChangePassword: !!utente.deveCambiarePassword,
-    capabilities: utente.capacita ?? [],
-    canPublish: (utente.capacita ?? []).includes("notizie.pubblica")
+    mustChangePassword: !!utente.deveCambiarePassword
   };
 }
 

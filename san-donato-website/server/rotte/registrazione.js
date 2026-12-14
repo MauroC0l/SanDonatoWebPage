@@ -23,7 +23,7 @@ import { getDb } from "../../db/client.js";
 import { utenti, richiesteIscrizione } from "../../db/schema.js";
 import { creaHashPassword } from "../password.js";
 import { creaSessione } from "../sessioni.js";
-import { capacitaDi } from "../autorizzazioni.js";
+import { visteDi } from "../autorizzazioni.js";
 import { json, errore, conGestioneErrori, soloMetodi } from "../risposte.js";
 import { leggiCorpo, indirizzoChiamante } from "../richiesta.js";
 import { schemaRegistrazione, valida } from "../validazione.js";
@@ -86,7 +86,8 @@ export default conGestioneErrori(async (req, res) => {
   return json(res, {
     utente: {
       ...utente,
-      capacita: capacitaDi(utente.ruolo),
+      ruoli: [utente.ruolo],
+      viste: visteDi(utente),
       deveCambiarePassword: false
     },
     sport: dati.sport

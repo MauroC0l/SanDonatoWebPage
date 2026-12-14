@@ -1,9 +1,12 @@
 /**
  * /api/admin/utenti — gestione degli account.
  *
- *   GET    elenco con ruolo e ultimo accesso
- *   POST   crea un account          { email, ruolo, nome?, cognome?, password? }
- *   PATCH  modifica                 { id, ruolo?, stato?, nome?, cognome?, password? }
+ *   GET    elenco con ruoli e ultimo accesso
+ *   POST   crea un account          { email, ruoli, nome?, cognome?, password? }
+ *   PATCH  modifica                 { id, ruoli?, stato?, nome?, cognome?, password? }
+ *
+ * I ruoli sono un elenco: chi allena e gioca ha un account solo (14 dicembre
+ * 2026, server/ruoli.js). Si manda sempre quello intero, non la differenza.
  *
  * L'ultimo accesso era una richiesta esplicita: serve a capire chi usa
  * davvero il sito e chi ha un account fermo da mesi.
@@ -11,7 +14,7 @@
  * Nome, cognome ed email di un atleta o di un allenatore non si cambiano da
  * qui: sono dati della persona, e li scrive lei dalla propria area (regola
  * ribadita il 28 settembre 2026). Allo staff resta la password provvisoria,
- * oltre a ruolo e sospensione, che riguardano l'accesso e non la persona.
+ * oltre a ruoli e sospensione, che riguardano l'accesso e non la persona.
  *
  * Non esiste la cancellazione: un account si disattiva. Cancellarlo
  * lascerebbe senza autore le notizie che quella persona ha scritto.
@@ -25,20 +28,28 @@ import {
 import { urlFile } from "../../file.js";
 import { creaHashPassword } from "../../password.js";
 import { richiedeCapacita } from "../../autenticazione.js";
+import { RUOLI, haRuolo, ordinaRuoli, ruoliDi } from "../../ruoli.js";
 import { annota } from "../../registro.js";
 import { json, errore, conGestioneErrori, ErroreHttp } from "../../risposte.js";
 import { leggiCorpo } from "../../richiesta.js";
 import { z } from "zod";
 import { valida } from "../../validazione.js";
 
-const RUOLI = ["admin", "segreteria", "editor", "coach", "atleta"];
 const STATI = ["in_attesa", "attivo", "sospeso"];
 // Chi ha una scheda da iscritto: i suoi dati li scrive solo lui
 const DATI_PROPRI = ["atleta", "coach"];
 
+const schemaRuoli = z.array(z.enum(RUOLI)).min(1, "Serve almeno un ruolo.").max(RUOLI.length);
+
+/** Dall'elenco alle due colonne di utenti. */
+function colonneRuoli(ruoli) {
+  const [ruolo, ...altriRuoli] = ordinaRuoli(ruoli);
+  return { ruolo, altriRuoli };
+}
+
 const schemaNuovo = z.object({
   email: z.string().trim().toLowerCase().email("Indirizzo email non valido.").max(255),
-  ruolo: z.enum(RUOLI),
+  ruoli: schemaRuoli,
   nome: z.string().trim().max(80).optional(),
   cognome: z.string().trim().max(80).optional(),
   password: z.string().min(10, "La password deve avere almeno 10 caratteri.").max(200)
@@ -46,7 +57,7 @@ const schemaNuovo = z.object({
 
 const schemaModifica = z.object({
   id: z.coerce.number().int().positive(),
-  ruolo: z.enum(RUOLI).optional(),
+  ruoli: schemaRuoli.optional(),
   stato: z.enum(STATI).optional(),
   nome: z.string().trim().max(80).optional(),
   cognome: z.string().trim().max(80).optional(),
@@ -66,6 +77,7 @@ async function elenco(req, res) {
       nome: utenti.nome,
       cognome: utenti.cognome,
       ruolo: utenti.ruolo,
+      altriRuoli: utenti.altriRuoli,
       stato: utenti.stato,
       deveCambiarePassword: utenti.deveCambiarePassword,
       ultimoAccesso: utenti.ultimoAccesso,
@@ -129,8 +141,9 @@ async function elenco(req, res) {
 
   res.setHeader("Cache-Control", "no-store");
   return json(res, {
-    utenti: persone.map(({ immagineChiave, immagineUrlWp, ...p }) => ({
+    utenti: persone.map(({ immagineChiave, immagineUrlWp, ruolo, altriRuoli, ...p }) => ({
       ...p,
+      ruoli: ruoliDi({ ruolo, altriRuoli }),
       nomeCompleto: [p.nome, p.cognome].filter(Boolean).join(" ") || p.email,
       // Solo l'indirizzo, non la chiave: come sia fatto l'archivio non
       // riguarda chi disegna un elenco.
@@ -156,7 +169,7 @@ async function crea(req, res) {
   const [creato] = await db.insert(utenti).values({
     email: dati.email,
     passwordHash: await creaHashPassword(dati.password),
-    ruolo: dati.ruolo,
+    ...colonneRuoli(dati.ruoli),
     nome: dati.nome ?? null,
     cognome: dati.cognome ?? null,
 
@@ -167,16 +180,17 @@ async function crea(req, res) {
     // consegnarla. Finché resta quella, chi amministra può entrare come
     // questa persona: il cambio al primo accesso chiude la finestra.
     deveCambiarePassword: true
-  }).returning({ id: utenti.id, email: utenti.email, ruolo: utenti.ruolo });
+  }).returning({ id: utenti.id, email: utenti.email });
+  const ruoli = ordinaRuoli(dati.ruoli);
 
   await annota(req.utente, {
     azione: "utenti.crea",
     tipo: "utente",
     id: creato.id,
-    descrizione: `Ha creato l'account ${creato.email} come ${creato.ruolo}`
+    descrizione: `Ha creato l'account ${creato.email} come ${ruoli.join(", ")}`
   });
 
-  return json(res, { utente: creato }, 201);
+  return json(res, { utente: { ...creato, ruoli } }, 201);
 }
 
 async function modifica(req, res) {
@@ -185,8 +199,8 @@ async function modifica(req, res) {
   // Togliersi da soli il ruolo di amministratore, o disattivarsi, lascia il
   // sito senza nessuno che possa rimediare. Meglio impedirlo.
   if (dati.id === req.utente.id) {
-    if (dati.ruolo && dati.ruolo !== "admin") {
-      throw new ErroreHttp(400, "Non puoi cambiare il tuo stesso ruolo.");
+    if (dati.ruoli && !dati.ruoli.includes("admin")) {
+      throw new ErroreHttp(400, "Non puoi toglierti da solo il ruolo di amministratore.");
     }
     if (dati.stato && dati.stato !== "attivo") {
       throw new ErroreHttp(400, "Non puoi sospendere il tuo stesso account.");
@@ -196,33 +210,33 @@ async function modifica(req, res) {
   const db = getDb();
 
   const [attuale] = await db
-    .select({ ruolo: utenti.ruolo, stato: utenti.stato })
+    .select({ ruolo: utenti.ruolo, altriRuoli: utenti.altriRuoli, stato: utenti.stato })
     .from(utenti)
     .where(eq(utenti.id, dati.id))
     .limit(1);
 
   if (dati.nome !== undefined || dati.cognome !== undefined || dati.email !== undefined) {
-    if (attuale && DATI_PROPRI.includes(attuale.ruolo)) {
+    if (DATI_PROPRI.some((r) => haRuolo(attuale, r))) {
       throw new ErroreHttp(403, "Nome, cognome ed email di un iscritto li cambia solo lui, dalla propria area. Da qui puoi dargli una password provvisoria.");
     }
   }
 
   const modifiche = { aggiornatoIl: new Date() };
-  if (dati.ruolo !== undefined) modifiche.ruolo = dati.ruolo;
+  if (dati.ruoli) Object.assign(modifiche, colonneRuoli(dati.ruoli));
   if (dati.stato !== undefined) modifiche.stato = dati.stato;
 
   /**
    * Chi si è registrato da solo nasce atleta "in attesa di una squadra".
    *
-   * Se poi gli si dà un ruolo dello staff, quell'attesa non ha più senso:
-   * la squadra in cui giocare non la aspetta. Senza queste righe restava
-   * chiuso fuori dal pannello, con la sua richiesta ancora in coda fra
-   * quelle da decidere.
+   * Se gli si toglie il ruolo di atleta, quell'attesa non ha più senso: la
+   * squadra in cui giocare non la aspetta. Senza queste righe la sua
+   * richiesta resterebbe in coda fra quelle da decidere. Chi invece allena e
+   * gioca tiene tutti e due i ruoli, e la richiesta resta.
    */
-  const diventaStaff = attuale?.stato === "in_attesa"
-    && dati.ruolo !== undefined && dati.ruolo !== "atleta"
+  const nonGiocaPiu = attuale?.stato === "in_attesa"
+    && dati.ruoli !== undefined && !dati.ruoli.includes("atleta")
     && dati.stato === undefined;
-  if (diventaStaff) modifiche.stato = "attivo";
+  if (nonGiocaPiu) modifiche.stato = "attivo";
 
   if (dati.nome !== undefined) modifiche.nome = dati.nome || null;
   if (dati.cognome !== undefined) modifiche.cognome = dati.cognome || null;
@@ -254,9 +268,11 @@ async function modifica(req, res) {
       .update(utenti)
       .set(modifiche)
       .where(eq(utenti.id, dati.id))
-      .returning({ id: utenti.id, email: utenti.email, ruolo: utenti.ruolo, stato: utenti.stato });
+      .returning({
+        id: utenti.id, email: utenti.email, stato: utenti.stato, ruolo: utenti.ruolo, altriRuoli: utenti.altriRuoli
+      });
 
-    if (riga && diventaStaff) {
+    if (riga && nonGiocaPiu) {
       await tx.delete(richiesteIscrizione).where(and(
         eq(richiesteIscrizione.utenteId, riga.id),
         eq(richiesteIscrizione.stato, "in_attesa")
@@ -270,9 +286,9 @@ async function modifica(req, res) {
   /* Cosa è cambiato, detto in italiano. La password non compare mai nel
      dettaglio, nemmeno per dire che è stata cambiata con quale valore. */
   const cosa = [];
-  if (dati.ruolo !== undefined) cosa.push(`ruolo → ${dati.ruolo}`);
+  if (dati.ruoli) cosa.push(`ruoli → ${ordinaRuoli(dati.ruoli).join(", ")}`);
   if (dati.stato !== undefined) cosa.push(`stato → ${dati.stato}`);
-  if (diventaStaff) cosa.push("non aspetta più una squadra");
+  if (nonGiocaPiu) cosa.push("non aspetta più una squadra");
   if (dati.email !== undefined) cosa.push(`email → ${dati.email}`);
   if (dati.nome !== undefined || dati.cognome !== undefined) cosa.push("nome");
   if (dati.password !== undefined) cosa.push("password reimpostata");
@@ -285,7 +301,8 @@ async function modifica(req, res) {
     dettaglio: { cambi: cosa }
   });
 
-  return json(res, { utente: aggiornato });
+  const { ruolo, altriRuoli, ...resto } = aggiornato;
+  return json(res, { utente: { ...resto, ruoli: ruoliDi({ ruolo, altriRuoli }) } });
 }
 
 export default conGestioneErrori(

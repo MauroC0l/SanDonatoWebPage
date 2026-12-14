@@ -22,7 +22,6 @@ import { utenti, squadre, associazioniSquadra, richiesteIscrizione, media } from
 import { urlFile } from "../file.js";
 import { richiedeAccesso } from "../autenticazione.js";
 import { annota } from "../registro.js";
-import { capacitaDi } from "../autorizzazioni.js";
 import { json, errore, conGestioneErrori, ErroreHttp } from "../risposte.js";
 import { leggiCorpo } from "../richiesta.js";
 import { valida } from "../validazione.js";
@@ -52,8 +51,6 @@ async function leggi(req, res) {
       email: utenti.email,
       nome: utenti.nome,
       cognome: utenti.cognome,
-      ruolo: utenti.ruolo,
-      stato: utenti.stato,
       deveCambiarePassword: utenti.deveCambiarePassword,
       ultimoAccesso: utenti.ultimoAccesso,
       creatoIl: utenti.creatoIl,
@@ -136,7 +133,9 @@ async function leggi(req, res) {
       ...resto,
       immagineUrl: urlFile(immagineChiave, immagineUrlWp),
       nomeCompleto: [resto.nome, resto.cognome].filter(Boolean).join(" ") || resto.email,
-      capacita: capacitaDi(resto.ruolo),
+      ruoli: req.utente.ruoli,
+      // Visto dal ruolo con cui sta guardando (server/ruoli.js)
+      stato: req.utente.stato,
       squadreGestite: gestite,
       appartenenza: richiesta ?? null,
       appartenenze

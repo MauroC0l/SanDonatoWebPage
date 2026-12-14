@@ -15,6 +15,7 @@ import { useAuth } from "../../context/auth";
 import { useDialoghi } from "../../context/dialoghi";
 import Tendina from "./Tendina";
 import ScambiaVista from "./ScambiaVista";
+import ModificaSquadraScheda from "./ModificaSquadraScheda";
 import { useVista } from "../../hooks/useVista";
 import { indirizziCalendario } from "../../utils/calendarioSquadra";
 import ChipSport from "../Interna/ChipSport";
@@ -108,7 +109,7 @@ export default function SquadrePage() {
     ])
       .then(([elenco, utenti, statoCalendari]) => {
         setSquadre(elenco);
-        setPersone(utenti.filter((u) => GESTISCE.includes(u.ruolo)));
+        setPersone(utenti.filter((u) => u.ruoli.some((r) => GESTISCE.includes(r))));
         setCalendari(statoCalendari);
         setCaricamento(false);
       })
@@ -562,11 +563,21 @@ export default function SquadrePage() {
               return (
                 <li
                   key={s.id}
-                  className={`adm-scheda sq-scheda ${s.attiva ? "" : "is-disattivato"}`}
-                  // Il colore della squadra, lo stesso del calendario del sito, sul bordo
-                  style={{ "--sq-colore": s.colore || "#999" }}
+                  className={`adm-scheda sq-scheda ${s.attiva ? "" : "is-disattivato"} ${inModifica ? "is-in-modifica" : ""}`}
+                  // Il colore della squadra, lo stesso del calendario del sito,
+                  // sul bordo: cambiandolo si vede subito
+                  style={{ "--sq-colore": (inModifica ? modifica.colore : s.colore) || "#999" }}
                 >
-                  {inModifica ? (
+                  {inModifica && vista === "griglia" ? (
+                    <ModificaSquadraScheda
+                      bozza={modifica}
+                      onChange={setModifica}
+                      iscritti={s.atleti}
+                      occupato={salvataggio}
+                      onSalva={salvaModifica}
+                      onAnnulla={() => setModifica(null)}
+                    />
+                  ) : inModifica ? (
                     <form onSubmit={salvaModifica}>
                       <div className="adm-campi">
                         <label className="adm-field">
@@ -661,34 +672,38 @@ export default function SquadrePage() {
                         {s.gestori.map((g) => (
                           <span key={g.id} className="adm-chip adm-chip-squadra">
                             {g.nomeCompleto}
-                            <button
-                              type="button"
-                              onClick={() => togli(s, g)}
-                              title={`Togli ${g.nomeCompleto} da ${s.nome}`}
-                            >
-                              <FaTimes />
-                            </button>
+                            {s.attiva && (
+                              <button
+                                type="button"
+                                onClick={() => togli(s, g)}
+                                title={`Togli ${g.nomeCompleto} da ${s.nome}`}
+                              >
+                                <FaTimes />
+                              </button>
+                            )}
                           </span>
                         ))}
 
                         {/* Sovrapposta come quella del calendario: dentro la
                             scheda il pannello restava sotto al riquadro dopo */}
-                        <Tendina
-                          className="tnd-mini"
-                          sovrapposta
-                          valore=""
-                          onChange={(v) => affida(s.id, v)}
-                          opzioni={persone
-                            .filter((p) => !s.gestori.some((g) => g.id === p.id))
-                            .map((p) => ({
-                              valore: String(p.id),
-                              etichetta: p.nomeCompleto,
-                              nota: p.email
-                            }))}
-                          segnaposto="+ affida a…"
-                          vuoto="Nessun altro allenatore o redattore."
-                          etichettaAria={`Affida ${s.nome} a qualcuno`}
-                        />
+                        {s.attiva && (
+                          <Tendina
+                            className="tnd-mini"
+                            sovrapposta
+                            valore=""
+                            onChange={(v) => affida(s.id, v)}
+                            opzioni={persone
+                              .filter((p) => !s.gestori.some((g) => g.id === p.id))
+                              .map((p) => ({
+                                valore: String(p.id),
+                                etichetta: p.nomeCompleto,
+                                nota: p.email
+                              }))}
+                            segnaposto="+ affida a…"
+                            vuoto="Nessun altro allenatore o redattore."
+                            etichettaAria={`Affida ${s.nome} a qualcuno`}
+                          />
+                        )}
                       </div>
 
                       {/* Il calendario ufficiale della squadra: i gironi della
@@ -713,50 +728,60 @@ export default function SquadrePage() {
                             >
                               {g.nome}
                               <span className="adm-chip-nota">{g.partite} partite</span>
-                              <button
-                                type="button"
-                                onClick={() => scollega(g)}
-                                title={`Scollega da ${s.nome}`}
-                                disabled={occupati.has(g.id)}
-                              >
-                                <FaTimes />
-                              </button>
+                              {s.attiva && (
+                                <button
+                                  type="button"
+                                  onClick={() => scollega(g)}
+                                  title={`Scollega da ${s.nome}`}
+                                  disabled={occupati.has(g.id)}
+                                >
+                                  <FaTimes />
+                                </button>
+                              )}
                             </span>
                           ))}
 
-                          <Tendina
-                            className="tnd-mini"
-                            sovrapposta
-                            valore=""
-                            onChange={(v) => {
-                              const girone = calendari.gironi.find((g) => String(g.id) === v);
-                              if (girone) collega(girone, s.id);
-                            }}
-                            opzioni={collegabiliA(s)}
-                            segnaposto="+ collega un girone…"
-                            vuoto="Nessun girone di questo sport da collegare: i tornei si aggiungono in Calendari ufficiali."
-                            etichettaAria={`Collega un calendario ufficiale a ${s.nome}`}
-                          />
+                          {s.attiva && (
+                            <Tendina
+                              className="tnd-mini"
+                              sovrapposta
+                              valore=""
+                              onChange={(v) => {
+                                const girone = calendari.gironi.find((g) => String(g.id) === v);
+                                if (girone) collega(girone, s.id);
+                              }}
+                              opzioni={collegabiliA(s)}
+                              segnaposto="+ collega un girone…"
+                              vuoto="Nessun girone di questo sport da collegare: i tornei si aggiungono in Calendari ufficiali."
+                              etichettaAria={`Collega un calendario ufficiale a ${s.nome}`}
+                            />
+                          )}
                         </div>
                       )}
 
                       <footer className="adm-scheda-azioni sq-azioni">
-                        <button
-                          type="button"
-                          className="adm-btn adm-btn-ghost"
-                          onClick={() => apriModifica(s)}
-                        >
-                          <FaPencilAlt /> Modifica
-                        </button>
+                        {/* Una squadra in pensione si può solo riprendere: il
+                            resto torna insieme a lei */}
+                        {s.attiva && (
+                          <>
+                            <button
+                              type="button"
+                              className="adm-btn adm-btn-ghost"
+                              onClick={() => apriModifica(s)}
+                            >
+                              <FaPencilAlt /> Modifica
+                            </button>
 
-                        <button
-                          type="button"
-                          className="adm-btn adm-btn-ghost"
-                          onClick={() => copiaCalendario(s)}
-                          title="Il calendario della squadra, da abbonare con Google o Apple"
-                        >
-                          <FaLink /> Link calendario
-                        </button>
+                            <button
+                              type="button"
+                              className="adm-btn adm-btn-ghost"
+                              onClick={() => copiaCalendario(s)}
+                              title="Il calendario della squadra, da abbonare con Google o Apple"
+                            >
+                              <FaLink /> Link calendario
+                            </button>
+                          </>
+                        )}
 
                         <button
                           type="button"
@@ -766,7 +791,7 @@ export default function SquadrePage() {
                           {s.attiva ? "Disattiva" : "Riattiva"}
                         </button>
 
-                        {siCancella(s) && (
+                        {s.attiva && siCancella(s) && (
                           <button
                             type="button"
                             className="adm-btn adm-btn-ghost adm-btn-cancella"

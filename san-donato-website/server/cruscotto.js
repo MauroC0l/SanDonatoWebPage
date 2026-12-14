@@ -32,6 +32,7 @@ import { TIPI_PARTITA } from "./eventi.js";
 import { conParentelaDaControllare } from "./legami.js";
 import { riepilogoSpese } from "./spese.js";
 import { riepilogoAvvisi } from "./avvisi.js";
+import { conRuolo } from "./ruoli.js";
 
 /** Fra quanti giorni un certificato è "in scadenza". Stessa soglia del pannello. */
 const GIORNI_PREAVVISO = 30;
@@ -216,7 +217,7 @@ async function quoteAllenatori() {
   const righe = await getDb()
     .select({ id: utenti.id })
     .from(utenti)
-    .where(eq(utenti.ruolo, "coach"));
+    .where(conRuolo("coach"));
   if (righe.length === 0) return { iscritti: 0, quanti: 0, daIncassare: 0, incassato: 0 };
 
   const conti = [...(await quotePerUtenti(righe.map((r) => r.id))).values()];
@@ -269,7 +270,7 @@ async function squadreSenzaAllenatore() {
         select 1 from ${associazioniSquadra}
         join ${utenti} on ${utenti.id} = ${associazioniSquadra.utenteId}
         where ${associazioniSquadra.squadraId} = ${squadre.id}
-          and ${utenti.ruolo} = 'coach'
+          and ${conRuolo("coach")}
       )`
     ));
   return quante;

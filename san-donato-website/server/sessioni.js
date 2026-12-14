@@ -16,6 +16,7 @@ import { eq, lt } from "drizzle-orm";
 import { getDb } from "../db/client.js";
 import { sessioni, utenti, media } from "../db/schema.js";
 import { urlFile } from "./file.js";
+import { ruoliDi, statoPer, vistaPer } from "./ruoli.js";
 
 const NOME_COOKIE = "psd_sessione";
 
@@ -109,6 +110,7 @@ export async function utenteDallaSessione(req) {
       id: utenti.id,
       email: utenti.email,
       ruolo: utenti.ruolo,
+      altriRuoli: utenti.altriRuoli,
       nome: utenti.nome,
       cognome: utenti.cognome,
       stato: utenti.stato,
@@ -146,10 +148,15 @@ export async function utenteDallaSessione(req) {
 
   await db.update(sessioni).set({ ultimoUsoIl: new Date() }).where(eq(sessioni.id, id));
 
+  // Con quale dei suoi ruoli sta guardando (server/ruoli.js)
+  const ruoli = ruoliDi(riga);
+  const ruolo = vistaPer(ruoli, req.headers?.["x-vista"]);
+
   return {
-    id: riga.id, email: riga.email, ruolo: riga.ruolo,
+    id: riga.id, email: riga.email, ruolo, ruoli,
     nome: riga.nome, cognome: riga.cognome,
-    stato: riga.stato, deveCambiarePassword: riga.deveCambiarePassword,
+    stato: statoPer(ruolo, riga.stato), statoAccount: riga.stato,
+    deveCambiarePassword: riga.deveCambiarePassword,
     immagineUrl: urlFile(riga.immagineChiave, riga.immagineUrlWp)
   };
 }

@@ -9,7 +9,7 @@ che è stato lasciato lì per una ragione scritta qui sotto.
 ## Da dove si riparte
 
 Fermi al 14 dicembre 2026. La demo è pronta per i tester: migrazioni fino alla
-0035, amministratore vero al posto di quello di prova, nessun dato finto.
+0036, amministratore vero al posto di quello di prova, nessun dato finto.
 
 **Gli account se li fanno i tester**, dalla pagina Iscriviti come farebbe
 chiunque, e tutto il resto si gestisce dal sito:
@@ -17,7 +17,8 @@ chiunque, e tutto il resto si gestisce dal sito:
 1. ognuno si registra e sceglie uno sport: entra subito, e la sua home gli dice
    che aspetta una squadra;
 2. a chi allena o sta in segreteria l'amministratore dà il ruolo da
-   **Utenti**. All'allenatore affida anche le squadre: la Volley Mista e la
+   **Utenti**, anche più di uno. A chi non gioca va tolto "Atleta", o resta in
+   coda ad aspettare una squadra. All'allenatore affida anche le squadre: la Volley Mista e la
    Volley Mista Light;
 3. l'allenatore o la segreteria mettono gli altri in squadra da **Richieste**.
 
@@ -62,6 +63,14 @@ Seconda tornata, lo stesso giorno:
 - squadre, gironi, calendari e progetto educativo (4, 5, 17, 18, 19, 20): se ne
   parla più avanti.
 
+Terza tornata, la sera dello stesso giorno:
+
+- **i soci che non giocano vanno fatti** (7): confermato, vedi "Soci che non
+  giocano";
+- **il pop up si apre ogni volta che si entra nel sito**, per tutto il periodo
+  scelto (21). È già così;
+- **agli accessi ci pensa chi sviluppa** (22): vedi "Gli accessi che servono".
+
 Quelle che restano. Finché non risponde, qui non si decide niente da soli.
 Quelle che non sa lui le gira a chi le sa: la segreteria, il direttivo, chi
 segue la privacy, chi gestisce il portale attuale.
@@ -78,8 +87,16 @@ segue la privacy, chi gestisce il portale attuale.
 4. **Squadre che mancano sul sito.** Nella pagina Sport ci sono Scuola Calcio,
    Pulcini e Primi Calci, Esordienti e Pulcini; nel vademecum c'è il Minivolley.
    Fra le squadre, sotto l'Under 13, c'è solo Calcio U12. Quali vanno create?
+   E quale è giusto, il volantino di settembre o la pagina Sport? Under 21:
+   volantino alle 21, sito alle 20. Scuola Calcio: volantino annate 2019-2020,
+   sito 2018-2019.
 5. **Gironi senza squadra**: Under 14 femminile e torneo adulti femminile
    (girone B). A quale nostra squadra corrispondono?
+24. **Chi allena e gioca** paga la quota da atleta, quella da allenatore (10 €) o
+    tutte e due? Adesso si può avere tutti e due i ruoli. Finché non si decide,
+    una quota già assegnata resta, e a chi non ne ha si dà quella da allenatore.
+25. **Chi lavora in segreteria e gioca** può accettare il proprio certificato, o
+    deve farlo un'altra persona? Oggi il sito glielo lascia fare.
 
 ### Iscrizioni e soldi
 
@@ -91,10 +108,21 @@ segue la privacy, chi gestisce il portale attuale.
    stagione. Cosa sono, chi li assegna, serve una tessera da mostrare?
 10. **Modulo di ammissione firmato** e **documento d'identità**: servono ancora?
 11. *(risposto)*
-12. **Documenti che il sito dovrebbe produrre**: la ricevuta per la detrazione
-    fiscale dei figli, il foglio della società per la visita medica gratuita dei
-    minori all'ASL, l'elenco degli incassi per il commercialista. Oggi chi li fa,
-    e devono uscire dal sito?
+12. **I documenti che oggi escono dal portale: deve farli il sito?** Il portale
+    attuale produce tre documenti. Quando lo si spegnerà, qualcuno dovrà
+    continuare a farli: o il sito, o la segreteria a mano.
+    - **La ricevuta dei pagamenti.** Lo sport dei figli dai 5 ai 18 anni si
+      detrae al 19%, su una spesa massima di 210 € l'anno a figlio: sono circa 40
+      € che tornano alla famiglia, ma ci vuole una ricevuta. Il sito saprà già
+      chi ha pagato, quanto e quando.
+    - **La richiesta per la visita medica.** In Piemonte la visita agonistica è
+      gratuita per i minorenni, ma la deve chiedere la società con un suo modulo.
+      I dati del ragazzo sul sito ci sono già: si compilerebbe da solo.
+    - **L'elenco degli incassi per il commercialista**, diviso fra attività
+      istituzionale e commerciale.
+
+    Per ciascuno: chi lo fa oggi? Si può avere un esempio di quello attuale? Lo
+    si vuole nel sito, o va bene farlo a mano?
 
 ### Dati e privacy
 
@@ -105,8 +133,9 @@ segue la privacy, chi gestisce il portale attuale.
     informative in uso sono del 2021/22 e del 2023/24.
 15. **Dopo quanti anni** si cancellano i dati di chi non torna?
 16. **Tutela minori**: dopo l'assemblea del 27 novembre è cambiata la
-    responsabile? Modello organizzativo e codice di condotta, del 2024, valgono
-    ancora?
+    responsabile? La notizia dell'11 dicembre dà il nuovo direttivo e l'ufficio di
+    presidenza, ma di questo non parla. Modello organizzativo e codice di
+    condotta, del 2024, valgono ancora?
 
 ### Contenuti e calendari
 
@@ -116,15 +145,11 @@ segue la privacy, chi gestisce il portale attuale.
 19. **Il calendario Google "collettore"**: chi lo riempie? Va avvisato prima di
     spegnerlo.
 20. **Progetto educativo** 2023-2026: c'è quello nuovo?
-21. **Pop up in home** (il riquadro che si apre entrando nel sito, come quello
-    della Viking Row a ottobre): a ogni visita, com'è adesso, o una volta per
-    persona?
+21. *(risposto: a ogni ingresso)*
 
 ### Pubblicazione
 
-22. **Il dominio polisportivasandonato.org**: i suoi DNS stanno su Serverplan. Chi
-    ha utente e password dell'area clienti? Per le email del sito vanno aggiunte
-    alcune righe lì.
+22. *(risposto: se ne occupa chi sviluppa)*
 23. *(risposto: entro giugno 2027)*
 
 ---
@@ -155,10 +180,11 @@ Resta aperto:
   atleta e allenatore. Se anche dirigenti e segreteria versano qualcosa, è
   una riga in `server/autorizzazioni.js` — e un test che va aggiornato
   apposta, perché oggi dice il contrario;
-- **un allenatore che gioca anche** — per ora non è previsto (la società,
-  28/09/2026): oggi prende la quota da atleta se la segreteria gliel'ha
-  messa, e quella degli allenatori solo se non ne ha nessuna. Se un giorno
-  dovesse pagarle tutte e due, serve una regola nuova;
+- **un allenatore che gioca anche**: dal 14 dicembre 2026 ha un account solo con
+  tutti e due i ruoli. La quota invece segue ancora la regola di prima: tiene
+  quella da atleta se ce l'ha già, e prende quella degli allenatori solo se non
+  ne ha nessuna. Chiesto alla società quale sia giusta (domanda 24).
+
 ### Tariffa per fratelli: cosa succede quando il primo si ritira
 
 Fatto: il giro completo — l'atleta dichiara il codice fiscale del fratello
@@ -335,6 +361,23 @@ pannello le notizie con foto o tabelle nel testo.
 
 ---
 
+## Gli accessi che servono
+
+Li procura chi sviluppa (14 dicembre 2026). In ordine di quanto sbloccano. **Le
+chiavi non si mandano in chat e non si scrivono in questo repository, che è
+pubblico**: vanno nelle variabili di Vercel, e in `.env.demo` per gli script.
+
+| Cosa serve | Da dove | A cosa serve | Senza |
+|---|---|---|---|
+| Account Cloudflare con R2: due bucket e la chiave (MESSA-ONLINE.md, 3-ter) | si apre con psdsandonato@gmail.com; chiede una carta | certificati, ricevute, foto, documenti; poi i backup | nessuno carica niente |
+| Account Resend e la chiave (3-quater) | si apre con la stessa email | password dimenticata, avvisi a sito chiuso | chi perde la password chiama la segreteria |
+| Area clienti di Serverplan | chi gestisce il dominio | aggiungere le righe che Resend indica nei DNS. Non si toccano quelle di Google, da cui passa la posta | le email non partono |
+| Chiave di MailerLite | account già esistente | iscrizione alla newsletter | il modulo risponde che non è attivo |
+| Copia del database del portale e dei suoi file | chi amministra uffwebsm.it | portare iscritti, pagamenti e certificati | a luglio tutti risultano nuovi |
+| Progetto Vercel del sito ufficiale | chi sviluppa | il giorno del passaggio: variabili e ramo | non si pubblica |
+
+---
+
 ## In attesa della società
 
 Non sono lavori di programmazione: senza una decisione o una credenziale non
@@ -434,6 +477,14 @@ quanto resta, entro quando, IBAN e causale da copiare, Satispay, la segreteria.
 Serve una migrazione, e online serve l'archivio dei file (Cloudflare R2). I
 contanti aspettano una risposta, ma non fermano il resto: se si potranno usare,
 chi li incassa registrerà lui il versamento.
+
+### Chi decide su sé stesso
+
+Con più ruoli per persona (14 dicembre 2026) può succedere: chi è in segreteria e
+gioca può accettare il proprio certificato, confermare il proprio fratello e
+scegliersi la tariffa. Il registro lo scrive, ma nessuno lo impedisce. Da chiedere
+alla società (domanda 25) se va bene o se deve farlo un'altra persona; in quel caso è un
+controllo in `server/rotte/admin/atleti/[id]/`.
 
 ### Soci che non giocano
 
@@ -611,9 +662,31 @@ Manca del tutto:
 - le **date entro cui si rinnova**, e la **dichiarazione per la visita medica
   convenzionata**, già firmata, in fondo al vademecum del portale.
 
+Dalla descrizione che ne fa chi lo gestisce (12 ottobre 2026), in segreteria
+fa anche:
+
+- i **solleciti** a chi non ha pagato;
+- i **pagamenti che non sono quote**: soggiorni, raccolte fondi;
+- la **richiesta per la visita all'ASL** dei minorenni, già compilata;
+- l'**elenco per il commercialista**, diviso fra attività istituzionale e
+  commerciale.
+
 C'è già, uguale o meglio: anagrafica, residenza, taglia, certificato con
 scadenza e controllo, fratelli con il codice fiscale, quota calcolata, stagioni,
 cambio della password.
+
+### I contenuti del vecchio sito (WordPress)
+
+Confronto fatto il 14 dicembre 2026. Le pagine pubbliche ci sono tutte e quattordici,
+e i vecchi collegamenti alle notizie funzionano ancora. Prima del rilascio:
+
+- **mancano le notizie uscite da settembre**: 107 su WordPress, 96 qui. La
+  redazione continua a pubblicare là, quindi la copia va rifatta il giorno del
+  passaggio con `scripts/migra-da-wordpress.mjs`, che si può rilanciare senza
+  doppioni. Lo stesso per i file: 433 contro 399;
+- **le immagini stanno ancora su WordPress.** Spegnerlo prima di averle copiate su
+  R2 (`scripts/trasferisci-file-wordpress.mjs`) le farebbe sparire tutte;
+- dal giorno del passaggio la redazione deve smettere di scrivere su WordPress.
 
 ### Popup della home gestiti dalla redazione
 
@@ -629,8 +702,8 @@ cestino degli avvisi, 14 giorni, con `avvisi.cestino` solo per l'admin).
 Avviso scritto a mano, anche pubblicato come notizia, oppure una notizia
 già uscita; periodi a giorni interi che non si accavallano, mai nel
 passato. La home lo chiede a `/api/avviso`. Serve la migrazione **0032**.
-Resta da decidere con la società: ricomparire a ogni visita (com'è ora) o
-una volta per persona. Al passaggio a questo backend, `AvvisoHome.jsx`
+Ricompare a ogni ingresso, per tutto il periodo: confermato il 14 dicembre
+2026. Al passaggio a questo backend, `AvvisoHome.jsx`
 scritto a mano su `main` va tolto.
 
 ### Consensi alla registrazione
@@ -754,6 +827,10 @@ Tutte le pagine hanno la stessa testata (`components/Interna/TestaPagina`): icon
 della sezione e, dietro, le linee vere di un campo; per un atleta quello del suo
 sport. Ogni sport ha un'icona e un colore suoi (`utils/sport.js`, `ChipSport`),
 da usare ovunque lo si nomini. Rifatte anche Squadra, Quota e Richieste.
+
+Nella colonna dell'amministratore i gruppi si aprono e si chiudono cliccando il
+nome (`MenuGruppi`). In Squadre, a griglia, la modifica sta dentro alla scheda
+(`ModificaSquadraScheda`); una squadra disattivata ha il solo "Riattiva".
 
 Resta: login e registrazione, gli editor di notizie e partite, e gli elenchi con
 una scheda per riga (Documenti, Allenatori, Quote), che si leggerebbero meglio

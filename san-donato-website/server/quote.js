@@ -16,6 +16,7 @@ import { and, asc, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import { getDb } from "../db/client.js";
 import { tipiQuota, iscrizioniStagione, legamiFamiliari, utenti, stagioni } from "../db/schema.js";
 import { ErroreHttp } from "./risposte.js";
+import { conRuolo, haRuolo } from "./ruoli.js";
 import { quotaDi, salvaQuotaStagione, stagioneCorrente, stagioneDi, assicuraIscrizione } from "./stagioni.js";
 
 /**
@@ -164,15 +165,16 @@ export async function tariffaAllenatori() {
  * deve 10 € — e quando ci sarà il pagamento online quel conto dovrà
  * comparire anche a chi tiene la cassa.
  *
- * Il ruolo e non una capacità, come per eAmministratore(): qui la domanda
- * non è cosa gli è permesso fare, è chi deve pagare quella cifra.
+ * Il ruolo e non una capacità, e uno qualunque dei suoi: qui la domanda non
+ * è cosa gli è permesso fare, è chi deve pagare quella cifra. Non deve
+ * cambiare a seconda della vista con cui ha aperto la pagina.
  *
  * NON sovrascrive mai una quota già scritta. Se la segreteria ha messo
  * zero — un allenatore esentato — quello zero resta: assegnare è una cosa
  * sola, che avviene una volta.
  */
 export async function assicuraQuotaAllenatore(utente) {
-  if (utente?.ruolo !== "coach") return null;
+  if (!haRuolo(utente, "coach")) return null;
 
   /* Sulla stagione in corso: il 1° luglio la stagione nuova non ha ancora
      la quota, e alla prima apertura gliela si assegna di nuovo. Quella
@@ -323,7 +325,7 @@ export async function assegnaQuoteAutomatiche(utentiIds) {
 
   const [allenatori, gia] = await Promise.all([
     db.select({ id: utenti.id }).from(utenti)
-      .where(and(inArray(utenti.id, ids), eq(utenti.ruolo, "coach"))),
+      .where(and(inArray(utenti.id, ids), conRuolo("coach"))),
     /* Chi ha già una quota, e chi quest'anno non c'è (ritirato o
        abbandonato): a nessuno dei due si assegna niente. */
     db.select({ utenteId: iscrizioniStagione.utenteId }).from(iscrizioniStagione)

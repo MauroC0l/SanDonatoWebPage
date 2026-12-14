@@ -56,6 +56,11 @@ export default function NovitaProvider({ children }) {
 
       const nuove = nuoveFra(novita.voci);
 
+      // Qualcuno ha cambiato ruoli o stato a questo account: si rilegge chi è
+      const ora = adesso.current;
+      const cambiato = novita.stato !== ora.user?.stato || novita.ruoli.join() !== ora.user?.ruoli.join();
+      if (cambiato) ora.ricarica().catch(() => {});
+
       // La prima volta si prende nota e basta: non è arrivato niente
       if (prima) {
         setStato({ conti: novita.conti, versione: 0 });
@@ -65,9 +70,6 @@ export default function NovitaProvider({ children }) {
       // Le letture ricordate per un minuto (adminApi) adesso sono vecchie
       dimenticaLetture();
       setStato((s) => ({ conti: novita.conti, versione: s.versione + 1 }));
-
-      const ora = adesso.current;
-      if (novita.ruolo !== ora.user?.role || novita.stato !== ora.user?.stato) ora.ricarica().catch(() => {});
 
       if (nuove.length === 0) return;
       setFresche((f) => new Set([...f, ...nuove.map((v) => v.chiave)]));

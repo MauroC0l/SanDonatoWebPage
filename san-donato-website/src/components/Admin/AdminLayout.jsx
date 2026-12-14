@@ -18,9 +18,11 @@ import { useArea } from "../../context/area";
 import { AREA_ATLETA } from "../../utils/percorsi";
 import Ritratto from "./Ritratto";
 import NavigazioneMobile from "./NavigazioneMobile";
+import MenuGruppi from "./MenuGruppi";
 import SelettoreStagione from "./SelettoreStagione";
 import StagioneProvider from "../../context/StagioneProvider";
 import NovitaProvider from "../../context/NovitaProvider";
+import PillolaRuolo from "../Interna/PillolaRuolo";
 import ContaNovita from "../Interna/ContaNovita";
 import { MARCHIO } from "../AllPages/marchio";
 
@@ -258,6 +260,8 @@ export default function AdminLayout() {
           {conStagioni && <SelettoreStagione />}
 
           <div className="adm-user">
+            <PillolaRuolo />
+
             {/* Sul telefono "Vedi il sito" ed "Esci" stanno nel menu in basso:
                 qui, accanto al marchio, resta solo la propria foto. */}
             <a href="/" className="adm-ghost-btn adm-solo-schermo-grande" target="_blank" rel="noreferrer" title="Apri il sito pubblico">
@@ -288,14 +292,7 @@ export default function AdminLayout() {
           <nav className="adm-topbar-nav" aria-label="Sezioni">
             <div className="adm-nav">
               {conGruppi ? (
-                <div className="adm-nav-gruppi">
-                  {gruppi.map(({ nome, sezioni }) => (
-                    <div key={nome || "home"} className="adm-nav-gruppo" role={nome ? "group" : undefined} aria-label={nome || undefined}>
-                      {nome && <p className="adm-nav-gruppo-titolo" aria-hidden="true">{nome}</p>}
-                      {sezioni.map(voce)}
-                    </div>
-                  ))}
-                </div>
+                <MenuGruppi gruppi={gruppi} area={area} voce={voce} />
               ) : (
                 visibili.map(voce)
               )}

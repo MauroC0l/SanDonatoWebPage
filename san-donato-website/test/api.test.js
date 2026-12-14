@@ -963,7 +963,7 @@ describe("regole del 28 settembre", () => {
   seAccesa("da Utenti l'amministratore non cambia nome o email di un atleta, la password sì", async () => {
     const admin = await entra("admin");
     const elenco = (await admin.chiedi("/admin/utenti")).corpo;
-    const atleta = (elenco.utenti ?? elenco).find((u) => u.ruolo === "atleta" && u.email !== "p051@prova.psd");
+    const atleta = (elenco.utenti ?? elenco).find((u) => u.ruoli.join() === "atleta" && u.email !== "p051@prova.psd");
 
     expect((await admin.chiedi("/admin/utenti", { method: "PATCH", body: JSON.stringify({ id: atleta.id, nome: "Cambiato" }) })).stato).toBe(403);
     expect((await admin.chiedi("/admin/utenti", { method: "PATCH", body: JSON.stringify({ id: atleta.id, email: "altra@prova.psd" }) })).stato).toBe(403);
@@ -1112,8 +1112,8 @@ describe("dalla registrazione alla home", () => {
     const { chiedi, id } = await registra();
     const admin = await entra("admin");
 
-    const esito = await admin.chiedi("/admin/utenti", { method: "PATCH", body: JSON.stringify({ id, ruolo: "coach" }) });
-    expect(esito.corpo.utente).toMatchObject({ ruolo: "coach", stato: "attivo" });
+    const esito = await admin.chiedi("/admin/utenti", { method: "PATCH", body: JSON.stringify({ id, ruoli: ["coach"] }) });
+    expect(esito.corpo.utente).toMatchObject({ ruoli: ["coach"], stato: "attivo" });
 
     const coda = (await admin.chiedi("/admin/iscrizioni?stato=tutte")).corpo.richieste;
     expect(coda.some((r) => r.utenteId === id)).toBe(false);
@@ -1130,7 +1130,7 @@ describe("dalla registrazione alla home", () => {
     const cambia = (dati) => admin.chiedi("/admin/utenti", { method: "PATCH", body: JSON.stringify({ id, ...dati }) });
 
     await cambia({ stato: "sospeso" });
-    expect((await cambia({ ruolo: "editor" })).corpo.utente.stato).toBe("sospeso");
+    expect((await cambia({ ruoli: ["editor"] })).corpo.utente.stato).toBe("sospeso");
   });
 });
 
@@ -1152,7 +1152,7 @@ describe("le novità per chi ha la pagina aperta", () => {
     expect(nuove).toEqual([expect.objectContaining({ tipo: "richiesta", nome: "Prova Home", dettaglio: "Pallavolo" })]);
 
     // Dall'altra parte: prima niente, poi la squadra e l'account attivo
-    expect(await novita(chiedi)).toMatchObject({ ruolo: "atleta", stato: "in_attesa", voci: [] });
+    expect(await novita(chiedi)).toMatchObject({ ruoli: ["atleta"], stato: "in_attesa", voci: [] });
     const squadra = await mettiInSquadra(admin.chiedi, id);
     expect(await novita(chiedi)).toMatchObject({
       stato: "attivo", voci: [expect.objectContaining({ chiave: `squadra:${squadra.id}`, tipo: "squadra", nome: squadra.nome })]
@@ -1179,5 +1179,92 @@ describe("le novità per chi ha la pagina aperta", () => {
 
   seAccesa("senza accesso non si chiede", async () => {
     expect((await sessione()("/novita")).stato).toBe(401);
+  });
+});
+
+/*
+ * Un account, più ruoli (server/ruoli.js). Si prova con l'API vera perché la
+ * vista arriva in un'intestazione, e un'intestazione la scrive chiunque.
+ */
+describe("più ruoli con un account solo", () => {
+  const come = (chiedi, vista) => (percorso, opzioni = {}) => chiedi(percorso, { ...opzioni, headers: { "X-Vista": vista } });
+  const cambiaRuoli = (admin, id, ruoli) => admin.chiedi("/admin/utenti", { method: "PATCH", body: JSON.stringify({ id, ruoli }) });
+
+  seAccesa("chiedere una vista che non si ha non dà niente in più", async () => {
+    const { chiedi } = await registra();
+    for (const vista of ["admin", "segreteria", "coach", "editor"]) {
+      const finto = come(chiedi, vista);
+      expect((await finto("/admin/utenti")).stato, vista).toBe(403);
+      expect((await finto("/admin/atleti")).stato, vista).toBe(403);
+      expect((await finto("/io")).corpo.utente, vista).toMatchObject({ ruolo: "atleta", ruoli: ["atleta"] });
+    }
+  });
+
+  seAccesa("allenatore e atleta: due home, due permessi, la stessa persona", async () => {
+    const { chiedi, id } = await registra("Pallavolo");
+    const admin = await entra("admin");
+    expect((await cambiaRuoli(admin, id, ["atleta", "coach"])).corpo.utente.ruoli).toEqual(["coach", "atleta"]);
+
+    const coach = come(chiedi, "coach");
+    const atleta = come(chiedi, "atleta");
+
+    // Vuole anche giocare: la richiesta resta in coda, e solo lì aspetta
+    const coda = (await admin.chiedi("/admin/iscrizioni")).corpo.richieste;
+    expect(coda.some((r) => r.utenteId === id)).toBe(true);
+    const { utente } = (await chiedi("/io")).corpo;
+    expect(utente.viste.coach.stato).toBe("attivo");
+    expect(utente.viste.atleta.stato).toBe("in_attesa");
+
+    expect((await coach("/cruscotto")).corpo.cruscotto.genere).toBe("staff");
+    expect((await atleta("/cruscotto")).corpo.cruscotto.genere).toBe("atleta");
+    expect((await coach("/admin/atleti")).stato).toBe(200);
+    expect((await atleta("/admin/atleti")).stato).toBe(403);
+
+    // Da allenatore i propri dati si scrivono, anche se da atleta si aspetta
+    const scrivi = { method: "PATCH", body: JSON.stringify({ telefono: "3331234567" }) };
+    expect((await atleta("/iscrizione", scrivi)).stato).toBe(403);
+    expect((await coach("/iscrizione", scrivi)).stato).toBe(200);
+
+    // Compare fra gli allenatori, e la sua quota è una sola
+    const allenatori = (await admin.chiedi("/admin/allenatori")).corpo.allenatori;
+    const suo = allenatori.find((a) => a.utenteId === id);
+    expect(suo).toBeTruthy();
+    await mettiInSquadra(admin.chiedi, id);
+    expect((await atleta("/iscrizione")).corpo.iscrizione.quotaStagionaleCentesimi).toBe(suo.quotaCentesimi);
+    expect((await atleta("/cruscotto")).corpo.cruscotto.appartenenza.stato).toBe("approvata");
+  });
+
+  seAccesa("segreteria e allenatore: ogni vista vede i suoi atleti", async () => {
+    const { chiedi, id } = await registra();
+    const admin = await entra("admin");
+    await cambiaRuoli(admin, id, ["segreteria", "coach"]);
+
+    const tutti = (await come(chiedi, "segreteria")("/admin/atleti")).corpo.atleti;
+    const suoi = (await come(chiedi, "coach")("/admin/atleti")).corpo.atleti;
+    expect(tutti.length).toBeGreaterThan(0);
+    expect(suoi).toEqual([]); // nessuna squadra affidata
+    expect((await come(chiedi, "coach")("/admin/quote")).stato).toBe(403);
+  });
+
+  seAccesa("togliendo un ruolo, la sessione aperta lo perde subito", async () => {
+    const { chiedi, id } = await registra();
+    const admin = await entra("admin");
+    await cambiaRuoli(admin, id, ["admin", "atleta"]);
+    expect((await come(chiedi, "admin")("/admin/utenti")).stato).toBe(200);
+
+    await cambiaRuoli(admin, id, ["atleta"]);
+    expect((await come(chiedi, "admin")("/admin/utenti")).stato).toBe(403);
+  });
+
+  seAccesa("un account ha almeno un ruolo, e nessuno si toglie da solo l'amministrazione", async () => {
+    const admin = await entra("admin");
+    const { id } = await registra();
+    expect((await cambiaRuoli(admin, id, [])).stato).toBe(400);
+    expect((await cambiaRuoli(admin, id, ["presidente"])).stato).toBe(400);
+    expect((await cambiaRuoli(admin, admin.utente.id, ["coach"])).stato).toBe(400);
+
+    // Aggiungersene uno invece sì
+    expect((await cambiaRuoli(admin, admin.utente.id, ["admin", "coach"])).corpo.utente.ruoli).toEqual(["admin", "coach"]);
+    expect((await cambiaRuoli(admin, admin.utente.id, ["admin"])).corpo.utente.ruoli).toEqual(["admin"]);
   });
 });

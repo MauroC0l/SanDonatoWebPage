@@ -8,7 +8,8 @@
  * solo loro, deciso dalla società il 27 settembre 2026.
  *
  * "Allenatore" qui è il RUOLO dell'account, non una capacità: la domanda è
- * chi deve la quota degli allenatori, e la risposta è chi ha quel ruolo.
+ * chi deve la quota degli allenatori, e la risposta è chi ha quel ruolo,
+ * anche se ne ha altri.
  */
 
 import { and, asc, eq, inArray } from "drizzle-orm";
@@ -18,6 +19,7 @@ import {
 } from "../db/schema.js";
 import { urlFile } from "./file.js";
 import { quotePerUtenti } from "./stagioni.js";
+import { conRuolo } from "./ruoli.js";
 
 export async function elencaAllenatori(stagione = null) {
   const db = getDb();
@@ -35,7 +37,7 @@ export async function elencaAllenatori(stagione = null) {
     })
     .from(utenti)
     .leftJoin(media, eq(media.id, utenti.immagineId))
-    .where(eq(utenti.ruolo, "coach"))
+    .where(conRuolo("coach"))
     .orderBy(asc(utenti.cognome), asc(utenti.nome), asc(utenti.id));
 
   if (persone.length === 0) return [];
@@ -86,11 +88,3 @@ export async function elencaAllenatori(stagione = null) {
     };
   });
 }
-
-/** Solo per sapere se un utente è un allenatore, prima di assegnargli la quota. */
-export async function eAllenatore(utenteId) {
-  const [r] = await getDb().select({ ruolo: utenti.ruolo }).from(utenti)
-    .where(eq(utenti.id, Number(utenteId))).limit(1);
-  return r?.ruolo === "coach";
-}
-

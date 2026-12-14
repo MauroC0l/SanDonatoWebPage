@@ -451,16 +451,36 @@
   }
   .adm-shell.is-laterale .adm-nav-gruppo + .adm-nav-gruppo::before { display: none; }
 
+  /* Il nome del gruppo è il pulsante che lo apre e lo chiude (MenuGruppi) */
   .adm-shell.is-laterale .adm-nav-gruppo-titolo {
-    display: block;
-    margin: 0 0 .3rem;
-    padding: 0 .85rem;
-    color: rgba(255, 255, 255, .55);
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 32px;
+    margin: 0 0 .1rem;
+    padding: .25rem .85rem;
+    border: 0;
+    border-radius: var(--adm-r-m);
+    background: none;
+    color: rgba(255, 255, 255, .62);
+    font: inherit;
     font-size: .68rem;
     font-weight: 800;
     letter-spacing: .16em;
+    text-align: left;
     text-transform: uppercase;
+    cursor: pointer;
+    transition: color .2s ease, background-color .2s ease;
   }
+  .adm-nav-gruppo-titolo:hover { color: #fff; background: rgba(255, 255, 255, .07); }
+  .adm-nav-gruppo-titolo:focus-visible { outline: 2px solid var(--adm-arancio); outline-offset: 2px; }
+  /* Chiuso, con dentro la pagina aperta: si deve capire dove si è */
+  .adm-nav-gruppo-titolo.is-qui { color: #fff; box-shadow: inset 3px 0 0 var(--adm-arancio); }
+  .adm-nav-gruppo-titolo .adm-badge-conta { height: 1.2rem; min-width: 1.2rem; padding: 0 .35rem; background: var(--adm-arancio); color: var(--adm-notte); font-size: .7rem; }
+  .adm-nav-gruppo-freccia { flex-shrink: 0; margin-left: auto; font-size: .68rem; opacity: .7; transition: transform .18s ease; }
+  .is-chiuso > .adm-nav-gruppo-titolo .adm-nav-gruppo-freccia { transform: rotate(-90deg); }
+
+  .adm-nav-gruppo-voci:not([hidden]) { display: grid; gap: .15rem; }
 
   .adm-shell.is-laterale .adm-nav-link {
     min-height: 38px;
@@ -482,18 +502,10 @@
 @media (min-width: 1100px) and (max-height: 860px) {
   .adm-shell.is-laterale .adm-topbar-nav .adm-nav { padding: .6rem .75rem 1rem; }
   .adm-shell.is-laterale .adm-nav-gruppi { gap: .55rem; }
-  .adm-shell.is-laterale .adm-nav-gruppo { gap: 0; }
+  .adm-shell.is-laterale .adm-nav-gruppo,
+  .adm-nav-gruppo-voci:not([hidden]) { gap: 0; }
   .adm-shell.is-laterale .adm-nav-link { min-height: 32px; padding: .3rem .8rem; font-size: .88rem; }
-  .adm-shell.is-laterale .adm-nav-gruppo-titolo { margin-bottom: .15rem; font-size: .62rem; }
-}
-
-/* Ancora più bassi: i nomi dei gruppi diventano una lineetta */
-@media (min-width: 1100px) and (max-height: 700px) {
-  .adm-shell.is-laterale .adm-nav-gruppo-titolo { display: none; }
-  .adm-shell.is-laterale .adm-nav-gruppo + .adm-nav-gruppo {
-    padding-top: .5rem;
-    border-top: 1px solid rgba(255, 255, 255, .1);
-  }
+  .adm-shell.is-laterale .adm-nav-gruppo-titolo { min-height: 26px; margin: 0; padding: .1rem .8rem; font-size: .62rem; }
 }
 
 /* ---------- I pulsanti della prima riga ---------- */
@@ -520,6 +532,8 @@
   padding: .12rem .45rem;
   border-radius: var(--adm-r-pill);
 }
+/* Chi ha più ruoli */
+.adm-role-tags { display: inline-flex; flex-wrap: wrap; gap: .3rem; }
 
 /* Sul blu dell'intestazione: vetro chiaro, testo bianco. Altrove (se una
    pagina lo usa) resta un pulsante leggero con il bordo. */
@@ -3669,14 +3683,15 @@ a.hom-tessera:hover { border-color: var(--adm-blue); background: #fbfcfe; }
 /* Le squadre a griglia: con venti squadre la lista è una colonna lunga
    quattro schermate, e per trovarne una si scorre alla cieca.
    La scheda in modifica torna larga da sola, perché il modulo dentro non
-   starebbe in una colonna da 280 pixel. */
+   starebbe in una colonna da 280 pixel. Quello delle squadre (.sqm) invece è
+   fatto apposta per starci. */
 .adm-schede-griglia {
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   align-items: start;
 }
 
 .adm-schede-griglia .adm-scheda { padding: .85rem .9rem; }
-.adm-schede-griglia .adm-scheda:has(form) { grid-column: 1 / -1; }
+.adm-schede-griglia .adm-scheda:has(form:not(.sqm)) { grid-column: 1 / -1; }
 
 /* Una rotella piccola, da mettere in riga con del testo. */
 .adm-spinner-piccolo {

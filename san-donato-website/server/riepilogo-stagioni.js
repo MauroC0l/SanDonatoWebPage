@@ -16,6 +16,7 @@ import { eq, sql } from "drizzle-orm";
 import { getDb } from "../db/client.js";
 import { iscrizioniStagione, pagamenti, utenti } from "../db/schema.js";
 import { contoStagione, elencaStagioni, stagioneDi } from "./stagioni.js";
+import { haRuolo } from "./ruoli.js";
 
 export async function riepilogoStagioni() {
   const db = getDb();
@@ -29,7 +30,8 @@ export async function riepilogoStagioni() {
       stato: iscrizioniStagione.stato,
       ritiratoIl: iscrizioniStagione.ritiratoIl,
       squadre: iscrizioniStagione.squadre,
-      ruolo: utenti.ruolo
+      ruolo: utenti.ruolo,
+      altriRuoli: utenti.altriRuoli
     })
       .from(iscrizioniStagione)
       .innerJoin(utenti, eq(utenti.id, iscrizioniStagione.utenteId)),
@@ -54,7 +56,7 @@ export async function riepilogoStagioni() {
 
     // Chi ha abbandonato non conta fra gli iscritti: quella stagione non c'era
     const atleti = sue.filter((i) => Array.isArray(i.squadre) && i.squadre.length > 0 && i.stato !== "abbandonata");
-    const allenatori = sue.filter((i) => i.ruolo === "coach");
+    const allenatori = sue.filter((i) => haRuolo(i, "coach"));
 
     let dovuto = 0;
     let versato = 0;

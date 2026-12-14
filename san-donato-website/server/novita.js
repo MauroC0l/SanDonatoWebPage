@@ -135,13 +135,13 @@ async function perAtleta(utente) {
 }
 
 /**
- * @returns {{ ruolo, stato, conti, voci }}
- *   ruolo e stato dell'account: se qualcuno li cambia, la pagina aperta se ne
+ * @returns {{ ruoli, stato, conti, voci }}
+ *   ruoli e stato dell'account: se qualcuno li cambia, la pagina aperta se ne
  *   accorge e porta la persona al posto giusto;
  *   conti, per i numerini del menu: { richieste, certificati, fratelli }.
  */
 export async function componiNovita(utente) {
-  const account = { ruolo: utente.ruolo, stato: utente.stato };
+  const account = { ruoli: utente.ruoli, stato: utente.stato };
   if (utente.ruolo === "atleta") return { ...account, ...await perAtleta(utente) };
 
   const pezzi = {};

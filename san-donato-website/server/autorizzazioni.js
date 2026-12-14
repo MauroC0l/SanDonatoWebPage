@@ -9,6 +9,7 @@
 import { and, eq } from "drizzle-orm";
 import { getDb } from "../db/client.js";
 import { associazioniSquadra, squadre } from "../db/schema.js";
+import { ruoliDi, statoPer } from "./ruoli.js";
 
 const CAPACITA = {
   admin: [
@@ -162,6 +163,19 @@ export function puo(utente, capacita) {
 /** Tutte le capacità di un ruolo: il front-end le usa per mostrare o meno i pulsanti. */
 export function capacitaDi(ruolo) {
   return CAPACITA[ruolo] ?? [];
+}
+
+/**
+ * Tutte le viste di un account: { coach: { capacita, stato }, atleta: {…} }.
+ *
+ * Il front-end le riceve insieme, così passare da una all'altra non costa una
+ * richiesta e due schede del browser possono stare su due viste diverse.
+ */
+export function visteDi(account) {
+  const stato = account.statoAccount ?? account.stato;
+  return Object.fromEntries(ruoliDi(account).map((r) => [
+    r, { capacita: capacitaDi(r), stato: statoPer(r, stato) }
+  ]));
 }
 
 /**

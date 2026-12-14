@@ -253,6 +253,13 @@
       "when": 1796749451145,
       "tag": "0035_vademecum_2026",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797267918420,
+      "tag": "0036_piu_ruoli",
+      "breakpoints": true
     }
   ]
 }

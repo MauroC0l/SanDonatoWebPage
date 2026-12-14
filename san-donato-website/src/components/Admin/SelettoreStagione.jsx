@@ -1,3 +1,4 @@
+import { useAuth } from "../../context/auth";
 import { useStagione } from "../../context/stagione";
 import Tendina from "./Tendina";
 
@@ -10,12 +11,16 @@ import Tendina from "./Tendina";
  */
 export default function SelettoreStagione() {
   const { stagioni, stagione, scegli } = useStagione();
+  const { user } = useAuth();
 
   if (stagioni.length < 2 || !stagione) return null;
 
+  // Sul telefono, accanto alla pillola del ruolo, c'è posto solo per l'anno
+  const stretto = user?.ruoli.length > 1 && window.matchMedia("(max-width: 600px)").matches;
+
   const opzioni = stagioni.map((s) => ({
     valore: String(s.id),
-    etichetta: `Stagione ${s.nome}`,
+    etichetta: stretto ? s.nome : `Stagione ${s.nome}`,
     nota: s.inCorso ? "in corso" : "passata, in sola lettura"
   }));
 

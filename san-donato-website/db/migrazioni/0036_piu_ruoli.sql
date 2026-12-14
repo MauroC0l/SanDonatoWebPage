@@ -1,0 +1,1 @@
+ALTER TABLE "utenti" ADD COLUMN "altri_ruoli" "ruolo_utente"[] DEFAULT '{}' NOT NULL;
